@@ -55,6 +55,9 @@ select,input[type=text],input[type=number],input[type=search]{width:100%;min-hei
 .bar i{display:block}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .big{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.flag{border:1px solid var(--c);color:var(--c);border-radius:999px;padding:3px 9px;font-size:13px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end}.scroll{overflow-x:auto}table.prof{font-size:13px}table.prof td,table.prof th{padding:4px 3px;text-align:center}
+#scene summary{min-height:36px;font-weight:600}
 .me{color:var(--me)}.foe{color:var(--foe)}
 .k{font-size:12px;color:var(--mute)}
 .chain{border-left:3px solid var(--c);padding:2px 0 2px 10px;margin:10px 0}
@@ -124,12 +127,12 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 </section>
 
 <section id="t-learn">
- <div class="seg" data-seg="learn"><button data-v="hit">Hit</button><button data-v="wound">Wound</button><button data-v="save">Save</button><button data-v="rule">Kurallar</button></div>
- <div id="quiz"></div>
+ <div class="seg" data-seg="learn"><button data-v="scene">Sahne</button><button data-v="hit">Hit</button><button data-v="wound">Wound</button><button data-v="save">Save</button><button data-v="rule">Kurallar</button></div>
+ <div id="scene"></div><div id="quiz"></div>
 </section>
 </div>
 <button id="mini" hidden></button>
-<nav><div data-seg="tab"><button data-v="war">Savaş</button><button data-v="magic">Büyü</button><button data-v="army">Ordular</button><button data-v="learn">Eğitim</button></div></nav>
+<nav><div data-seg="tab"><button data-v="war">Savaş</button><button data-v="magic">Büyü</button><button data-v="army">Ordular</button><button data-v="learn">Antrenman</button></div></nav>
 <script>const E=(()=>{
 const d6=()=>1+(Math.random()*6|0);
 const hitNeed=(off,def)=>{const d=off-def;return d>=4?2:d>=1?3:d>=-3?4:5};
@@ -184,13 +187,15 @@ function profile(a,p,d,facingOfD,special){
   const parry=shield&&d.weapon==='hand'&&d.height>=1&&d.height<=3&&facingOfD==='front'&&w!=='paired';
   const def=parry?Math.max(d.def,p.off):d.def;
   let hit=hitNeed(p.off,def);
+  if(a.hitPlus&&!special)hit=Math.max(2,hit-1);
   if(d.distracting&&hit<5)hit+=1;
   let wound=woundNeed(p.str,d.res);
   if(a.woundPlus)wound=Math.max(2,wound-1);
+  if(a.woundMinus)wound=Math.min(6,wound+1);
   if(d.defy&&wound<4)wound=4;
   const flame=!!a.flaming;
   let arm=d.arm-(shield?1:0);arm=Math.max(1,arm);
-  const ap=p.ap+(p.spear&&d.mounted?1:0);
+  const ap=p.ap+(p.spear&&d.mounted?1:0)+(a.apPlus&&!special?1:0);
   const save=(arm>=7)?7:Math.max(2,arm+ap);
   let sp=7;
   if(d.special==='aegis'&&!a.divine)sp=Math.max(2,d.specialVal);
@@ -326,6 +331,7 @@ function breakInfo(loser,diff,myRanks,oppRanks){
   let mod=-diff;
   if(myRanks>oppRanks){const r=myRanks>=4?0:-(4-myRanks);mod=Math.max(mod,r)}
   if(loser.stubborn)mod=-Math.ceil(-mod/2);
+  if(loser.bodyguard&&myRanks>0)mod=0;
   const target=Math.min(10,loser.dis)+mod;
   const p=P2D6(target);
   return{mod,target,pFail:loser.courageous?(1-p)*(1-p):1-p};
@@ -1110,6 +1116,7 @@ mk(vs('Doomspark Device'),'Doomspark Device',[1,1])
 ];
 function sides(m,f,flame){
   const A=toSide(preset(m)),B=toSide(preset(HIS[f]));B.dis=Math.max(B.dis,8);
+  if(m.short==='Immortals'){A.bodyguard=true;A.dis=10}
   if(flame){A.flaming=A.woundPlus=true;A.extras.forEach(e=>e.flaming=e.woundPlus=true)}
   if(m.ring)B.weakFlame=true;
   return[A,B];
@@ -1207,10 +1214,248 @@ $('#a-match').onclick=e=>{
   const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;matchDraw();return}
   const s=e.target.closest('[data-sc]');if(s){const i=+s.dataset.sc;$$(`[data-sc="${i}"]`).forEach(x=>x.setAttribute('aria-pressed',x===s));$(`[data-ans="${i}"]`).innerHTML=answer(i,+s.dataset.o);return}
   const b=e.target.closest('[data-m]');if(!b)return;const m=MINE[+b.dataset.m];
-  U.a=preset(m);U.b=preset(HIS[foe]);U.b.dis=Math.max(U.b.dis,8);if(m.ring)U.b.flags.weakFlame=1;
+  U.a=preset(m);U.b=preset(HIS[foe]);if(m.short==='Immortals')U.a.dis=10;U.b.dis=Math.max(U.b.dis,8);if(m.ring)U.b.flags.weakFlame=1;
   if(flame){U.a.flags.flaming=U.a.flags.woundPlus=1;U.a.extras.forEach(x=>x.flags.flaming=x.flags.woundPlus=1)}
   open.a=open.b=false;renderUnits();$('#charger').value=who;$('#charger').dispatchEvent(new Event('change',{bubbles:true}));run();show('tab','war');show('war','melee');scrollTo(0,0)};
 matchDraw();
+
+/* ---------- scene training ---------- */
+const pick_=a=>a[Math.floor(Math.random()*a.length)];
+const chance=p=>Math.random()<p;
+/* m: my unit, f: enemy unit; who charged; contact as in the engine */
+const T=(m,f,who,contact,story)=>({m,f,who,contact,story});
+const SCENES=[
+T(0,0,'b','front','Blackfur Veterans Immortals’a önden charge etti.'),
+T(2,0,'b','front','Blackfur Veterans Warriors’a önden charge etti.'),
+T(2,3,'b','front','Legionaries mızraklarla Warriors’a önden geldi.'),
+T(2,3,'b','aFlank','Legionaries Warriors’ın yanından girdi.'),
+T(2,2,'b','front','Flail’li Cultists Warriors’a charge etti.'),
+T(0,2,'b','front','Flail’li Cultists Immortals’a charge etti.'),
+T(2,1,'b','front','Blades’li Cultists Warriors’a charge etti.'),
+T(3,4,'b','aFlank','Gladiator Brutes tünelden çıkıp Bastion birliğinin yanından girdi.'),
+T(3,4,'b','aRear','Gladiator Brutes tünelden çıkıp Bastion birliğinin arkasından girdi.'),
+T(2,4,'b','aFlank','Gladiator Brutes Warriors’ın yanından girdi.'),
+T(0,4,'b','aFlank','Gladiator Brutes Immortals’ın yanından girdi.'),
+T(2,5,'b','aFlank','Giant Rats Warriors’ın yanından daldı.'),
+T(3,5,'b','front','Giant Rats Bastion birliğini oyalamaya geldi.'),
+T(1,2,'a','front','Enforcers Flail’li Cultists’e charge etti.'),
+T(1,1,'a','front','Enforcers Blades’li Cultists’e charge etti.'),
+T(1,3,'a','bFlank','Enforcers Legionaries’in yanından girdi.'),
+T(1,0,'a','bFlank','Enforcers Blackfur’un yanından girdi.'),
+T(1,6,'a','front','Enforcers Doomspark’a charge etti.'),
+T(1,4,'a','front','Enforcers Gladiator Brutes’a charge etti.'),
+T(0,0,'a','front','Immortals Blackfur’a charge etti.'),
+T(0,3,'a','front','Immortals Legionaries’e charge etti.'),
+T(0,2,'a','bFlank','Immortals Flail’li Cultists’in yanından girdi.'),
+T(2,0,'a','bFlank','Warriors Blackfur’un yanından girdi.'),
+T(2,3,'a','bRear','Warriors Legionaries’in arkasından girdi.'),
+T(2,5,'a','front','Warriors Giant Rats’a charge etti.'),
+T(0,0,'none','front','Immortals ile Blackfur ikinci tura girdi (charge yok).'),
+T(2,3,'none','front','Warriors ile Legionaries uzayan combat’ta (charge yok).')
+];
+/* spells that are on the two lists' paths */
+const MYSPELLS=[
+['living','Living Steel (senin birliğin)','+1 to hit, +1 AP, Magical'],
+['iron','Word of Iron (senin birliğin)','+2 Arm'],
+['swords','Flaming Swords (senin birliğin)','+1 to wound, Flaming'],
+['tin','Corruption of Tin (rakip)','−1 Arm'],
+['curse','Curse of Nezibkesh (rakip)','Incendiary marker, −2 Def, −2 Off']];
+const HISSPELLS=[
+['weight','Weight of Judgement (senin birliğin)','−2 Def, −2 Agi'],
+['holy','Holy Affliction (senin birliğin)','melee’de −1 to wound'],
+['blood','Blood Curse (senin birliğin)','−1 Def, −1 Off'],
+['glory','Hand of Glory (rakip birlik)','Aegis 6+ (Aegis varsa +1)'],
+['light','Light of Faith (rakip birlik)','+1 Combat Score, +1 Dis']];
+function newScene(){
+  let t;do t=pick_(SCENES);while(Sc&&t.story===Sc.t.story);
+  const down=(n,min)=>n>6&&chance(.45)?n-(1+Math.floor(Math.random()*Math.floor(n*(1-min)))):n;
+  const s={t,done:false,pick:null,vals:{},
+    mine:down(MINE[t.m].size[0],.75),his:down(HIS[t.f].size[0],.7),
+    my:chance(.55)?pick_(MYSPELLS)[0]:'',en:chance(.45)?pick_(HISSPELLS)[0]:'',
+    general:t.m!==0&&chance(.5),bsb:t.m!==1&&chance(.4),fstd:t.m===1&&chance(.5)};
+  return s;
+}
+function sceneSides(s){
+  const m=MINE[s.t.m],A=clone(toSide(preset(m))),B=clone(toSide(preset(HIS[s.t.f])));
+  const marks=[];
+  A.models=s.mine;B.models=s.his;B.dis=Math.max(B.dis,8);
+  if(s.t.m===0){A.dis=10;A.bodyguard=true}
+  if(s.general)A.dis=10;
+  if(s.bsb)A.courageous=true;
+  if(s.t.m===1)A.flaming=!!s.fstd;
+  if(s.t.who!=='b'&&s.t.who!=='a')A.stubborn=false;
+  const all=[A,...A.extras];
+  if(s.t.m===1){B.weakFlame=true;marks.push('Incendiary marker (Ring of Desiccation)')}
+  const k=s.my;
+  if(k==='living')all.forEach(x=>{x.hitPlus=x.apPlus=true});
+  if(k==='iron')A.arm-=2;
+  if(k==='swords')all.forEach(x=>{x.flaming=x.woundPlus=true});
+  if(k==='tin')B.arm=Math.min(7,B.arm+1);
+  if(k==='curse'){B.def=Math.max(0,B.def-2);B.parts.forEach(p=>p&&(p.off=Math.max(0,p.off-2)));B.weakFlame=true;marks.push('Incendiary marker (Curse)')}
+  const e=s.en,low=d=>all.forEach(x=>x.parts.forEach(p=>p&&(p.agi=Math.max(1,p.agi-d))));
+  const weak=d=>{A.def-=d;all.forEach(x=>x.parts.forEach(p=>p&&(p.off=Math.max(1,p.off-d))))};
+  if(e==='weight'){A.def-=2;low(2)}
+  if(e==='holy')all.forEach(x=>x.woundMinus=true);
+  if(e==='blood')weak(1);
+  if(e==='glory'){if(B.special==='aegis')B.specialVal=Math.max(3,B.specialVal-1);else if(B.special!=='regen'){B.special='aegis';B.specialVal=6}}
+  if(e==='light'){B.csMod+=1;B.dis+=1}
+  return{A,B,marks};
+}
+/* flank diagram: target square in the middle, its front facing up */
+function diagram(t){
+  const meTarget=t.contact[0]==='a'||(t.contact==='front'&&t.who!=='a');
+  const facing=t.contact==='front'?'front':t.contact.slice(1).toLowerCase();
+  const col=me=>me?'var(--me)':'var(--foe)',name=me=>me?'SEN':'RAKİP';
+  const tg=meTarget,at=!tg;
+  const pos={front:[95,6,110,38],flank:[222,62,44,82],rear:[95,164,110,38]}[facing];
+  const arrow={front:'M150 46v16m-7-8 7 8 7-8',flank:'M220 103h-16m8-7-8 7 8 7',rear:'M150 162v-18m-7 8 7-8 7 8'}[facing];
+  const label=(x,y,me,extra)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="700" fill="${col(me)}">${name(me)}${extra||''}</text>`;
+  const [x,y,w,h]=pos;
+  return`<svg viewBox="0 0 300 208" role="img" aria-label="${name(at)} ${facing} tarafından temas" style="width:100%;max-width:340px;display:block;margin:6px auto">
+<rect x="95" y="64" width="110" height="78" rx="4" fill="none" stroke="${col(tg)}" stroke-width="2"/>
+<path d="M95 64h110" stroke="${col(tg)}" stroke-width="7"/>
+<text x="150" y="84" text-anchor="middle" font-size="11" fill="var(--mute)">ÖN</text>
+${label(150,112,tg)}
+<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${col(at)}" opacity=".18"/>
+<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${col(at)}" stroke-width="2"/>
+${facing==='flank'?`<text transform="translate(248 103) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="${col(at)}">${name(at)}</text>`:label(150,y+24,at)}
+<path d="${arrow}" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="42" y="103" text-anchor="middle" font-size="13" fill="var(--fg)">${t.who==='none'?'charge yok':(t.who==='a'?'sen charge':'o charge')}</text>
+</svg>`;
+}
+const SPECIAL={impact:'Impact Hits',stomp:'Stomp',grind:'Grind',volcanic:'Volcanic Embrace',toxic:'Toxic Grind'};
+/* what a player works out at the table: average dice, in Agility order, casualties removed as they happen */
+function avgRound(A,B,who,contact){
+  const P=E.prepare(A,B,{charger:who,contact}),S={a:A,b:B},lost={a:0,b:0},lines=[];
+  const tot={a:{atk:0,hit:0,wnd:0,hp:0},b:{atk:0,hit:0,wnd:0,hp:0}};
+  const max={a:A.models*A.hp,b:B.models*B.hp};
+  const left=k=>Math.max(0,Math.ceil((max[k]-Math.round(lost[k]))/S[k].hp));
+  for(const step of P.steps){
+    const n={a:left('a'),b:left('b')},na=A.dyingBlow?A.models:n.a,nb=B.dyingBlow?B.models:n.b;
+    const fg={a:E.fighters(A,na,P.facing.a,B,nb,P.facing.b),b:E.fighters(B,nb,P.facing.b,A,na,P.facing.a)};
+    const dmg={a:0,b:0};
+    for(const e of step){
+      const k=e.k,o=P.sides[k].opp,me=P.sides[k];
+      if(!(n[k]||me.s.dyingBlow)||!n[o])continue;
+      let count,label=k==='a'?'Sen':'O';
+      if(e.x){count=e.type==='att'?e.n:(AVG_[e.x[e.type]]||+e.x[e.type]);label+=' · '+e.x.name+(e.type==='att'?'':' · '+SPECIAL[e.type])}
+      else if(e.type==='att'){
+        const ps=me.parts,full=fg[k].full,h=S[k].height;let room=h;
+        const out=ps.map(p=>full*p.att);ps.forEach((p,i)=>{const t=Math.min(p.att,room);room-=t;out[i]+=fg[k].restricted*t});
+        count=out[e.i];label+=e.i?' · binek':' · askerler'}
+      else{count=fg[k].contact*(AVG_[S[k][e.type]]||+S[k][e.type]);label+=' · '+SPECIAL[e.type]}
+      if(!count)continue;
+      const auto=e.type!=='att';let r;
+      if(auto){const c=E.expect(count,{...e.pr,hit:2,poison:false,fury:false,hatred:false}),f=count/c.hits;r={hits:count,wounds:c.wounds*f,hp:c.hp*f}}
+      else r=E.expect(count,e.pr);
+      if(!auto)tot[k].atk+=count;
+      tot[k].hit+=r.hits;tot[k].wnd+=r.wounds;
+      const got=Math.min(r.hp,max[o]-lost[o]-dmg[o]);tot[k].hp+=got;dmg[o]+=got;
+      lines.push({k,label,agi:e.agi,count,auto,pr:e.pr,hits:r.hits,wounds:r.wounds,hp:got});
+    }
+    lost.a+=dmg.a;lost.b+=dmg.b;
+  }
+  return{tot,lines,left:{a:left('a'),b:left('b')}};
+}
+const AVG_={'D3':2,'D3+1':3,'2D3':4,'3D3':6,'D6':3.5,'D6+1':4.5,'D6+2':5.5,'2D6':7};
+function solve(s){
+  const{A,B}=sceneSides(s),who=s.t.who,contact=s.t.contact;
+  const sim=E.simulate(A,B,{charger:who,contact},12000),av=avgRound(A,B,who,contact);
+  const part=k=>{const st=sim.static[k],o=k==='a'?'b':'a',S=k==='a'?B:A;
+    const dmg=Math.max(0,av.tot[k].hp-(S.lifeCheap?2:0));
+    const wiped=av.left[o]===0?1:0;
+    const list=[['Charge',st.charge],['Yan/arka',st.flank],['Rank',st.ranks],['Bayrak/BSB',st.standard],['Büyü',st.extra],[S.lifeCheap?'Hasar (Life is Cheap −2)':'Hasar',dmg],['Birliği sildi',wiped]].filter(x=>x[1]);
+    return{list,total:list.reduce((a,x)=>a+x[1],0)}};
+  return{A,B,sim,av,cr:{a:part('a'),b:part('b')}};
+}
+const train=store.get('t9a-train',{n:0,fields:0,hit:0,out:0,outOk:0,last:[]});
+let Sc=null,Sol=null;
+const FIELDS=[['atk','Atak sayın',.5],['hit','Hit',1.5],['wnd','Wound',1.5],['hp','Save sonrası ona verdiğin HP',1.5],['ehp','Onun sana verdiği HP',1.5],['cra','Senin CR',1.5],['crb','Onun CR',1.5]];
+const truth=S=>({atk:S.av.tot.a.atk,hit:S.av.tot.a.hit,wnd:S.av.tot.a.wnd,hp:S.av.tot.a.hp,ehp:S.av.tot.b.hp,cra:S.cr.a.total,crb:S.cr.b.total});
+const WEAP={hand:'Hand Weapon',great:'Great Weapon',infernal:'Infernal Weapon',halberd:'Halberd',paired:'Paired Weapons',spear:'Spear',lance:'Lance',lightlance:'Light Lance'};
+function profileRow(name,u){
+  const p=u.p,d=u.d;
+  return`<tr><td>${name}<br><span class="k">${WEAP[u.weapon]||u.weapon}${u.x.shield?' + Shield':''}</span></td><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]>6?'–':d[3]+'+'}</td></tr>`;
+}
+function sceneHTML(){
+  const s=Sc,m=MINE[s.t.m],h=HIS[s.t.f],{marks}=sceneSides(s);
+  const tag=(t,c)=>`<span class="flag" style="--c:var(${c})">${t}</span>`;
+  const flags=[];
+  if(m.cat!=='Karakter')flags.push(tag('⚑ Senin bayrağın','--me'));
+  if(s.t.m===1)flags.push(tag('★ BSB birliğin içinde','--me'));
+  if(s.bsb)flags.push(tag('★ BSB yakında (Break re-roll)','--me'));
+  if(s.general)flags.push(tag('♛ General yakında (Dis 10)','--me'));
+  if(s.t.m===0)flags.push(tag('♛ Overlord + Prophet içinde','--me'));
+  if(s.fstd)flags.push(tag('🔥 Flaming Standard açıldı','--me'));
+  if(sceneSides(s).B.standard)flags.push(tag('⚑ Rakip bayrağı','--foe'));
+  marks.forEach(x=>flags.push(tag('🔥 '+x,'--foe')));
+  const spell=(list,k,cls)=>{const x=list.find(y=>y[0]===k);return x?`<div class="line"><b class="${cls}">${x[1]}</b>: ${x[2]}</div>`:''};
+  const rows=[profileRow(m.short,m),...(m.extras||[]).map(x=>profileRow(x.name,x)),profileRow(h.name.replace(/ \d+$/,''),h)].join('');
+  return`<p class="sub">${train.n} sahne · hesap isabeti %${train.fields?pct(train.hit/train.fields):0} · sonuç tahmini ${train.outOk}/${train.out}</p>
+<div class="card"><h3>${s.t.story}</h3>
+<div class="line"><b class="me">${m.short} ${s.mine}</b> (${m.size[1]} genişlik) · <b class="foe">${h.name.replace(/ \d+$/,'')} ${s.his}</b> (${h.size[1]} genişlik)</div>
+${diagram(s.t)}
+<div class="flags">${flags.join('')}</div>
+${spell(MYSPELLS,s.my,'me')}${spell(HISSPELLS,s.en,'foe')}${s.my||s.en?'':'<div class="k">Büyü geçmedi.</div>'}
+<details><summary>Profiller</summary><div class="scroll"><table class="prof"><tr><th></th><th>Att</th><th>Off</th><th>Str</th><th>AP</th><th>Agi</th><th>Def</th><th>Res</th><th>Arm</th></tr>${rows}</table></div><div class="k">Silah, büyü ve charge bonusu eklenmemiş profil.${m.short==='Immortals'?' Immortals: Melee onu 4+’dan iyi yaralayamaz; Bodyguard.':''}${h.x.lifeCheap?' Rakip: Life is Cheap.':''}</div></details></div>`;
+}
+function formHTML(){
+  const inp=([k,l])=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-f="${k}" value="${Sc.vals[k]??''}"></label>`;
+  const out=[['bbreak','O kırılır'],['abreak','Ben kırılırım'],['none','Kimse kırılmaz']];
+  return`<div class="card"><h3>Tahminin</h3><div class="grid2">${FIELDS.map(inp).join('')}</div>
+<div class="k">Atak: zar attığın saldırılar (karakterler dahil). Hit ve wound toplamı (Impact gibi otomatik hit’ler dahil). Boş bıraktığın sayılmaz.</div>
+<div class="line"><b>Sonunda ne olur?</b></div><div class="chips">${out.map(([k,t])=>`<button type="button" data-out="${k}" aria-pressed="${Sc.pick===k}">${t}</button>`).join('')}</div></div>
+<button type="button" class="btn main" id="check">Kontrol et</button>
+<button type="button" class="btn" id="skip">Bu sahneyi geç</button>`;
+}
+const outcomes=S=>({bbreak:S.sim.bBreak,abreak:S.sim.aBreak,none:Math.max(0,1-S.sim.aBreak-S.sim.bBreak)});
+function resultHTML(){
+  const S=Sol,t=truth(S),o=outcomes(S);
+  const rows=FIELDS.map(([k,l,tol])=>{const v=Sc.vals[k],has=v!==undefined&&v!=='';
+    const good=has&&Math.abs(+String(v).replace(',','.')-t[k])<=tol;
+    return`<tr><td>${l}</td><td>${has?esc(v):'–'}</td><td><b>${num(t[k])}</b></td><td class="${good?'me':'foe'}">${has?(good?'✓':'✗'):''}</td></tr>`}).join('');
+  const names={bbreak:'O kırılır',abreak:'Ben kırılırım',none:'Kimse kırılmaz'};
+  const best=Math.max(...Object.values(o));
+  const verdict=Sc.pick?(o[Sc.pick]>=best-.1?'✓ Tahminin doğru.':'✗ En olası sonuç başka.'):'Sonuç tahmini vermedin.';
+  const nd=p=>p.auto?'otomatik hit':`${num(p.count)} atak → ${p.pr.hit}+`;
+  const steps=S.av.lines.map(l=>`<div class="chain" style="--c:var(${l.k==='a'?'--me':'--foe'})"><div class="k">Agi ${l.agi} · ${l.label}</div><div>${nd(l)} → <b>${num(l.hits)} hit</b> → ${l.pr.wound}+${l.pr.reFail?' (re-roll)':''} → <b>${num(l.wounds)} wound</b> → arm ${need(l.pr.save)}, special ${need(l.pr.sp)} → <b>${num(l.hp)} HP</b></div></div>`).join('');
+  const cr=(k,t_,c)=>`<div class="line"><b class="${c}">${t_}: ${num(S.cr[k].total)}</b> = ${S.cr[k].list.map(x=>`${x[0]} ${num(x[1])}`).join(' + ')||'0'}</div>`;
+  const diff=S.cr.a.total-S.cr.b.total,k=diff>0?'b':'a',side=k==='a'?S.A:S.B;
+  let brk='Ortalamada berabere: kimse test atmaz.';
+  if(Math.abs(diff)>=.5){
+    const d=Math.max(1,Math.round(Math.abs(diff))),w=k==='a'?'b':'a';
+    const rk=(x,n)=>E.properRanks(x,n),mine=rk(side,S.av.left[k]),theirs=rk(k==='a'?S.B:S.A,S.av.left[w]);
+    const dis=side.lifeCheap&&mine>=4?side.dis+2:side.dis;
+    if(side.bodyguard&&mine>=1)brk=`${k==='a'?'Sen':'O'} kaybeder ama Bodyguard yüzünden eksi puan yok: Dis ${Math.min(10,dis)} ve altı yeterli.`;
+    else{const b=E.breakInfo({...side,dis},d,mine,theirs);
+      brk=`${k==='a'?'Sen':'O'} ${d} farkla kaybeder → 2D6 ${b.target} veya altı gerek${side.courageous?', başarısızsa re-roll':''}. Kalma ihtimali %${pct(1-b.pFail)}.`}
+  }
+  return`<div class="card"><h3>${verdict}</h3><div class="need"><span>O kırılır <b class="me">%${pct(o.bbreak)}</b></span><span>Sen kırılırsın <b class="foe">%${pct(o.abreak)}</b></span><span>Kimse <b>%${pct(o.none)}</b></span></div>
+<div class="k">Combat’ı kazanma: sen %${pct(S.sim.aWin)}, berabere %${pct(S.sim.tie)}, o %${pct(S.sim.bWin)}.</div></div>
+<div class="card"><table><tr><th></th><th>Sen</th><th>Ortalama</th><th></th></tr>${rows}</table></div>
+<button type="button" class="btn main" id="nextsc">Sıradaki sahne</button>
+<div class="card"><h3>CR nasıl çıktı</h3>${cr('a','Sen','me')}${cr('b','O','foe')}<div class="line">${brk}</div></div>
+<div class="card"><h3>Zarlar (Agility sırasıyla)</h3>${steps}</div>`;
+}
+function sceneDraw(){
+  if(!Sc)Sc=newScene();
+  $('#scene').innerHTML=sceneHTML()+(Sc.done?resultHTML():formHTML());
+}
+function grade(){
+  Sol=solve(Sc);Sc.done=true;
+  const t=truth(Sol),o=outcomes(Sol);let n=0,g=0;
+  for(const[k,,tol]of FIELDS){const v=Sc.vals[k];if(v===undefined||v==='')continue;n++;if(Math.abs(+String(v).replace(',','.')-t[k])<=tol)g++}
+  if(n||Sc.pick){train.n++;train.fields+=n;train.hit+=g}
+  if(Sc.pick){train.out++;if(o[Sc.pick]>=Math.max(...Object.values(o))-.1)train.outOk++}
+  store.set('t9a-train',train);sceneDraw();
+}
+$('#scene').oninput=e=>{const k=e.target.dataset.f;if(k)Sc.vals[k]=e.target.value.trim()};
+$('#scene').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.out){Sc.pick=b.dataset.out;$$('[data-out]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.id==='check')return grade();
+  if(b.id==='nextsc'||b.id==='skip'){Sc=newScene();sceneDraw();scrollTo(0,0)}
+};
 
 /* ---------- training ---------- */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1218,7 +1463,9 @@ const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])
 const score=store.get('t9a-score',{ok:0,all:0,streak:0,best:0});
 let Q;
 function ask(){
-  const m=cur.learn;let text,options,answer,why;
+  const m=cur.learn;
+  $('#scene').hidden=m!=='scene';$('#quiz').hidden=m==='scene';
+  if(m==='scene')return sceneDraw();let text,options,answer,why;
   if(m==='hit'){const o=rnd(1,8),d=rnd(1,8);answer=E.hitNeed(o,d)+'+';text=`Off ${o} saldırıyor, hedef Def ${d}. Hit için ne gerekir?`;options=['2+','3+','4+','5+'];why=`Off − Def = ${o-d}.`}
   else if(m==='wound'){const s=rnd(2,7),r=rnd(2,7);answer=E.woundNeed(s,r)+'+';text=`Str ${s} saldırı, hedef Res ${r}. Wound için?`;options=['2+','3+','4+','5+','6+'];why=`Str − Res = ${s-r}.`}
   else if(m==='save'){const a=rnd(2,6),p=rnd(0,4),n=a+p;answer=n>6?'Save yok':n+'+';text=`Arm ${a}+ olan modele AP ${p} saldırı geliyor. Armour save?`;options=shuffle([...new Set([answer,a+'+',Math.min(6,a+1)+'+',Math.max(2,a-1)+'+','Save yok',Math.min(6,a+2)+'+'])].filter(x=>x!==answer)).slice(0,3).concat(answer).sort();why=`AP, save zorluğuna eklenir: ${a} + ${p} = ${n}.`}
@@ -1234,7 +1481,7 @@ function draw(pick){
 $('#quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='next')return ask();if(Q.done)return;const p=b.dataset.o;Q.done=true;score.all++;if(p===Q.answer){score.ok++;score.streak++;score.best=Math.max(score.best,score.streak)}else score.streak=0;store.set('t9a-score',score);draw(p)};
 
 /* ---------- navigation ---------- */
-const cur={tab:'war',war:'melee',magic:'spells',army:'match',learn:'hit'};
+const cur={tab:'learn',war:'melee',magic:'spells',army:'match',learn:'scene'};
 const PANES={tab:v=>`#t-${v}`,war:v=>`#w-${v}`,magic:v=>`#m-${v}`,army:v=>`#a-${v}`};
 function show(seg,v){
   cur[seg]=v;
