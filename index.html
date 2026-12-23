@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>9th Age cep yardımcısı</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="9th Age">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#e9ebe8">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#101413">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* war-table: phone column, unit cards in two banner colours, bottom tabs */
+:root{--bg:#e9ebe8;--card:#fbfcfa;--fg:#171b1a;--mute:#5d6662;--line:#cfd4d0;--brass:#8a6516;--me:#1f5f8b;--foe:#9b2f2a;--tie:#9aa19d;--on:#fff;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101413;--card:#1a201e;--fg:#e8ebe7;--mute:#9aa5a0;--line:#313a37;--brass:#d8ab4e;--me:#63a9da;--foe:#e2756c;--tie:#5f6965;--on:#0c100f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101413;--card:#1a201e;--fg:#e8ebe7;--mute:#9aa5a0;--line:#313a37;--brass:#d8ab4e;--me:#63a9da;--foe:#e2756c;--tie:#5f6965;--on:#0c100f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 var(--body)}
+.wrap{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 160px}
+h1,h2,h3,.big{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:26px}h2{font-size:21px;margin:18px 0 8px}h3{font-size:18px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{flex:1;min-width:0;border:0;background:none;color:var(--mute);border-radius:7px;min-height:40px;font:600 15px var(--body);padding:4px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;min-width:0}
+details.unit{border-top:4px solid var(--c)}
+details.unit>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+.unit h3{color:var(--c)}
+.line{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+label.f{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:600;color:var(--mute);min-width:0}
+select,input[type=text],input[type=number],input[type=search]{width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 6px;font-size:16px;color:var(--fg);min-width:0}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}
+.step button{border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:22px;min-height:42px}
+.step input{text-align:center;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;font-size:14px;min-height:38px}
+.chips button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--on);font-weight:600}
+.btn{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.main{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--line);margin:8px 0}
+.bar i{display:block}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.big{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.me{color:var(--me)}.foe{color:var(--foe)}
+.k{font-size:12px;color:var(--mute)}
+.chain{border-left:3px solid var(--c);padding:2px 0 2px 10px;margin:10px 0}
+.need{display:flex;flex-wrap:wrap;gap:4px 14px;font-variant-numeric:tabular-nums}
+.need b{font-family:var(--display);font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute)}
+.scroll{overflow-x:auto}
+ul,ol{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.tag{font-size:11px;color:var(--brass);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:20;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav div{display:flex;max-width:520px;margin:0 auto}
+nav button{flex:1;background:none;border:0;min-height:48px;font:700 18px var(--display);color:var(--mute);border-top:3px solid transparent}
+nav button[aria-pressed="true"]{color:var(--fg);border-top-color:var(--brass)}
+#mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom,0px));width:min(488px,calc(100% - 32px));z-index:19;background:var(--fg);color:var(--bg);border:0;border-radius:10px;min-height:46px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px #0004;padding:6px 10px}
+.opt{width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;min-height:48px}
+.opt.good{border-color:#2e8b57;box-shadow:inset 0 0 0 2px #2e8b57}
+.opt.bad{border-color:var(--foe);box-shadow:inset 0 0 0 2px var(--foe)}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB}
+body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}.wrap{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header><h1>9th Age cep yardımcısı</h1><p class="sub">Kural 3.1.0.1 · Arcane 3.1.5 · ID 3.1 · VS 3.1 · Season 2 3.1.5 · resmi olmayan</p></header>
+
+<section id="t-war">
+ <div class="seg" data-seg="war"><button data-v="melee">Melee</button><button data-v="shoot">Shooting</button><button data-v="charge">Charge</button></div>
+ <div id="w-melee">
+  <div id="units"></div>
+  <div class="card">
+   <div class="grid g2">
+    <label class="f">Charge eden<select id="charger"><option value="a">Ben</option><option value="b">Rakip</option><option value="none">Kimse (devam eden combat)</option></select></label>
+    <label class="f">Temas<select id="contact"><option value="front">Ön – ön</option><option value="bFlank">Ben onun flank’ında</option><option value="bRear">Ben onun arkasında</option><option value="aFlank">O benim flank’ımda</option><option value="aRear">O benim arkamda</option></select></label>
+   </div>
+   <button class="btn" id="swap">Birlikleri yer değiştir</button>
+  </div>
+  <div id="res" aria-live="polite"></div>
+ </div>
+ <div id="w-shoot"></div>
+ <div id="w-charge"></div>
+</section>
+
+<section id="t-magic">
+ <div class="seg" data-seg="magic"><button data-v="spells">Büyüler</button><button data-v="cast">Cast</button><button data-v="dispel">Dispel</button><button data-v="phase">Faz</button></div>
+ <div id="m-spells"><input type="search" id="sq" placeholder="Büyü ara: fireball, distracting, −1 res…" aria-label="Büyü ara"><div class="chips" id="paths"></div><div id="slist"></div></div>
+ <div id="m-cast"></div><div id="m-dispel"></div><div id="m-phase"></div>
+</section>
+
+<section id="t-army">
+ <div class="seg" data-seg="army"><button data-v="match">Maç</button><button data-v="books">Ordular</button><button data-v="items">Eşyalar</button><button data-v="rules">Kurallar</button><button data-v="tables">Tablolar</button></div>
+ <div id="a-match"></div>
+ <div id="a-items"><input type="search" id="iq" placeholder="Eşya ara: aegis, banner, wizard…" aria-label="Eşya ara"><div id="ilist"></div></div>
+ <div id="a-rules"><input type="search" id="q" placeholder="Kural ara: poison, stubborn, kaçma…" aria-label="Kural ara"><div id="rlist"></div></div>
+ <div id="a-tables"></div><div id="a-books"></div>
+</section>
+
+<section id="t-learn">
+ <div class="seg" data-seg="learn"><button data-v="hit">Hit</button><button data-v="wound">Wound</button><button data-v="save">Save</button><button data-v="rule">Kurallar</button></div>
+ <div id="quiz"></div>
+</section>
+</div>
+<button id="mini" hidden></button>
+<nav><div data-seg="tab"><button data-v="war">Savaş</button><button data-v="magic">Büyü</button><button data-v="army">Ordular</button><button data-v="learn">Eğitim</button></div></nav>
+<script>const E=(()=>{
+const d6=()=>1+(Math.random()*6|0);
+const hitNeed=(off,def)=>{const d=off-def;return d>=4?2:d>=1?3:d>=-3?4:5};
+const woundNeed=(s,r)=>{const d=s-r;return d>=2?2:d===1?3:d===0?4:d===-1?5:6};
+const ok=(f,need)=>f===6||(f!==1&&f>=need);
+/* exact final-face distribution of one die with a single conditional re-roll */
+function faces(need,reFail,reSucc){
+  const out=[0,0,0,0,0,0,0];let re=0;
+  for(let f=1;f<=6;f++){const s=ok(f,need);if((s&&reSucc)||(!s&&reFail))re+=1/6;else out[f]+=1/6}
+  for(let f=1;f<=6;f++)out[f]+=re/6;
+  return out;
+}
+const succ=(dist,need)=>dist.reduce((a,p,f)=>a+(f&&ok(f,need)?p:0),0);
+function roll(expr){switch(expr){case'D3':return 1+(d6()-1>>1);case'D3+1':return 2+(d6()-1>>1);case'2D3':return roll('D3')+roll('D3');case'3D3':return roll('D3')+roll('D3')+roll('D3');case'D6+1':return d6()+1;case'D6+2':return d6()+2;case'D6':return d6();case'2D6':return d6()+d6();default:return +expr||0}}
+const AVG={'D3':2,'D3+1':3,'2D3':4,'3D3':6,'D6':3.5,'D6+1':4.5,'D6+2':5.5,'2D6':7};
+function avgCapped(expr,cap){
+  const list={'D3':[1,2,3],'D3+1':[2,3,4],'D6':[1,2,3,4,5,6]}[expr]||[+expr||1];
+  return list.reduce((a,v)=>a+Math.min(v,cap),0)/list.length;
+}
+const reqW=h=>h>=5?1:h>=3?3:5;
+function properRanks(s,n){
+  if(s.light||n<=0)return 0;const w=reqW(s.height),f=Math.max(1,s.files);
+  let r=f>=w?Math.floor(n/f):0;if(n%f>=w)r++;return r;
+}
+/* weapon + charge modifiers. parts[0] = rider / main model, parts[1] = mount */
+function parts(s,charging){
+  return s.parts.filter(Boolean).map((p,i)=>{
+    const q={...p,i};
+    if(charging)q.agi+=1;
+    if(i===0)switch(s.weapon){
+      case'great':q.str+=2;q.ap+=2;q.agi=0;break;
+      case'infernal':q.str+=1;q.ap+=1;break;
+      case'halberd':q.str+=1;q.ap+=1;break;
+      case'lance':if(charging){q.str+=2;q.ap+=2;q.agi+=1}break;
+      case'lightlance':if(charging){q.str+=1;q.ap+=1}break;
+      case'paired':q.att+=1;q.off+=1;break;
+      case'spear':q.agi+=1;q.ap+=1;q.spear=true;break;
+    }
+    if(charging&&s.dev){q.str+=1;q.ap+=1}
+    if(i===0&&s.crew>1)q.att*=s.crew;
+    q.agi=Math.max(0,Math.min(10,q.agi));
+    return q;
+  });
+}
+const twoHanded=w=>w==='great'||w==='halberd'||w==='paired';
+/* what an attack of part p (side a) needs against side d; facing = which facing of d is being attacked */
+function profile(a,p,d,facingOfD,special){
+  const w=special?'none':(p.i===0?a.weapon:'none');
+  const shield=d.shield&&!twoHanded(d.weapon);
+  const parry=shield&&d.weapon==='hand'&&d.height>=1&&d.height<=3&&facingOfD==='front'&&w!=='paired';
+  const def=parry?Math.max(d.def,p.off):d.def;
+  let hit=hitNeed(p.off,def);
+  if(d.distracting&&hit<5)hit+=1;
+  let wound=woundNeed(p.str,d.res);
+  if(a.woundPlus)wound=Math.max(2,wound-1);
+  if(d.defy&&wound<4)wound=4;
+  const flame=!!a.flaming;
+  let arm=d.arm-(shield?1:0);arm=Math.max(1,arm);
+  const ap=p.ap+(p.spear&&d.mounted?1:0);
+  const save=(arm>=7)?7:Math.max(2,arm+ap);
+  let sp=7;
+  if(d.special==='aegis'&&!a.divine)sp=Math.max(2,d.specialVal);
+  if(d.special==='regen'&&!a.flaming)sp=Math.max(2,d.specialVal);
+  if(flame&&d.aegisFlame&&!a.divine)sp=Math.min(sp,d.aegisFlame);
+  if(sp<3)sp=3;
+  return{hit,wound,save:Math.min(save,7),sp,parry,
+    lethalSave:7, lethalSp:(d.special==='regen')?7:sp,
+    hatred:a.hatred,fury:a.fury,poison:a.poison,lethal:a.lethal,
+    reFail:!!(a.zeal||d.weakness||(flame&&d.weakFlame)),reSucc:!!(d.resistance||(flame&&d.resFlame)),
+    mw:a.mw,cap:d.hp};
+}
+const saveFails=need=>need>6?true:(d6()<need);
+function resolve(n,pr,auto){
+  let lost=0;
+  for(let k=0;k<n;k++){
+    let hits=1,six=false;
+    if(!auto){
+      let h=d6();if(!ok(h,pr.hit)&&pr.hatred)h=d6();
+      if(!ok(h,pr.hit))continue;
+      six=h===6;if(six&&pr.fury)hits=2;
+    }
+    for(let j=0;j<hits;j++){
+      let lethal=false;
+      if(!(six&&pr.poison&&j===0)){
+        let w=d6();const s=ok(w,pr.wound);
+        if((s&&pr.reSucc)||(!s&&pr.reFail))w=d6();
+        if(!ok(w,pr.wound))continue;
+        lethal=pr.lethal&&w===6;
+      }
+      if(!lethal&&!saveFails(pr.save))continue;
+      const sp=lethal?pr.lethalSp:pr.sp;
+      if(sp<=6&&d6()>=sp)continue;
+      lost+=pr.mw&&pr.mw!=='1'?Math.min(roll(pr.mw),pr.cap):1;
+    }
+  }
+  return lost;
+}
+/* expected values for the hit → wound → save chain */
+function expect(n,pr){
+  const hd=faces(pr.hit,pr.hatred,false);
+  const pHit=succ(hd,pr.hit),p6=hd[6];
+  const hits=n*(pHit+(pr.fury?p6:0));
+  const auto=pr.poison?n*p6:0;
+  const wd=faces(pr.wound,pr.reFail,pr.reSucc);
+  const rolled=hits-auto;
+  const pW=succ(wd,pr.wound);
+  const lethalW=pr.lethal?rolled*wd[6]:0;
+  const wounds=auto+rolled*pW;
+  const fail=s=>s>6?1:(s-1)/6;
+  const normal=(wounds-lethalW)*fail(pr.save);
+  const unsaved=normal+lethalW;
+  const afterSp=normal*fail(pr.sp)+lethalW*fail(pr.lethalSp);
+  const hp=afterSp*(pr.mw&&pr.mw!=='1'?avgCapped(pr.mw,pr.cap):1);
+  return{n,pHit,hits,pW,wounds,unsaved,afterSp,hp};
+}
+/* ---------- combat geometry ---------- */
+function setup(ctx){
+  const f={a:'front',b:'front'};
+  if(ctx.contact==='bFlank')f.b='flank';
+  if(ctx.contact==='bRear')f.b='rear';
+  if(ctx.contact==='aFlank')f.a='flank';
+  if(ctx.contact==='aRear')f.a='rear';
+  return f;
+}
+function widthFacing(s,n,facing){return facing==='flank'?Math.ceil(n/Math.max(1,s.files)):Math.min(s.files,n)}
+function fighters(s,n,facing,o,on,oFacing){
+  if(n<=0||on<=0)return{contact:0,full:0,restricted:0};
+  const mine=widthFacing(s,n,facing);
+  const auto=Math.min(mine,widthFacing(o,on,oFacing)+2);
+  const contact=Math.min(mine,s.contact>0?s.contact:auto);
+  if(facing!=='front')return{contact,full:0,restricted:contact};
+  const f=Math.max(1,s.files);
+  let restricted=Math.min(contact,Math.max(0,Math.min(f,n-f)));
+  const extra=(s.extraRank?1:0)+(s.weapon==='spear'?1:0)+(s.cohort&&properRanks(s,n)>properRanks(o,on)?1:0);
+  for(let r=2;r<2+extra;r++)restricted+=Math.min(contact,Math.max(0,Math.min(f,n-r*f)));
+  return{contact,full:contact,restricted};
+}
+function partAttacks(ps,fg,height){
+  const out=ps.map(p=>fg.full*p.att);
+  let left=height;
+  ps.forEach((p,i)=>{const t=Math.min(p.att,left);left-=t;out[i]+=fg.restricted*t});
+  return out;
+}
+function prepare(A,B,ctx){
+  const facing=setup(ctx);
+  const sides={a:{s:A,opp:'b',charging:ctx.charger==='a'},b:{s:B,opp:'a',charging:ctx.charger==='b'}};
+  const events=[];
+  for(const k of['a','b']){
+    const me=sides[k],o=sides[me.opp].s,of=facing[me.opp];
+    me.parts=parts(me.s,me.charging);
+    me.profiles=me.parts.map(p=>profile(me.s,p,o,of,false));
+    me.parts.forEach((p,i)=>events.push({agi:p.agi,k,type:'att',i,pr:me.profiles[i]}));
+    /* special attacks use the mount (if any) without weapon bonuses */
+    const raw=me.s.parts[1]||me.s.parts[0];
+    const base=me.charging&&me.s.dev?{...raw,str:raw.str+1,ap:raw.ap+1}:raw;
+    const spr=profile(me.s,{...base,i:1},o,of,true);
+    spr.poison=false;spr.fury=false;spr.hatred=false;
+    if(me.charging&&facing[k]==='front'&&me.s.impact!=='0')events.push({agi:10,k,type:'impact',pr:spr});
+    const used=me.charging&&facing[k]==='front'&&me.s.impact!=='0';
+    if(me.s.grind&&me.s.grind!=='0'&&!(me.s.grindAlt&&used))events.push({agi:me.parts[me.parts.length-1].agi,k,type:'grind',pr:spr});
+    if(me.s.toxic&&me.s.toxic!=='0'){
+      const tp=profile({...me.s,poison:false,lethal:false},{...base,i:1,str:3,ap:10},o,of,true);
+      Object.assign(tp,{poison:false,fury:false,hatred:false});
+      events.push({agi:me.parts[0].agi,k,type:'toxic',pr:tp});
+    }
+    if(me.s.volcanic&&me.s.volcanic!=='0'){
+      const vp=profile({...me.s,flaming:true,zeal:!!o.metal,lethal:false},{...base,i:1,ap:4},o,of,true);
+      Object.assign(vp,{wound:4,poison:false,fury:false,hatred:false});
+      events.push({agi:me.parts[me.parts.length-1].agi,k,type:'volcanic',pr:vp});
+    }
+    if(me.s.stomp!=='0'&&o.height<=1)events.push({agi:0,k,type:'stomp',pr:spr});
+  }
+  const steps=[...new Set(events.map(e=>e.agi))].sort((x,y)=>y-x).map(a=>events.filter(e=>e.agi===a));
+  return{facing,sides,steps};
+}
+const P2D6=t=>{let c=0;for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)if(i+j<=t)c++;return c/36};
+function breakInfo(loser,diff,myRanks,oppRanks){
+  let mod=-diff;
+  if(myRanks>oppRanks){const r=myRanks>=4?0:-(4-myRanks);mod=Math.max(mod,r)}
+  if(loser.stubborn)mod=-Math.ceil(-mod/2);
+  const target=Math.min(10,loser.dis)+mod;
+  const p=P2D6(target);
+  return{mod,target,pFail:loser.courageous?(1-p)*(1-p):1-p};
+}
+function simulate(A,B,ctx,iters=20000){
+  const P=prepare(A,B,ctx),{facing,sides,steps}=P;
+  const S={a:A,b:B};
+  const total={a:A.models*A.hp,b:B.models*B.hp};
+  const models=(k,lost)=>Math.max(0,Math.ceil((total[k]-lost)/S[k].hp));
+  const ranksFor=(k,n,on)=>{
+    let r=properRanks(S[k],n);
+    if(facing[k]!=='front'){const o=sides[k].opp;r=Math.max(0,r-properRanks(S[o],on))}
+    return r;
+  };
+  const stat={a:0,b:0},parts_={a:{},b:{}};
+  for(const k of['a','b']){
+    const o=sides[k].opp,x=parts_[k];
+    x.charge=sides[k].charging?1:0;
+    x.flank=facing[o]!=='front'?2:0;
+    x.ranks=Math.min(4,ranksFor(k,S[k].models,S[o].models));
+    x.standard=(S[k].standard?1:0)+(S[k].bsb?1:0);
+    x.extra=S[k].csMod||0;
+    stat[k]=x.charge+x.flank+x.ranks+x.standard+x.extra;
+  }
+  const R={aWin:0,bWin:0,tie:0,aBreak:0,bBreak:0,aLost:0,bLost:0,aWiped:0,bWiped:0,diff:0,aCrumble:0,bCrumble:0,hist:{}};
+  for(let it=0;it<iters;it++){
+    const lost={a:0,b:0};
+    for(const step of steps){
+      const n={a:models('a',lost.a),b:models('b',lost.b)};
+      const na=A.dyingBlow?A.models:n.a,nb=B.dyingBlow?B.models:n.b;
+      const fg={a:fighters(A,na,facing.a,B,nb,facing.b),b:fighters(B,nb,facing.b,A,na,facing.a)};
+      const dmg={a:0,b:0};
+      for(const e of step){
+        const k=e.k,o=sides[k].opp,me=sides[k];
+        if(!(n[k]||me.s.dyingBlow)||!n[o])continue;
+        if(e.type==='att')dmg[o]+=resolve(partAttacks(me.parts,fg[k],S[k].height)[e.i],e.pr,false);
+        else{let h=0;for(let m=0;m<fg[k].contact;m++)h+=roll(S[k][e.type]);dmg[o]+=resolve(h,e.pr,true)}
+      }
+      lost.a=Math.min(total.a,lost.a+dmg.a);lost.b=Math.min(total.b,lost.b+dmg.b);
+    }
+    R.aLost+=lost.a;R.bLost+=lost.b;
+    const n={a:models('a',lost.a),b:models('b',lost.b)};
+    if(!n.a)R.aWiped++;if(!n.b)R.bWiped++;
+    const cs=k=>Math.max(0,lost[k]-(S[k].lifeCheap?2:0));
+    const sa=stat.a+cs('b')+(n.b?0:1),sb=stat.b+cs('a')+(n.a?0:1);
+    const diff=sa-sb;R.diff+=diff;
+    const bucket=Math.max(-8,Math.min(8,diff));R.hist[bucket]=(R.hist[bucket]||0)+1;
+    if(diff===0){R.tie++;continue}
+    const w=diff>0?'a':'b',l=sides[w].opp,d=Math.abs(diff);
+    R[w+'Win']++;
+    if(!n[l])continue;
+    const mine=ranksFor(l,n[l],n[w]),theirs=n[w]?ranksFor(w,n[w],n[l]):0;
+    const s=S[l].lifeCheap&&mine>=4?{...S[l],dis:S[l].dis+2}:S[l];
+    if(s.unstable){
+      let h=s.stubborn?Math.ceil(d/2):d;
+      if(s.courageous)h=Math.max(0,h-(mine>theirs?Math.min(4,mine):1));
+      R[l+'Crumble']+=h;
+    }else if(s.supernal){
+      R[l+'Crumble']+=d*breakInfo(s,d,mine,theirs).pFail;
+    }else R[l+'Break']+=breakInfo(s,d,mine,theirs).pFail;
+  }
+  for(const key of Object.keys(R))if(key!=='hist')R[key]/=iters;
+  for(const key of Object.keys(R.hist))R.hist[key]/=iters;
+  R.static={a:parts_.a,b:parts_.b};
+  /* opening volley, full strength */
+  const n={a:A.models,b:B.models};
+  const fg={a:fighters(A,n.a,facing.a,B,n.b,facing.b),b:fighters(B,n.b,facing.b,A,n.a,facing.a)};
+  R.chain=[];
+  for(const step of steps)for(const e of step){
+    const k=e.k,me=sides[k];let count,label;
+    if(e.type==='att'){count=partAttacks(me.parts,fg[k],S[k].height)[e.i];label=e.i?'Mount':'Model'}
+    else{const x=S[k][e.type];
+      const avg=AVG[x]||+x;count=fg[k].contact*avg;label={impact:'Impact Hits',stomp:'Stomp',grind:'Grind Attack',volcanic:'Volcanic Embrace',toxic:'Toxic Grind'}[e.type]}
+    if(!count)continue;
+    const ex=expect(count,e.type==='att'?e.pr:{...e.pr,hit:2});
+    if(e.type!=='att'){const h=count;const c=expect(h,{...e.pr,poison:false,fury:false});
+      const f=c.pHit?h/c.hits:1;Object.assign(ex,{hits:h,wounds:c.wounds*f,unsaved:c.unsaved*f,afterSp:c.afterSp*f,hp:c.hp*f})}
+    R.chain.push({k,label,agi:e.agi,type:e.type,pr:e.pr,...ex});
+  }
+  R.fighters=fg;
+  return R;
+}
+/* one volley: each shot rolls to hit; area attacks turn a hit into several hits */
+function shoot(shots,pr,o){
+  if(!o.area)return resolve(shots,pr,false);
+  let lost=0;
+  for(let i=0;i<shots;i++){
+    let h=d6(),size=o.area,direct=o.direct;
+    if(!ok(h,pr.hit)){
+      if(!o.scatter)continue;
+      h=d6();if(!ok(h,pr.hit))continue;
+      size=o.scatterArea;direct=null;
+    }
+    const hits=Math.min(size,o.models);
+    if(hits<=0)continue;
+    lost+=resolve(direct?hits-1:hits,pr,true);
+    if(direct)lost+=resolve(1,direct,true);
+  }
+  return lost;
+}
+/* ---------- charge & magic ---------- */
+function charge(dist,cha,swift){
+  const need=dist-cha-4;let c=0,t=0;
+  for(let i=1;i<=6;i++)for(let j=1;j<=6;j++){t++;if((swift?Math.max(i,j):i)>=need)c++}
+  return{need,p:c/t};
+}
+function diceStats(n){
+  const tot={},triple={},ones=[];let all=6**n;
+  for(let x=0;x<all;x++){
+    let v=x,s=0;const c=[0,0,0,0,0,0];
+    for(let i=0;i<n;i++){const f=v%6;v=(v-f)/6;s+=f+1;c[f]++}
+    tot[s]=(tot[s]||0)+1/all;
+    if(Math.max(...c)>=3)triple[s]=(triple[s]||0)+1/all;
+  }
+  return{tot,triple};
+}
+const atLeast=(dist,t)=>Object.entries(dist).reduce((a,[s,p])=>a+(+s>=t?p:0),0);
+function cast(cv,n,dispel,resist){
+  const st=diceStats(n),dp=dispel?diceStats(dispel).tot:null;
+  let pCast=0,through=0,misc=0;const buckets={w:0,f:0,z:0,a:0,b:0};
+  for(const[s,p]of Object.entries(st.tot)){
+    const eff=+s-resist;if(eff<cv)continue;
+    pCast+=p;
+    const pass=dp?1-atLeast(dp,eff):1;
+    through+=p*pass;
+    const t=(st.triple[s]||0)*pass;misc+=t;
+    if(t){buckets.w+=t;if(+s>=10)buckets.f+=t;if(+s>=15)buckets.z+=t;if(+s>=20)buckets.a+=t;if(+s>=25)buckets.b+=t}
+  }
+  return{pCast,through,misc,buckets};
+}
+const dispelChance=(roll_,n)=>n?atLeast(diceStats(n).tot,roll_):0;
+return{shoot,hitNeed,woundNeed,simulate,charge,cast,dispelChance,breakInfo,properRanks,fighters,P2D6,faces,succ,expect,resolve,profile,prepare};
+})();
+</script>
+<script>const RULES=[
+['Aegis (X)','Model Rule','Special Save. Divine Attacks karşısında atılamaz. Aegis (+X) olarak verilirse mevcut Aegis’e eklenir (en iyi 3+); Aegis yoksa (7−X)+ kazandırır.'],
+['Afflict (X)','Model Rule','Bu kurala sahip düşmanla temastaki birlikler X etkisini alır. Aynı X bir birliği aynı anda yalnız bir kez etkiler.'],
+['Ambush (X)','Model Rule','Birlik deploy edilmeyip sonradan gelebilir. 2. Game Round’dan itibaren kendi Movement Phase başında D6: 3+ gelir (5. ve 6. turda otomatik). X’in belirttiği noktaya en az 3 köşesi 6″ içinde yerleşir, Advance Move yapmış sayılır. 6. turda gelen birlik Scoring değildir.'],
+['Assigned','Model Rule','Rank-and-File model içeren bir birliğin içinde deploy edilmek zorunda ve birlikten gönüllü ayrılamaz.'],
+['Autonomous','Model Rule','Undead olsa bile Commanding Presence menzili dışında March yapabilir.'],
+['Beacon of Courage (X″)','Model Rule','X″ içindeki dost birlikler Courageous olur. Shaken model bunu veremez.'],
+['Bodyguard (X)','Model Rule','X şartını sağlayan Character bu birlikteyken Stubborn olur. Birliğin en az 1 Proper Rank’i varsa Break Test’e hiç negatif modifier almaz.'],
+['Captain','Model Rule','Birlikte Standard Bearer varsa BSB’nin Beacon of Courage menzilinde, Musician varsa General’in Commanding Presence menzilinde sayılır.'],
+['Channel (X)','Model Rule','Siphon the Veil adımında +X Magic Dice. Kümülatiftir; Shaken model kullanamaz.'],
+['Commanding Presence (X)','Model Rule','12″ içindeki dost modeller bu modelin Discipline değerini kullanır (kendi değeri daha yüksekse onu korur).'],
+['Courageous','Model Rule','Başarısız Courage Test’leri tekrar atar.'],
+['Disciplined','Model Rule','Command Test’leri Minimised atılır (fazladan zar, en yüksek atılır).'],
+['Distracting','Model Rule','Buna yapılan melee saldırıları −1 to-hit alır. Sonuç 5+’dan kötü olacaksa uygulanmaz. Kümülatif.'],
+['Dying Blow','Model Rule','Agility adımlarında ölen model, Agility 0 adımının sonunda kaldırılır.'],
+['Emplacement','Model Rule','Charge, March, Pursue yapamaz, Flee seçemez (kaçması gerekirse ölür). Move Manoeuvre yaptığı turda ateş edemez. 360° görüş.'],
+['Engineer (X)','Model Rule','Shooting Phase’de 6″ içindeki X modeline +1 to-hit verir (en iyi 3+).'],
+['Exclusive (X)','Model Rule','Attachable model’lerin hangi birliklere katılabileceğini sınırlar.'],
+['Extra Support (+X)','Model Rule','Model başına yapılabilecek Restricted Attack sayısı +X artar.'],
+['Fearless','Model Rule','Panic Test’i otomatik geçer; Flee! charge reaction seçemez (zaten Shaken değilse).'],
+['Feigned Flight','Model Rule','Gönüllü Shaken olduktan sonraki Rally Test’i otomatik geçer; Fearless olsa da Flee! seçebilir.'],
+['Fly','Model Rule','Move ve Charge sırasında arazi ve birliklerin üzerinden geçer. Başladığı ve bitirdiği arazi yine etkiler.'],
+['Frenzy','Model Rule','Mümkünse Pursue etmek zorunda. Overrun fırsatında Command Test atar, başarısız olursa Overrun yapar.'],
+['General','Model Rule','Ordunun General’i. Listede yalnız bir tane olabilir.'],
+['Ghost Step','Model Rule','Hareket ederken araziyi yok sayar.'],
+['Hard Target (X)','Model Rule','Buna yapılan Shooting saldırıları −X to-hit alır. Kümülatif.'],
+['Hidden','Model Rule','Deploy edilmez; herhangi bir Player Turn başında uygun bir Rank-and-File modelin yerine ortaya çıkar.'],
+['Hit and Run','Model Rule','Break Test adımında gönüllü Broken olabilir. Kazanan taraftaysa düşman Pursue edemez.'],
+['Insignificant','Model Rule','İçinden kaçarken Insignificant olmayan birliklere Panic Test attırmaz.'],
+['Light Troops','Model Rule','Mobility’sinin 2 katına kadar Reform yapabilir. Proper Rank’i her zaman 0.'],
+['Magic Resistance (X)','Model Rule','Bu birliği hedefleyen düşman büyüsünün Casting Roll’ünden X düşülür (hedefler içindeki en yüksek değer).'],
+['Mindless','Model Rule','Combat Reform Command Test’ini otomatik geçer, Redirect testini otomatik kaybeder.'],
+['Musician','Model Rule','Reform ve Combat Reform’da file sayısını ±5 değiştirebilir; Command Test’lerde +1 Discipline.'],
+['Negate (X)','Model Rule','Ona yapılan saldırılar X attribute’larını kaybeder.'],
+['Parry','Model Rule','Ön yüzden gelen melee saldırılarında Defensive Skill en az saldıranın Offensive Skill’i kadar olur.'],
+['Rally and Shoot','Model Rule','Gönüllü Shaken sonrası ilk Rally Test’i geçerse, pivot sonrası ateş edebilir.'],
+['Random Movement (X″)','Model Rule','Charge ilan edemez; hareket yerine X kadar Pursue Move yapar. Vanguard ve Magical Move yok.'],
+['Regeneration (X)','Model Rule','Special Save. Flaming Attacks’a ve 6 ile yaralayan Lethal Strike’a karşı atılamaz. (+X) olarak en iyi 3+.'],
+['Resistance','Model Rule','Ona yapılan saldırılar başarılı to-wound zarlarını tekrar atar.'],
+['Scout','Model Rule','Rakip deployment zone’dan en az 12″ uzakta her yere deploy olabilir. Kendi bölgesi dışında başlayan birlik ilk turda charge edemez.'],
+['Shield','Model Rule','+1 Arm. Height 1–3 ve Hand Weapon ile Parry kazandırır. Melee’de Two-Handed silahla birlikte kullanılamaz.'],
+['Skirmisher','Model Rule','Modeller 12.5 mm aralıklı Skirmish Formation’da durur.'],
+['Solitary','Model Rule','Başka birliğe katılamaz, kimse ona katılamaz.'],
+['Standard Bearer','Model Rule','Tarafın Combat Score’una +1.'],
+['Stand Behind','Model Rule','Attachable model ön safta durmak zorunda değil.'],
+['Strider','Model Rule','Dangerous Terrain, Disruptive Terrain, Fortified Position, Soaked ve Unsure Footing etkilerini yok sayabilir.'],
+['Stubborn','Model Rule','Kaybedilen combat’ta Discipline cezası yarıya iner (yukarı yuvarlanır).'],
+['Supernal','Model Rule','Break Test’i kaybederse kaçmaz; fark kadar Health Point kaybeder (save yok).'],
+['Swiftstride','Model Rule','Charge Range, Flee ve Pursue zarları Maximised.'],
+['Terror','Model Rule','Charge ilan ettiğinde hedef Panic Test atar; kaybederse mümkünse Flee! seçmek zorunda. Terror birlikleri Terror’dan etkilenmez.'],
+['Undead','Model Rule','March yalnız Commanding Presence içinde.'],
+['Unruly','Model Rule','Command Test’leri Maximised atılır (fazladan zar, en düşük atılır).'],
+['Unstable','Model Rule','Break Test atmaz; combat farkı kadar Health Point kaybeder. Stubborn yarıya indirir; Courageous Proper Rank kadar (en çok 4, rakipten fazlaysa) yoksa 1 azaltır.'],
+['Vanguard (X″ Mob)','Model Rule','Deployment sonrası oyun öncesi hareket (en çok 12″, düşmana 6″’ten yakın bitemez).'],
+['War Platform','Model Rule','Birliğe katılan özel model; Make Way yapamaz, birlikte yalnız bir tane olabilir.'],
+['Weakness','Model Rule','Ona yapılan saldırılar başarısız to-wound zarlarını tekrar atar.'],
+['Wizard Apprentice','Model Rule','Wizard; Path’inin Apprentice Spell’ini (#1) bilir.'],
+['Wizard Adept','Model Rule','Wizard, Channel (1), 4 büyü (#1–4).'],
+['Wizard Master','Model Rule','Wizard, Channel (2), Path’in 6 büyüsünün hepsi.'],
+['Wizard Conclave (X)','Model Rule','Birlik X büyü bilir; X 2 veya fazlaysa Channel (1).'],
+['Accurate','Attack Attribute','Long Range −1 cezası almaz.'],
+['Area Attack (X×Y)','Attack Attribute','Önden/arkadan Y rank, yandan Y file seçilir; her biri X hit alır.'],
+['Artillery','Attack Attribute','Cover cezalarını yok sayar. Hedefin Proper Rank + Height toplamı 5+ ise +1 to-hit.'],
+['Automatic Hits','Attack Attribute','To-hit atılmaz, otomatik vurur.'],
+['Crush Attack','Attack Attribute','Tüm atakları yerine tek atak: Str 10, AP 10, Multiple Wounds (D3). Restricted Attack olarak yapılamaz.'],
+['Devastating Charge','Attack Attribute','Charge ederken parantezdeki bonusları kazanır.'],
+['Direct Hit (X)','Attack Attribute','Hit’lerden biri parantezdeki Str/AP ve kuralları kazanır.'],
+['Divine Attacks','Attack Attribute','Aegis save atılamaz.'],
+['Elven Finesse','Attack Attribute','Great Weapon ile Agility 0 yerine −1 Agility.'],
+['Fight in Extra Rank','Attack Attribute','Bir rank daha geriden Supporting Attack yapabilir.'],
+['First Strike','Attack Attribute','İlk combat turunda parantezdeki bonusları kazanır.'],
+['Flaming Attacks','Attack Attribute','Regeneration save atılamaz.'],
+['Fury','Attack Attribute','To-hit 6 bir ek hit verir.'],
+['Grind Attack','Special Attack','Kendi Agility’sinde X otomatik hit. Impact Hits kullanılan turda kullanılamaz.'],
+['Hand-and-a-Half','Attack Attribute','Two-Handed yok sayılır; Shield ile kullanılabilir.'],
+['Hatred','Attack Attribute','Başarısız to-hit zarları tekrar atılır.'],
+['Impact Hits','Special Attack','Charge ederken Agility 10’da X otomatik hit, yalnız ön yüzden. Modelin Str/AP’si, silah hariç.'],
+['Lethal Strike','Attack Attribute','To-wound 6 ise AP 10 ve Regeneration atılamaz.'],
+['Lightning Attacks','Attack Attribute','Metal Armour’u olmayanlara karşı başarısız to-wound tekrar atılır.'],
+['Magical Attacks','Attack Attribute','Tek başına etkisi yok; diğer kurallarla etkileşir.'],
+['March and Shoot','Attack Attribute','March yaptığı turda da ateş edebilir.'],
+['Multiple Wounds (X)','Attack Attribute','Kaydedilemeyen her yara X HP olur; hedefin HP değerini aşamaz.'],
+['Poison Attacks','Attack Attribute','To-hit 6 otomatik yaralar. İki kaynaktan varsa 5–6.'],
+['Psychic Attacks','Attack Attribute','To-wound’da Resilience yerine Discipline kullanılır.'],
+['Quick to Fire','Attack Attribute','Moving and Shooting −1 cezası almaz.'],
+['Rage','Attack Attribute','Kaybettiği her HP için +1 Att.'],
+['Shoot in Extra Rank','Attack Attribute','Bir rank daha geriden ateş edebilir.'],
+['Stand and Shoot','Attack Attribute','Önden, Charge Speed’inden uzaktan charge eden düşmana tepki atışı.'],
+['Stomp Attack','Special Attack','Agility 0’da X otomatik hit, yalnız Height 0–1 hedefe.'],
+['Sweeping Attack','Special Attack','Hareket sırasında 1″ yakınından geçtiği serbest birliğe otomatik hit.'],
+['Toxic Attacks','Attack Attribute','Her zaman Str 3, AP 10, Unmodifiable.'],
+['Two-Handed','Attack Attribute','Melee’de Shield ile birlikte kullanılamaz.'],
+['Unmodifiable','Attack Attribute','Dost büyü, eşya ve kurallardan etkilenmez.'],
+['Unwieldy (X)','Attack Attribute','O turda Move Manoeuvre yaptıysa −X to-hit.'],
+['Weapon Master','Attack Attribute','Her combat turunda silahını yeniden seçebilir.'],
+['Zeal','Attack Attribute','Başarısız to-wound zarları tekrar atılır.']
+];
+</script>
+<script>/* [name, CV, type, range, duration, TR effect] in spell order #1..#6 */
+const PATHS=[
+['Alchemy','Transmutation',[
+['Living Steel',9,'Augment · Replicable',18,'One Turn','Standard Melee Attacks +1 to hit, +1 AP ve Magical. Bir modeli aynı anda yalnız bir tanesi etkiler.'],
+['Corruption of Tin',5,'Hex',18,'One Turn','Hedef −1 Arm alır ve Metal Armour’unu kaybeder.'],
+['Chalice of Gold',8,'Augment · Focused',18,'Permanent','Yalnız Character (Construct/Mount olmayan). Dragon’s Brew, Potion of Healing, Potion of Power Preservation veya Potion of Swiftness’tan birini kazanır. Elinde kullanılmamış olanı tekrar alamaz.'],
+['Silver Spike',8,'Damage · Hex · Missile',24,'Instant','1 hit: Str 3, AP 10, Area Attack (1×5), Direct Hit (Str 6, Multiple Wounds D3), Magical.'],
+['Word of Iron',11,'Augment',18,'One Turn','Hedef +2 Arm ve Metal Armour kazanır.'],
+['Quicksilver Lash',11,'Damage · Hex · Missile',24,'Instant','2D3+1 hit, AP 4, Flaming, Magical, Zeal (Metal Armour’a karşı). Bu hit’ler her zaman 4+ yaralar.']]],
+['Cosmology','Balance · her büyünün Cosmos ve Chaos hali var',[
+['Altered Sight',8,'Universal · Replicable',18,'One Turn','Cosmos: Off +3. Chaos: Off −3. Aynı halinden bir modeli yalnız bir tane etkiler.'],
+['Truth of Time',6,'Universal',18,'One Turn','Charge Speed ve Mobility sabitlenir. Cosmos: 8″. Chaos: 4″.'],
+['Weal and Woe',9,'Universal',18,'One Turn','Melee to-wound zarları değişir ve Magical olur. Cosmos: +1. Chaos: −1.'],
+['Ice and Fire',9,'Damage · Hex · Missile',24,'Instant','2D6 hit, Str 4, AP 0, Magical. Başarılı save’ler tekrar atılır. Cosmos: Regeneration ve Aegis. Chaos: Armour.'],
+['Cosmic Scales',11,'Universal',18,'One Turn','Melee saldırıları 4+’dan iyi hit ve wound yapamaz. Cosmos: hedefe yapılan saldırılar. Chaos: hedefin yaptığı saldırılar.'],
+['Thunder and Lightning',10,'Damage · Hex · Missile',24,'Instant','3 hit, Str 6, AP 2, Lightning, Magical. Cosmos: hedef 1 hit daha alır. Chaos: hedefe 6″ içindeki serbest ikinci düşmana 2 hit, ona 6″ içindeki üçüncüye 1 hit.']]],
+['Divination','Prophecy',[
+['Foresight',8,'Augment · Replicable',18,'Permanent','Hedef +1 Def ve +1 Off kazanır.'],
+['Immortal’s Bane',5,'Augment',18,'One Turn','Divine Attacks ve Magic Resistance (3).'],
+['The Stars Align',9,'Augment',18,'One Turn','Hedef Hatred kazanır.'],
+['Fate’s Judgement',8,'Damage · Hex · Missile',24,'Instant','Bu turun Flux Card’ındaki Magic Dice sayısı kadar hit, Str 4, AP 2, Magical.'],
+['Augury of Triumph',10,'Augment',18,'One Turn','Hedefin tarafı Static Combat Score’a Game Round sayısı kadar bonus alır.'],
+['Inescapable Doom',11,'Damage · Hex · Missile',24,'Permanent','Bir Health Pool işaretlenir (mümkünse Rank-and-File). Ona 1 Doom Token konur, her dost Magic Phase başında 1 tane daha. Hedef serbestse Magic Phase sonunda Caster büyüyü bitirebilir: her token için 3 hit, Str 6, AP 2, Magical.']]],
+['Druidism','Nature',[
+['Fountain of Youth',5,'Augment · Replicable',18,'Instant','Bir Health Pool 1 HP Recover eder veya Rank-and-File 2 HP Raise eder. Her pool Magic Phase’de bir kez. Menzil alternatifi: Field, Forest, Hill, Impassable veya Water’dan 6″.'],
+['Entwining Roots',8,'Hex',24,'One Turn','Charge Speed ve Mobility yarıya iner, −2 Agi (en az 1). Alternatif menzil: Forest’tan 6″.'],
+['Veil of Mist',8,'Hex',24,'One Turn','Hedefe 12″ içindeki tüm düşmanlar Shooting’de −1 to hit ve Casting Roll’e −2 (kendi dost birliklerine attıkları büyüler hariç). Alternatif menzil: Water’dan 6″.'],
+['Shield of Thorns',8,'Augment',18,'One Turn','Parry kazanır. Ona yapılan Standard Melee Attack’te to-hit 6 gelirse saldıran pool 1 hit alır (Str 5, AP 2). Alternatif menzil: Field’dan 6″.'],
+['Stone Skin',10,'Augment',18,'One Turn','+1 Res; ayrıca melee saldırıları onu 4+’dan iyi yaralayamaz. Alternatif menzil: Impassable’dan 6″.'],
+['Mud Slide',10,'Hex',24,'One Turn','Hemen Dangerous Terrain (6+) testi atar, Open Terrain onun için Dangerous (6+) olur, melee’de −1 to hit. Alternatif menzil: Hill’den 6″.']]],
+['Evocation','Souls',[
+['Whispers of the Veil',8,'Hex · Replicable',18,'One Turn','Hedef −1 Res. Bir modeli yalnız bir tane etkiler.'],
+['Danse Macabre',5,'Augment',18,'One Turn','Ghost Step kazanır; hemen Magical Move (4″) yapabilir.'],
+['Chorus of the Damned',8,'Augment',18,'One Turn','Hedef Distracting kazanır.'],
+['Touch of the Reaper',8,'Damage · Hex · Missile',24,'Instant','Hedefte 1 veya 2 model seç: her biri otomatik yaralayan 1 hit alır, AP 10, Magical.'],
+['Spectral Blades',10,'Augment',18,'One Turn','Dying Blow; Standard Melee Attacks en az AP 4 ve Magical.'],
+['Soul Blight',11,'Damage · Hex · Missile',24,'Instant','2D3+1 hit, Str 9, AP 10, Magical, Psychic.']]],
+['Occultism','Forbidden Knowledge · Sacrifice ile ek etki',[
+['The Devouring Dark',8,'Hex · Replicable',18,'Instant','D6 hit, Str 5, AP 2, Magical. Sacrifice: hit zarı Maximised.'],
+['Blood Curse',6,'Hex',24,'Permanent','Hedef −1 Def, −1 Off. Sacrifice: Caster’ın modeli +1 Def, +1 Off (Conclave hariç).'],
+['Hand of Glory',8,'Augment',18,'One Turn','Aegis (6+) ve Aegis (+1, en iyi 3+). Sacrifice: Sacrifice yapılan başka bir dost birlik de aynısını alır.'],
+['Pentagram of Pain',8,'Aura · Universal',12,'Instant','Caster’ın birliği hariç hedefler 3 hit alır, Str 5, AP 2, Magical. Sacrifice: düşmana en az 1 HP kaybettirirse Caster 1 HP recover eder.'],
+['Umbral Majesty',10,'Augment · Incarnation',18,'One Turn','Hedef Health Pool “Majesty” saldırısı kazanır: Att 6, Off 9, Str 5, AP 2, Agi 8. Dost Magic Phase başında Sacrifice ile süresi bir tur uzatılabilir.'],
+['The Grave Calls',11,'Damage · Hex',12,'Instant','8 hit, Str 5, AP 2, Magical. Sacrifice: menzil 18″.']]],
+['Pyromancy','Fire',[
+['Fireball',5,'Damage · Hex · Missile · Replicable',36,'Instant','2D3 hit, Str 4, AP 0, Flaming, Magical.'],
+['Flaming Swords',8,'Augment',18,'One Turn','+1 to wound; Melee ve Shooting saldırıları Flaming ve Magical.'],
+['Dragon’s Roar',10,'Augment · Incarnation',18,'One Turn','Hedef Health Pool Agi 4 ile Breath Attack (Str 4, AP 0, Flaming, Magical) ve Grind Attack (2D6 hit, Str 4, AP 0, Flaming, Magical) kazanır.'],
+['Pyroclastic Flow',9,'Damage · Hex · Missile',24,'Instant','5D3 hit, Str 4, AP 0, Flaming, Magical.'],
+['Pillars of Fire',11,'Augment',18,'One Turn','Rank-and-File’ın Standard Melee Attacks’ı her zaman Str 4, AP 0, otomatik hit, Fight in Extra Rank, Flaming, Magical.'],
+['Tidal Flame',10,'Damage · Hex · Missile',24,'Instant','1 hit: Str 3, AP 0, Area Attack (5×5), Direct Hit (Str 6, AP 2, Multiple Wounds 2), Flaming, Magical.']]],
+['Shamanism','Instinct',[
+['Swarm of Insects',9,'Damage · Hex · Missile · Replicable',36,'One Turn','Hemen 5D6 hit (her zaman 6+ yaralar), AP 0, Magical. Ayrıca Shooting’de −1 to hit.'],
+['Savage Fury',5,'Universal',18,'One Turn','Fearless, Frenzy, Fury ve Unruly.'],
+['Awaken the Beast',8,'Augment',18,'One Turn','+1 Str, +1 AP.'],
+['Predator’s Instinct',8,'Augment',24,'One Turn','+3″ Charge Speed ve Resistance (Ranged Attacks).'],
+['Wild Guardian',10,'Augment · Incarnation',24,'Permanent','Hedef Health Pool “Wild Guardian” kazanır: Att 4, Off 3, Str 6, AP 3, Agi 3.'],
+['Totemic Summon',11,'Ground (masa kenarı)',0,'Instant','Totemic Beast çağırır ve Ambush (Target Point) ile hemen masaya koyar.']]],
+['Thaumaturgy','Miracles · etki sonrası D6: 5-6 Blessing, 1 Admonition',[
+['Smite the Unbeliever',9,'Damage · Hex · Missile · Replicable',24,'Instant','D6+1 hit, Str 5, AP 2, Magical. 5-6: ek bir hedefe D3+1 hit. 1: farklı bir hedefe D3+1 hit.'],
+['Light of Faith',5,'Augment',24,'One Turn','Tarafının Combat Score’una +1, hedefe +1 Dis. 5-6: Courageous. 1: Charge, Flee, Pursue zarları Minimised.'],
+['Weight of Judgement',8,'Hex',24,'One Turn','−2 Def, −2 Agi (en az 1). 5-6: ayrıca −2 Off. 1: yalnız −2 Agi.'],
+['Holy Affliction',9,'Hex',24,'One Turn','Melee’de −1 to wound. 5-6: ayrıca −1 AP. 1: +1 AP kazanır.'],
+['Wrath of God',10,'Ground',48,'Permanent','Noktaya marker konur. Sonraki her Magic Phase başında D6: 5-6 ise merkezin 2D6″ içindeki birlikler 2D6 hit (Str 5, AP 2) alır ve marker kalkar. 1: rakip marker’ı 3″ oynatabilir.'],
+['Rain of Fire',11,'Damage · Hex',24,'Instant','Hedef D3+1 hit, 3″ içindeki diğer birlikler 1 hit: Str 9, AP 4, Flaming, Magical. 5-6: herkes +1 hit. 1: −1 hit.']]],
+['Witchcraft','Mind',[
+['Mind Fog',8,'Hex · Replicable',24,'One Turn','Hedefin ıskalayan atışları ve to-hit 1 gelen melee saldırıları kendi pool’una otomatik hit olarak döner.'],
+['Mirror Image',5,'Augment (Height 0–3)',24,'One Turn','Hedefin yiyeceği sıradaki 3 hit yok sayılır.'],
+['Illusory Paths',10,'Universal',18,'One Turn','Seç: Random Movement (2D6″) veya Random Movement (3D6″).'],
+['Shrouded Steps',8,'Augment',18,'One Turn','Hard Target (1); hemen Magical Move (6″) yapabilir.'],
+['Clouded Sight',8,'Hex',24,'One Turn','Hedef 12″’ten uzağa Line of Sight çekemez.'],
+['Cauldron’s Curse',10,'Hex',24,'One Turn','Hedef Weakness kazanır.']]],
+['Hereditary (ID)','Infernal Dwarves',[
+['Curse of Nezibkesh',8,'Hex',36,'One Turn','Hedef Incendiary Marker alır, −1 Def ve −1 Off. Marker üzerinde durduğu sürece ek −1 Def ve −1 Off.']]]
+];
+/* [name, source, category, pts, TR] */
+const ITEMS=[
+['Touch of Greatness','Common','Weapon',50,'+1 Str, +1 AP.'],
+['Vorpal Binding','Common','Weapon',50,'Başarılı Armour, Regeneration ve Aegis save’leri tekrar atılır.'],
+['King Slayer','Common','Weapon',35,'Solitary olmayan modeller. Birlikle temasta düşman Character varken +1 Att, +2 Str, +2 AP. Assigned olur.'],
+['Giant Slayer','Common','Weapon',25,'Height 1–3. Crush Attack; Height 5’e karşı +1 to hit.'],
+['Destiny’s Call','Common','Armour',90,'Height 1–3, Construct olmayan. Aegis (4+) ve Arm her zaman 4+.'],
+['Warding of Unity','Common','Armour',40,'Height 1–3. Assigned; Resistance (Melee Attacks).'],
+['Basalt Infusion','Common','Armour',35,'Height 1–4. +1 Arm, Flaming’e karşı Aegis (3+), tüm Regeneration save’leri başarısız.'],
+['Wild Warding','Common','Shield',40,'Height 1–4. +3 Arm, Arm en fazla 2+.'],
+['Talisman of the Void','Common','Artefact',85,'Channel (1).'],
+['Mimic Cloak','Common','Artefact',60,'Height 1–3 Wizard. Stand Behind; Bodyguard/Stubborn alamaz, Supporting Attack yapamaz.'],
+['Talisman of Shielding','Common','Artefact',50,'Height 1–4. Aegis (5+).'],
+['Crown of the Wizard King','Common','Artefact',25,'Wizard olmayan. Rastgele bir Path’in Wizard Apprentice’i olur.'],
+['Binding Scroll','Common','Potion/Scroll',50,'Rakibin Siphon the Veil adımında bir Caster’ın seçtiğin büyüsünü o faz atmasını engeller.'],
+['Scroll of Shapeshifting','Common','Potion/Scroll',40,'Height 1–3 Wizard. Bir tur: Att 4, Str 5, AP 3, Regeneration (4+), yalnız Innate Weapons.'],
+['Dragon’s Brew','Common','Potion/Scroll',35,'Breath Attack (Str 4, AP 1, Flaming, Magical, Stand and Shoot).'],
+['Potion of Power Preservation','Common','Potion/Scroll',30,'Cast veya dispel yetmediğinde o zarları kaybetmezsin.'],
+['Potion of Swiftness','Common','Potion/Scroll',10,'Bir combat turu +3 Agi.'],
+['Stalker’s Standard','Common','Banner',70,'Birlik Strider kazanır. Rare.'],
+['Flaming Standard','Common','Banner',40,'Tek kullanım: combat bitene kadar Flaming Attacks. Rare.'],
+['Sheltering Standard','Common','Banner',20,'AP 3 ve altı, Rank-and-File armour save’ini 6+’dan kötü yapamaz. Rare.'],
+['Aether Icon','Common','Banner',10,'Magic Resistance (1). Rare.'],
+['Onyx Core','ID','Weapon',70,'Hand/Infernal Weapon. Str her zaman 6, Flaming, Incendiary’li hedefe Multiple Wounds (D3).'],
+['Flame of the East','ID','Weapon',55,'Height 1. Flaming ve Volcanic Embrace (D3+1 hit).'],
+['Eye of the Bull','ID','Weapon',30,'Flintlock Axe. Att 1, Str 5, AP 10, otomatik hit, melee’de Multiple Wounds (2).'],
+['Blaze of Protection','ID','Armour',65,'Height 1–2. Arm 1+; saldırabilecekken saldırmayan temastaki düşmanlar 1 hit alır (Str 4).'],
+['Kadim Binding','ID','Shield',45,'Height 1–4. Aegis (5+), Hand-and-a-Half.'],
+['Lugar’s Dice','ID','Artefact',55,'Her Player Turn bir to-hit, bir to-wound ve bir armour zarını tekrar atabilirsin.'],
+['Ring of Desiccation','ID','Artefact',50,'Combat Choices’ta temastaki her düşman Incendiary Marker alır.'],
+['Breath of the Brass Bull','ID','Artefact',45,'Height 1. +1 HP, Grind Attack (3 hit, Toxic) ve 8″ 3 atış (Aim 2+, Toxic).'],
+['Golden Idol of Shamut','ID','Artefact',45,'Flaming Swords’u Bound Spell (4+) olarak atar; Height 1 ise Cha 4″, Mob 6″, Ghost Step.'],
+['Tablet of Vezodinezh','ID','Artefact',45,'Wizard. 4 veya 5 zarla cast ederken bir ‘1’ veya ‘2’ 3 sayılabilir.'],
+['Mask of Ages','ID','Artefact',40,'Height 1. Fearless, Hatred, Terror; melee saldırıları 4+’dan iyi yaralayamaz.'],
+['Tablet of Zalaman Tekash','ID','Potion/Scroll',35,'Faz sonuna kadar birlik +1 Arm (en iyi 3+).'],
+['Banner of Shamut','ID','Banner',50,'Core olmayan. +1 Off ve +1 Combat Score.'],
+['Banner of the Twice-Branded','ID','Banner',40,'Shoot in Extra Rank. Uncommon.'],
+['Hero’s Heart','Shared · ID','Weapon',40,'Hand/Paired Weapons. +1 Att, en az Str 5 ve AP 2.'],
+['Shield Breaker','Shared · ID','Weapon',35,'+6 AP.'],
+['Ghostly Guard','Shared · ID','Armour',30,'Height 1–4. Magical olmayan saldırılara +2 Arm.'],
+['Dusk Forged','Shared · ID','Shield',70,'Başarısız armour save tekrar atılır; Aegis ve Regeneration hep başarısız.'],
+['Sigil of Protection','Shared · ID','Armour',30,'Metal Armour büyüsü: +1 Arm.'],
+['Rending Banner','Shared · ID','Banner',50,'Tek kullanım: combat boyunca Rank-and-File +1 AP.'],
+['Banner of Courage','Shared · ID','Banner',15,'Panic Test tekrar atılır; BSB/General içindeyse otomatik geçer.'],
+['Obsidian Rock','Shared · ID','Artefact',20,'Magic Resistance (2).'],
+['Scroll of a Flexible Mind','Shared · ID','Potion/Scroll',20,'Flux Card öncesi: Wizard büyülerini başka bir Path’inkilerle değiştirir.'],
+['Spell Scroll (Tidal Flame)','Shared · ID','Potion/Scroll',20,'Wizard. Bir faz boyunca Tidal Flame’i bilir.']
+];
+/* stats: [Att,Off,Str,AP,Agi] ; d: [HP,Def,Res,Arm(7=yok),Dis,Height] */
+const u=(name,cat,pts,size,cha,p,d,weapon,x={},rules='',opt='')=>({name,cat,pts,size,cha,p,d,weapon,x,rules,opt});
+const IA={resFlame:1,metal:1};
+const ID_UNITS=[
+u('Overlord','Karakter','210 · Extraordinary',[1,1],'3″/4″',[4,7,4,1,4],[3,7,5,4,10,1],'halberd',{...IA,hatred:1},'Commanding Presence, Disciplined, First Strike (Hatred), Weapon Master.','Magic item 250. Shield 5, Blunderbuss 5. Binek: Fan the Flames/Light Troops bedava, Taurukh Ritual 20, Bull of Shamut 180, Great Bull 390. Keys to the Citadel bedava seçenek (iki silaha Weapon Enchantment almak zorunlu, ucuzu yarı fiyat).'),
+u('Prophet','Karakter','315 · Common',[1,1],'3″/4″',[2,4,4,1,2],[3,4,5,4,9,1],'hand',IA,'Wizard. Temple seç: Ashuruk (bedava), Shamut (5), Lugar (25), Nezibkesh (25).','Adept bedava, Master +170. Path: Alchemy 30, Pyromancy 30, Occultism bedava. Curse of Nezibkesh 20. Shield 15. Item 100 (Master 200).'),
+u('Vizier','Karakter','75 · Common',[1,1],'3″/4″',[3,6,4,1,3],[3,6,5,4,9,1],'hand',IA,'Commanding Presence (6″).','Item 150. Shield 5, Great Weapon 25, Infernal 15, Spear/Paired bedava. General 25, BSB 80, Captain bedava.'),
+u('Taurukh Commissioner','Karakter','195 · Common',[1,1],'7″/6″',[4,6,5,2,4],[4,6,5,4,9,4],'hand',{...IA,impact:'1',stomp:'1',swift:1},'Swiftstride, Lord of Bulls (Anointed’a katılınca Impact Hits D3).','Shield 30, Great Weapon 5, Paired 5, Infernal 15, General bedava, BSB 55, item 150.'),
+u('Vassal Conjurer','Karakter','230 · Uncommon',[1,1],'4″',[1,3,3,0,3],[3,3,3,7,7,1],'hand',{},'Wizard Adept, Insignificant, Unbranded (ordu eşyası alamaz).','Pyromancy 30, Witchcraft bedava, Steppe Steed 5, item 75.'),
+u('Lamassu Scholar','Karakter','330 · Extraordinary',[1,1],'6″',[2,4,4,1,2],[4,4,5,4,9,4],'infernal',{...IA,mount:[2,4,5,2,4],stomp:'1',spec:'regen|5'},'Fly, Solitary, Light Troops, Wizard Conclave (3), Riddle of the Lamassu (rakip Power veya Wisdom seçer).','Büyüler: Living Steel, Hand of Glory, Dragon’s Roar, Mirror Image, Curse of Nezibkesh. Bir Artefact alabilir.'),
+u('Infernal Warriors','Core','300 + 9/model · 20–40',[20,5],'3″/4″',[1,4,3,0,2],[1,4,4,4,9,1],'hand',{...IA,shield:1,stubborn:1},'First Strike (Stubborn). Stubborn yalnız ilk combat turunda.','Shield 1/model. Seç: Ziggurat Regulars 2 (Great Weapon + Extra Rank) veya Blunderbuss 7. Musician 10, Standard 10.'),
+u('Citadel Guard','Core','290 + 16/model · 15–25',[15,5],'3″/4″',[1,4,4,1,2],[1,4,4,4,9,1],'halberd',{...IA,shield:1,stubborn:1},'First Strike (Stubborn). Flintlock Axe combat’ta Halberd sayılır.','Seç: Pistol (bedava), Flintlock Axe 4, Pistol + Spear 4. Musician 10, Standard 10, Banner.'),
+u('Vassal Levies','Core','185 + 5/model · 20–40',[20,5],'4″',[1,3,3,0,3],[1,3,3,6,7,1],'spear',{shield:1,weakFlame:1},'Oil Flasks (vurduğu birlik Incendiary alır), Weakness (Flaming), Insignificant.','Bow 4/model. Seç: Paired (bedava), Shield (bedava), Spear+Shield 1. Musician 10, Standard 10.'),
+u('Shackled Slaves','Core','120 + 4/model · 20–40',[20,5],'4″/4″',[1,2,3,0,1],[1,2,4,7,4,1],'hand',{unstable:1},'Unstable, Unruly, Solitary, Insignificant, Powder Haulers (yanındaki cüce birliği atışta to-hit 1’leri tekrar atar).','Seç: Paired (bedava), Shield 2. Musician 10.'),
+u('Kadim Incarnates','Special','320 + 80/model · 3–6',[3,3],'6″',[2,3,5,2,4],[3,3,4,5,6,3],'hand',{metal:1,flaming:1,volcanic:'2',spec:'aegis|5',aegisFlame:3,supernal:1,swift:1},'Supernal, Fearless, Ghost Step, Swiftstride, Volcanic Embrace (2).','Musician 10.'),
+u('Kadim Chariot','Special','270 · Uncommon',[1,1],'7″/4″',[2,4,4,1,3],[4,4,5,5,9,4],'paired',{crew:2,mount:[2,3,5,2,4],impact:'D6+1',volcanic:'2',flaming:1,metal:1,spec:'aegis|5',aegisFlame:3,swift:1},'Light Troops, Solitary, Swiftstride. 2 Champion of Lugar + Kadim Beast + Chassis.','Champion silahı: Paired (bedava) veya Great Weapon 10.'),
+u('Immortals','Special','360 + 23/model · 15–25',[15,5],'3″/4″',[1,5,4,1,2],[1,5,4,4,9,1],'infernal',{...IA,shield:1,stubborn:1,defy:1,dyingBlow:1},'Defy Death (melee 4+’dan iyi yaralayamaz), Dying Blow, Disciplined, Bodyguard, First Strike (Stubborn).','Seç: Infernal Weapon (bedava), Spear 1, Great Weapon 2. Musician 10, Standard 10, Banner.'),
+u('Disciples of Lugar','Special','380 + 20/model · 15–25',[15,5],'4″/6″',[2,4,4,1,3],[1,4,4,7,9,1],'paired',{flaming:1,spec:'aegis|5',aegisFlame:3,stubborn:1},'Ghost Step, Theocratic Litigators (kendisi ve temastaki düşmanlar Magic Resistance 2).','Seç: Paired (bedava) veya Great Weapon 2. Musician 10, Standard 10, Banner.'),
+u('Taurukh Enforcers','Special','270 + 36/model · 5–12',[5,5],'7″',[2,4,4,1,2],[2,4,4,4,9,2],'infernal',{...IA,impact:'1',mounted:1,stubborn:1,swift:1},'Impact Hits (1), Disciplined, Swiftstride, First Strike (Stubborn).','Shield 2, Blunderbuss 4. Seç: Paired (bedava), Great Weapon 2, Infernal 2. Musician 10, Standard 10.'),
+u('Taurukh Anointed','Special','320 + 90/model · 3–5',[3,3],'7″/6″',[3,5,5,2,3],[3,5,5,4,9,4],'great',{...IA,impact:'1',stomp:'1',mounted:1,stubborn:1,swift:1},'Impact Hits (1), Stomp (1), Swiftstride, Bodyguard (Commissioner).','Shield 10. Seç: Great Weapon (bedava), Infernal 5, Paired 5. Musician 10, Standard 10.'),
+u('Vassal Cavalry','Special','230 + 14/model · 5–15',[5,5],'8″',[1,4,4,1,3],[1,4,3,5,8,2],'lightlance',{shield:1,mount:[2,3,3,1,3],mounted:1,weakFlame:1,light:1,swift:1},'Feigned Flight, Hit and Run, Light Troops, Vanguard, Rally and Shoot, Cavalry Shortbow (4+), Oil Flasks.','Musician 10, Standard 10, Banner.'),
+u('Vassal Slingshot','Special','90 · Rare',[1,1],'0″/4″',[3,3,3,0,3],[5,1,4,6,7,2],'hand',{weakFlame:1},'Emplacement. 48″, Str 3, AP 10, Area (1×5), Direct Hit (Str 6, MW D3).',''),
+u('Gunnery Team','Special','210 · Uncommon',[1,1],'0″/4″',[0,0,4,1,2],[4,4,4,3,9,3],'hand',{...IA,grind:'3'},'War Platform (Citadel Guard, Immortals, Infernal Warriors), Grind Attack (3).','Seç: Naphtha (bedava), Titan Mortar 35, Rocket Battery 45.'),
+u('Infernal Artillery','Special','215 · Common',[1,1],'0″/4″',[3,4,3,0,2],[5,1,4,4,9,3],'hand',IA,'Emplacement, Higher Calibre (menzil 2 kat).','Seç: Naphtha (bedava), Rocket Battery 120, Titan Mortar 120.'),
+u('Infernal Bastion','Special','300 · Rare',[1,1],'4″/5″',[1,4,3,0,2],[8,1,6,3,9,5],'halberd',{...IA,crew:6,mount:[1,4,5,2,2],impact:'D3+1'},'War Platform, Terror, Firing Platform. Battering Ram’ın Crush Attack’i hesaplayıcıda yok.','Crew: Flintlock Axe (bedava) veya Great Weapon 30.'),
+u('Infernal Engine','IoD','490 · Extraordinary',[1,1],'4″/5″',[0,0,5,2,2],[6,1,6,1,9,5],'hand',{metal:1,impact:'3D3',grind:'3D3',grindAlt:1,dev:1,stubborn:1,courageous:1,unstable:1},'Fearless, Terror, Unstable, Stubborn, Courageous, Full Steam Ahead!','Seç: Titan Mortar (bedava), Naphtha 5, Rock Crusher 5 (Str 6 AP 3, Strider), Rocket 10.'),
+u('Kadim Titan','IoD','460 · Rare',[1,1],'7″/4″',[6,4,6,3,3],[7,4,6,5,7,5],'hand',{metal:1,flaming:1,stomp:'D6',volcanic:'2',spec:'aegis|5',aegisFlame:3,supernal:1},'Supernal, Fearless, Terror, Stomp (D6).','Walking Volcano (bedava, Volcanic 2) veya Walking Earthquake 75 (Mob 7″, Swiftstride, Volcanic 2D3). Volcano silahı: Naphtha, Rocket 40, Mortar 40.'),
+u('Citizen Giant','IoD','300 · Uncommon',[1,1],'7″',[5,3,5,2,3],[7,3,5,4,8,5],'hand',{metal:1,stomp:'D6'},'Terror, Rage (kaybettiği HP kadar +Att; hesaba katılmıyor). Commanding Presence içinde Stubborn ve Infernal Armour.','Big Brother 30 (8 HP, Stomp Maximised). Seç: Infernal Lash (bedava), Giant Club 10, Tower Shield 30.'),
+u('Abazzalem (Legendary)','Legendary','770 · Legendary',[1,1],'4″/5″',[2,4,5,2,4],[6,1,6,1,9,5],'hand',{metal:1,impact:'3D3',grind:'3D3',grindAlt:1,dev:1,stubborn:1,courageous:1,unstable:1},'The Mechanical Lamassu. Wizard Master (Witchcraft), Curse of Nezibkesh, Riddle of Peace (seçtiği rakip Character’ın birliği charge zarını Minimised atar). Instruments of Destruction sayılır.','Season 2.'),
+u('Ibat-Sokavum (Legendary)','Legendary','620 · Legendary',[1,1],'7″/4″',[4,7,4,1,4],[5,7,5,3,10,4],'lance',{metal:1,hatred:1,flaming:1,mount:[4,3,5,2,4],impact:'D6+2',volcanic:'4',spec:'aegis|4',aegisFlame:3,swift:1},'The Flying Charioteer. General, Fly. Blivet Lance (charge’da +5 Agi, negatif hit modifier yok sayar), Burning Armour (to-hit 1 gelen saldırı sahibine Str 4 hit), 12″ içindeki Kadim’lere First Strike (Hatred vs Incendiary).','Season 2.')
+];
+const ID_RULES=[
+['Incendiary Marker','Marker alan birlik Weakness (Flaming Attacks) kazanır. Flaming ranged yara alınca hemen, melee’de combat turu sonunda bir marker kalkar.'],
+['Infernal Armour','Resistance (Flaming Attacks): Flaming saldırılar başarılı to-wound zarını tekrar atar.'],
+['Volcanic Embrace (X)','Grind Attack: AP 4, Flaming, Magical, Zeal (Metal Armour’a), her zaman 4+ yaralar.'],
+['Oil Flasks','Bu attribute ile vurulan birlik Incendiary Marker alır (melee ve shooting).'],
+['Taurukh Ritual','Impact Hits (1), Swiftstride, Centauroid, Height 2, Cha/Mob 7″, HP 4, taban 25×50.'],
+['Ordu limitleri','Character en çok %40, Core en az %25, Instruments of Destruction en çok %25.'],
+['Fires of Industry','800 puan başına 1: Naphtha, Rocket, Mortar, Slingshot (Infernal Artillery’de Mortar/Rocket 2 sayılır).'],
+['Black Powder','750 puan başına 10: Blunderbuss, Flintlock Axe, Pistol, Cavalry Shortbow 1; Bow yarım sayılır.']
+];
+/* shooting presets: aim, shots, str, ap, mw, area hits, direct-hit [str,ap,mw], flags */
+const GUNS=[
+['Elle gir',null],
+['Blunderbuss (5+)',{aim:5,str:5,ap:3,mw:'1',area:0,direct:'',accurate:1,quick:1,flaming:0}],
+['Flintlock Axe 2+',{aim:2,str:4,ap:2,mw:'1',area:0,direct:'',accurate:0,quick:0,flaming:0}],
+['Flintlock Axe 3+',{aim:3,str:4,ap:2,mw:'1',area:0,direct:'',accurate:0,quick:0,flaming:0}],
+['Pistol 4+',{aim:4,str:4,ap:2,mw:'1',area:0,direct:'',accurate:0,quick:1,flaming:0}],
+['Vassal Bow 4+',{aim:4,str:3,ap:0,mw:'1',area:0,direct:'',accurate:0,quick:0,flaming:0}],
+['Cavalry Shortbow 4+',{aim:4,str:3,ap:0,mw:'1',area:0,direct:'',accurate:0,quick:0,flaming:0}],
+['Naphtha Thrower',{shots:1,aim:2,str:4,ap:1,mw:'1',area:15,direct:'',accurate:1,quick:0,flaming:1,artillery:1}],
+['Rocket Battery',{shots:4,aim:4,str:6,ap:3,mw:'2',area:0,direct:'',accurate:0,quick:0,flaming:0,artillery:1}],
+['Titan Mortar',{shots:1,aim:4,str:5,ap:2,mw:'1',area:9,direct:'8|4|D3',accurate:0,quick:0,flaming:0,artillery:1,scatter:1}],
+['Vassal Slingshot',{shots:1,aim:4,str:3,ap:10,mw:'1',area:5,direct:'6|10|D3',accurate:0,quick:0,flaming:0}]
+];
+const VA={metal:1};
+const VS_UNITS=[
+u('Ruinous Dictator','Karakter','565 · Legendary',[1,1],'7″',[5,6,5,3,8],[7,6,5,5,8,5],'hand',{stomp:'D6',spec:'aegis|5'},'General, Imperator, Fearless, Supernal, Terror, Wizard Apprentice.',''),
+u('Vermin Senator','Karakter','100 · Uncommon',[1,1],'5″',[2,3,3,0,4],[3,3,3,6,8,1],'hand',{},'Callous, Commanding Presence, Stand Behind. Pistol (4+).','Senatorial Litter 25, General 35, item 200.'),
+u('Bloodfur Legate','Karakter','150 · Uncommon',[1,1],'5″',[4,5,4,1,6],[3,5,4,5,8,1],'hand',{...VA,shield:1},'Callous, Disciplined.','BSB 55, Praetorian Brute 75, Triumphal Platform 310.'),
+u('House Prefect','Karakter','60 · Uncommon',[1,1],'5″',[3,4,4,1,5],[3,4,4,5,7,1],'hand',{...VA,shield:1},'Callous, Light Troops. Pistol (3+). Ev seç: Fetthis, Rakachit, Skorchit, Stygian Overseer (Ambush + Tunnel Digger).','Item 100.'),
+u('Swarm Priest','Karakter','220 · Uncommon',[1,1],'5″',[1,2,3,0,4],[3,2,3,7,5,1],'hand',{},'Callous, Power at Any Cost (Miscast’te Witchfire hit’leri iki katı). Wizard Adept / Master.','Cult of Errahman: Occultism / Thaumaturgy. Caelysian: Witchcraft / Thaumaturgy. Sacred Platform 320.'),
+u('Duskblade Assassin','Karakter','140 · Uncommon',[1,1],'6″',[3,5,4,3,8],[2,4,3,7,6,1],'paired',{distracting:1,divine:1},'Hidden, Assigned. Hatred ve Multiple Wounds (2) Character’lara karşı. Throwing Weapons (2+).',''),
+u('Vermin Slingers','Core','155 + 4/model · 20–30',[20,5],'5″',[1,3,3,0,4],[1,2,2,6,5,1],'paired',{extraRank:1,lifeCheap:1,cohort:1},'Callous, Life is Cheap, Cohort Coordination. Sling 4+, 18″, Str 4 (Long Range’de 3).',''),
+u('Vermin Legionaries','Core','190 + 8/model · 25–60',[25,5],'5″',[1,3,3,0,4],[1,2,2,6,5,1],'spear',{shield:1,extraRank:1,lifeCheap:1,cohort:1},'Life is Cheap, Cohort Coordination, Fight in Extra Rank.','Spear bedava.'),
+u('Blackfur Veterans','Core','240 + 12/model · 20–40',[20,5],'5″',[1,4,3,0,5],[1,3,2,5,6,1],'halberd',{...VA,shield:1,extraRank:1,lifeCheap:1,cohort:1},'Life is Cheap, Weapon Master, Gladius (Hand Weapon’da +1 Str).','Bloodfur Praetorian 25: Great Weapon, Bodyguard (General).'),
+u('Vermin Slaves','Core','155 + 3/model · 30–60',[30,5],'5″',[1,2,3,0,4],[1,2,2,7,4,1],'hand',{extraRank:1,lifeCheap:1},'Cannon Fodder (temastaki düşmana atışlarda +1 to hit), Unruly, Insignificant.','Tunnel Digger 10.'),
+u('Plague Cultists','Core','240 + 12/model · 20–40',[20,5],'5″',[1,2,3,0,4],[1,2,2,7,4,1],'paired',{extraRank:1,lifeCheap:1,zeal:1,poison:1,spec:'regen|5',swift:1},'Life is Cheap, Swiftstride, Regeneration (5+), Zeal.','Bloodpox Blades (Paired + Poison) veya Plague Flail 3/model (Halberd + Toxic Grind Attack 1).'),
+u('Rat Swarm','Special','150 + 17/model · 3–6',[3,3],'6″',[6,2,2,1,2],[5,2,2,7,4,0],'hand',{distracting:1,unstable:1,light:1},'Afflict (−1 Def, −1 Off), Fearless, Hard Target (1).',''),
+u('Giant Rats','Special','90 + 4/model · 10–30',[20,5],'7″',[1,2,3,1,5],[1,2,2,7,5,1],'hand',{extraRank:1,unstable:1,swift:1},'Unstable, Unruly, Devastating Charge (+1 Att).','20+ model Core sayılır.'),
+u('Fire Rats','Special','90 + 5/model · 10–20',[10,5],'7″',[1,2,3,1,5],[1,2,2,7,5,1],'hand',{extraRank:1,unstable:1,flaming:1,weakFlame:1,swift:1},'Furs on Fire! (melee’de ölürken Str 3 flaming hit).',''),
+u('Vermin Brutes','Special','290 + 70/model · 6–12',[6,3],'6″',[3,2,4,2,4],[3,3,5,7,7,3],'paired',{extraRank:1},'Unruly, Fight in Extra Rank.',''),
+u('Gladiator Brutes','Special','250 + 75/model · 3–6',[3,3],'6″',[3,3,5,2,4],[3,4,5,5,8,3],'halberd',{...VA,shield:1},'Weapon Master (Halberd veya Paired Weapons).',''),
+u('Thunder Brutes','Special','250 + 75/model · 3–6',[3,3],'6″',[3,3,5,2,4],[3,4,5,5,8,3],'hand',{...VA},'Callous. Jezail (4+) + Shield, Canister Launcher, Deepfire Thrower veya Rotary Gun.',''),
+u('Legionary Drill Team','Special','80 · Rare',[1,1],'5″',[0,0,6,3,4],[4,2,3,4,5,3],'hand',{...VA,grind:'3',lifeCheap:1},'War Platform (Legionary). Drill Down!: birlik Tunnel Marker’dan Ambush yapabilir.',''),
+u('Shadowfur Stalkers','Special','170 + 8/model · 10–15',[10,5],'5″',[1,3,3,1,5],[1,3,2,7,5,1],'paired',{lifeCheap:1,light:1},'Ambush, Scout, Skirmisher, Callous, Hard Target (1). Pistol veya Throwing Weapons (4+).',''),
+u('Doomspark Device','Special','250 · Uncommon',[1,1],'6″',[3,2,3,0,4],[4,2,5,4,6,4],'hand',{...VA,grind:'D6+1',light:1},'Darkstone Generator: 12″, otomatik D6+1 hit, Str D6+1, AP 3, Lightning, March and Shoot. Grind Attack aynı değerlerle. Maniacal Enthusiasm (+2). Hesapta Grind Str mürettebatınkiyle alınır.',''),
+u('Ignifier Grenadiers','Special','165 + 13/model · 5–10',[5,5],'5″',[1,4,3,0,5],[1,3,2,5,6,1],'hand',{...VA,weakFlame:1,light:1},'Deepfire Grenades 4+, 8″, 2 atış, Str 6, AP 2, Flaming, Quick to Fire.',''),
+u('Experimental Weapon Teams','Special','130 + 36/model · 3–6',[3,3],'5″/4″',[2,3,3,0,4],[3,2,2,5,5,1],'hand',{...VA,lifeCheap:1,light:1},'Callous. Jezail 4+, Canister Launcher 6+, Deepfire Thrower 6+ veya Rotary Gun 4+.',''),
+u('Vermin Artillery','Special','215 · Uncommon',[1,1],'0″/5″',[3,3,3,0,4],[5,1,4,7,6,3],'hand',{},'Emplacement, Callous. Skorchit Ordnance veya Rakachit Mauss Rifle (+50).',''),
+u('Stygian Earthbreaker','IoD','320 · Rare',[1,1],'6″/3″',[0,0,6,4,2],[5,1,5,2,6,4],'hand',{...VA,impact:'3D3',grind:'3D3',grindAlt:1,stubborn:1},'Ambush, Drill Down!, Terror, Strider.',''),
+u('Dreadmill Chariots','IoD','90 + 90/model · 1–3',[1,1],'D6+7″/5″',[1,3,3,0,4],[3,2,4,4,6,4],'hand',{impact:'D6',weakFlame:1,swift:1,light:1},'Unstable Engines (ölürken 6″ içine D6 hit).',''),
+u('Arena Beast','IoD','360 · Uncommon',[1,1],'6″',[3,4,4,1,5],[7,3,5,5,8,5],'halberd',{mount:[5,3,7,3,3],stomp:'D6',spec:'regen|5',swift:1},'Terror, Fearless, Regeneration (5+). Beast Att 2D3+1 (hesapta 5).','Underworld Beast 25.')
+];
+const VS_RULES=[
+['Tunnel Marker','Ordu 1 marker alır, Tunnel Digger’lı her birlik için +1. Maç öncesi terrain’lere konur (rakibin deployment zone’una değmeyen; Impassable olabilir).'],
+['Drill Down!','Tek kullanım: Vanguard adımında birlik masadan çekilip dost Tunnel Marker’lı terrain’den Ambush yapabilir.'],
+['Life is Cheap','Panic için ve Combat Score’da her turda ilk 2 HP kaybı sayılmaz. 4+ Proper Rank varsa Break Test’te +2 Dis.'],
+['Callous','Combat’taki düşmana ateş edebilir; her hit 4+’da o combat’taki rastgele bir dost birliğe gider.'],
+['Cohort Coordination','Combat’taki her düşmandan fazla Proper Rank’ı varsa Fight in Extra Rank.'],
+['Maniacal Enthusiasm (X)','Zarları gördükten sonra hepsine +2 verebilir; sonra D6: 1-2 kendi tarafına döner, 3-4 kendi birliği 3 hit alır (Str 4, AP 10), 5+ sorunsuz. Melee’de tabloya +2.'],
+['Cannon Fodder','Temasında bu kural olan model bulunan düşmana yapılan atışlar +1 to hit.']
+];
+ITEMS.push(
+['Secrets of the Doom Blade','Vermin','Weapon',130,'Height 1–3, Hand Weapon. +1 Att, +2 AP, Maniacal Enthusiasm (to-wound), Multiple Wounds (D3).'],
+['Storm Rockets','Vermin','Weapon',75,'Pistol. 3+, 24″, Str 5, AP 2, Flaming; vurursa D6 hit. Maniacal Enthusiasm (to-hit).'],
+['Rodentium Bullets','Vermin','Weapon',25,'Pistol. 18″, 3 atış, AP 3, Accurate.'],
+['Swarm Master','Vermin','Weapon',25,'Height 1. Grind Attack (Proper Rank sayısı kadar hit, en çok 10; Str 3, AP 1).'],
+['Plague-Hermit’s Blessing','Vermin','Armour',65,'Binek olmadan. HP 4, Regeneration (4+), Cult of Errahman; tüm Armour Save’leri başarısız.'],
+['Sacred Aquila','Vermin','Banner',60,'Taşıyan ve Rank-and-File Fury kazanır; melee to-hit 1’lerde birliği hit alır.'],
+['Bell of the Deep Roads','Vermin','Banner',25,'Birlik Tunnel Marker’lı terrain’den Ambush kazanır.'],
+['Crown of Hubris','Vermin','Artefact',70,'Magic Phase başında birliğine 3 HP kaybettirip Channel (2) alabilir.'],
+['Sceptre of the Usurper','Vermin','Artefact',30,'Birlik Fearless; General ölürse taşıyan General olur.'],
+['Darkstone Detonator','Vermin','Artefact',20,'2. turdan itibaren 24″ içindeki marker’ları patlatır: terrain’e değen serbest bir düşman 2D6 hit (Str 4, AP 1).'],
+['Tome of the Ratking','Vermin','Artefact',20,'Birlik Unstable kazanır.'],
+['Tarina’s Lyre','Vermin','Artefact',10,'8″ içindeki düşman Stomp Attack’leri −2 to wound.'],
+['Potion of Rat Form','Vermin','Potion/Scroll',15,'Height 1 bir Character 6″ Magical Move ile başka bir birliğe geçer.'],
+['Eldritch Inscriptions','Shared · Vermin','Weapon',20,'First Strike (Hatred, Zeal).'],
+['Death Cheater','Shared · Vermin','Armour',80,'Height 1–4. +1 Arm ve Regeneration (4+).'],
+['Banner of Speed','Shared · Vermin','Banner',45,'+1″ Charge Speed ve +1″ Mobility.'],
+['Distortion Emblem','Shared · Vermin','Banner',25,'Tek kullanım: tur sonuna kadar Hard Target (2).'],
+['Banner of Courage','Shared · Vermin','Banner',20,'Panic Test tekrar atılır; BSB/General içindeyse otomatik geçer.'],
+['Rod of Battle','Shared · Vermin','Artefact',30,'Bound Spell (4+): 18″, melee’de +1 to hit ve Magical.'],
+['Obsidian Rock','Shared · Vermin','Artefact',20,'Magic Resistance (2).'],
+['Potion of Healing','Shared · Vermin','Potion/Scroll',40,'Height 1–4. 1 HP Recover.'],
+['Scroll of Power','Shared · Vermin','Potion/Scroll',35,'Casting Roll’e 1 bedava zar (en çok 5 zar sınırı geçerli).'],
+['Spell Scroll (Rain of Fire)','Shared · Vermin','Potion/Scroll',35,'Bir faz boyunca Rain of Fire’ı bilir.'],
+['Favanite Powder','Vermin','Potion/Scroll',10,'Hex atarken Casting Roll’e Maniacal Enthusiasm.']
+);
+PATHS.push(['Hereditary (Vermin)','Vermin Swarm',[['Iovanis’ Thunder',7,'Hex',24,'Instant','2D3 hit, Str 4, AP 1, Lightning, Magical, Maniacal Enthusiasm (to-wound).']]]);
+GUNS.push(['Sling (Vermin)',{aim:4,str:4,ap:0,mw:'1',area:0,direct:'',accurate:0,quick:1,flaming:0}],
+['Mauss Rifle (Vermin)',{shots:1,aim:5,str:5,ap:2,mw:'1',area:3,direct:'10|4|D3+1',accurate:0,quick:0,flaming:0,artillery:1}],
+['Ignifier Grenades',{aim:4,str:6,ap:2,mw:'1',area:0,direct:'',accurate:1,quick:1,flaming:1}]);
+</script>
+<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const pct=p=>p>0&&p<.005?'<1':p<1&&p>.995?'99+':Math.round(p*100);
+const num=x=>(Math.round(x*10)/10).toString().replace('.',',');
+const need=n=>n>6?'yok':n+'+';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const opts=(list,val)=>list.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${v}"${String(v)===String(val)?' selected':''}>${t}</option>`}).join('');
+const sel=(key,label,list,val)=>`<label class="f">${label}<select data-k="${key}">${opts(list,val)}</select></label>`;
+const ARM=[[7,'Yok'],[6,'6+'],[5,'5+'],[4,'4+'],[3,'3+'],[2,'2+'],[1,'1+']];
+const SPEC=[['none|6','Yok'],['aegis|6','Aegis 6+'],['aegis|5','Aegis 5+'],['aegis|4','Aegis 4+'],['aegis|3','Aegis 3+'],['regen|6','Regen 6+'],['regen|5','Regen 5+'],['regen|4','Regen 4+'],['regen|3','Regen 3+']];
+const MW=[['1','Yok'],['2','2'],['3','3'],['D3','D3'],['D3+1','D3+1'],['D6','D6']];
+const HITS=[['0','Yok'],['1','1'],['2','2'],['D3','D3'],['D3+1','D3+1'],['D6','D6'],['2D6','2D6'],['3','3'],['4','4'],['2D3','2D3'],['3D3','3D3'],['D6+1','D6+1'],['D6+2','D6+2']];
+const WEAPONS=[['hand','Hand Weapon'],['great','Great Weapon'],['halberd','Halberd'],['infernal','Infernal Weapon'],['spear','Spear'],['paired','Paired Weapons'],['lance','Lance'],['lightlance','Light Lance']];
+const stepper=(key,label,val,min,max)=>`<label class="f">${label}<span class="step"><button type="button" data-step="-1" aria-label="${label} azalt">−</button><input type="number" inputmode="numeric" data-k="${key}" value="${val}" min="${min}" max="${max}"><button type="button" data-step="1" aria-label="${label} artır">+</button></span></label>`;
+
+/* ---------- units ---------- */
+const DEF={a:{name:'Örnek piyade A',models:20,files:5,height:1,hp:1,att:1,off:4,str:3,ap:0,agi:3,def:4,res:4,arm:4,dis:9,spec:'none|6',weapon:'halberd',shield:false,mw:'1',impact:'0',stomp:'0',contact:0,csMod:0,flags:{standard:1},mount:false,matt:1,moff:3,mstr:3,map:0,magi:4},
+b:{name:'Örnek piyade B',models:25,files:5,height:1,hp:1,att:1,off:3,str:3,ap:0,agi:3,def:3,res:3,arm:5,dis:7,spec:'none|6',weapon:'spear',shield:true,mw:'1',impact:'0',stomp:'0',contact:0,csMod:0,flags:{standard:1},mount:false,matt:1,moff:3,mstr:3,map:0,magi:4}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fill=(u,d)=>({...clone(d),...u,flags:{...(u.flags||{})}});
+const st=store.get('t9a-state',{});
+const U={a:fill(st.a||DEF.a,DEF.a),b:fill(st.b||DEF.b,DEF.b)};
+let saved=store.get('t9a-units',[]);
+const FLAGS=[['standard','Standard Bearer'],['bsb','Battle Standard'],['hatred','Hatred'],['zeal','Zeal'],['poison','Poison'],['lethal','Lethal Strike'],['fury','Fury'],['flaming','Flaming'],['divine','Divine'],['distracting','Distracting'],['resistance','Resistance'],['weakness','Weakness'],['stubborn','Stubborn'],['courageous','Courageous'],['unstable','Unstable'],['supernal','Supernal'],['light','Light Troops'],['extraRank','Fight in Extra Rank'],['mounted','Centauroid / Mount'],['metal','Metal Armour'],['resFlame','Infernal Armour'],['weakFlame','Incendiary / Weakness (Flaming)'],['defy','4+’dan iyi yaralanmaz'],['dyingBlow','Dying Blow'],['dev','Devastating Charge (+1/+1)'],['grindAlt','Impact varsa Grind yok'],['lifeCheap','Life is Cheap'],['cohort','Cohort Coordination'],['woundPlus','+1 to wound']];
+const summary=u=>`${u.models} model, ${u.files} file · A${u.att} O${u.off} S${u.str} AP${u.ap} Agi${u.agi} · D${u.def} R${u.res} Arm ${need(+u.arm)} · Dis ${u.dis}`;
+const open={a:false,b:false};
+function unitCard(k){
+  const u=U[k],c=k==='a'?'--me':'--foe';
+  return`<details class="card unit" data-u="${k}" style="--c:var(${c})"${open[k]?' open':''}>
+<summary><h3>${k==='a'?'Ben':'Rakip'}: <span class="nm">${esc(u.name)}</span></h3><span class="k">düzenle</span></summary>
+<div class="line">${summary(u)}</div>
+<div class="grid g2">
+<label class="f">Birlik adı<input type="text" data-k="name" value="${esc(u.name)}"></label>
+<label class="f">Kayıtlı birlik yükle<select data-load><option value="">Seç…</option>${saved.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('')}</select></label>
+${stepper('models','Model sayısı',u.models,1,100)}${stepper('files','File (ön sıra)',u.files,1,20)}
+</div>
+<div class="grid">${sel('att','Att',range(0,10),u.att)}${sel('off','Off',range(0,10),u.off)}${sel('str','Str',range(1,10),u.str)}${sel('ap','AP',range(0,10),u.ap)}
+${sel('agi','Agi',range(0,10),u.agi)}${sel('def','Def',range(0,10),u.def)}${sel('res','Res',range(1,10),u.res)}${sel('arm','Arm',ARM,u.arm)}
+${sel('hp','HP',range(1,12),u.hp)}${sel('height','Height',range(0,5),u.height)}${sel('dis','Dis',range(1,10),u.dis)}${sel('csMod','Ek CS',range(0,4),u.csMod)}</div>
+<div class="grid g2">${sel('weapon','Silah',WEAPONS,u.weapon)}${sel('spec','Special Save',SPEC,u.spec)}
+${sel('mw','Multiple Wounds',MW,u.mw)}${sel('impact','Impact Hits',HITS,u.impact)}${sel('stomp','Stomp',HITS,u.stomp)}${sel('grind','Grind Attack',HITS,u.grind||'0')}${sel('volcanic','Volcanic Embrace',HITS,u.volcanic||'0')}${sel('toxic','Toxic Grind',HITS,u.toxic||'0')}${sel('crew','Binici / mürettebat',range(1,8),u.crew||1)}${sel('aegisFlame','Flaming’e Aegis',[[0,'Yok'],[5,'5+'],[4,'4+'],[3,'3+']],u.aegisFlame||0)}${sel('contact','Temastaki model',[[0,'Otomatik'],...range(1,20)],u.contact)}</div>
+<div class="chips"><button type="button" data-flag="shield" aria-pressed="${!!u.shield}">Shield</button>${FLAGS.map(([f,t])=>`<button type="button" data-flag="${f}" aria-pressed="${!!u.flags[f]}">${t}</button>`).join('')}<button type="button" data-flag="mount" aria-pressed="${!!u.mount}">Binek saldırısı ekle</button></div>
+${u.mount?`<div class="k">Binek (mount) profili</div><div class="grid">${sel('matt','Att',range(0,10),u.matt)}${sel('moff','Off',range(0,10),u.moff)}${sel('mstr','Str',range(1,10),u.mstr)}${sel('map','AP',range(0,10),u.map)}${sel('magi','Agi',range(0,10),u.magi)}</div>`:''}
+<div class="row"><button type="button" class="btn" data-save>Birliği kaydet</button><button type="button" class="btn" data-del>Kaydı sil</button></div>
+<div class="k" data-msg></div>
+</details>`;
+}
+const renderUnits=()=>{$('#units').innerHTML=unitCard('a')+unitCard('b')};
+function toSide(u){
+  const f=u.flags,[special,val]=u.spec.split('|'),n=x=>+x;
+  return{name:u.name,models:Math.max(1,n(u.models)||1),files:Math.max(1,n(u.files)||1),height:n(u.height),hp:n(u.hp),def:n(u.def),res:n(u.res),arm:n(u.arm),dis:n(u.dis),
+  special,specialVal:n(val),weapon:u.weapon,shield:!!u.shield,mw:u.mw,impact:u.impact,stomp:u.stomp,grind:u.grind||'0',volcanic:u.volcanic||'0',toxic:u.toxic||'0',crew:n(u.crew)||1,aegisFlame:n(u.aegisFlame)||0,contact:n(u.contact),csMod:n(u.csMod),
+  parts:[{att:n(u.att),off:n(u.off),str:n(u.str),ap:n(u.ap),agi:n(u.agi)},u.mount?{att:n(u.matt),off:n(u.moff),str:n(u.mstr),ap:n(u.map),agi:n(u.magi)}:null],
+  ...Object.fromEntries(FLAGS.map(([k])=>[k,!!f[k]]))};
+}
+let timer;
+const dirty=()=>{clearTimeout(timer);timer=setTimeout(run,180)};
+function chainHTML(c){
+  const me=c.k==='a';
+  const p=c.pr,auto=c.type!=='att';
+  const extra=[p.hatred&&!auto?'hit re-roll':'',p.reFail?'wound re-roll':'',p.reSucc?'başarılı wound re-roll':'',p.poison&&!auto?'poison 6':'',p.lethal?'lethal 6':''].filter(Boolean).join(' · ');
+  return`<div class="chain" style="--c:var(${me?'--me':'--foe'})"><div class="k">Agi ${c.agi} · ${me?'Ben':'Rakip'} · ${c.label}${p.parry?' · hedef Parry’li':''}</div>
+<div class="need">${auto?'<span>Otomatik hit</span>':`<span>Hit <b>${p.hit}+</b></span>`}<span>Wound <b>${p.wound}+</b></span><span>Arm <b>${need(p.save)}</b></span><span>Special <b>${need(p.sp)}</b></span></div>
+<div class="line">${num(c.n)} ${auto?'hit':'atak'} → ${num(c.hits)} hit → ${num(c.wounds)} wound → ${num(c.unsaved)} armour geçen → <strong>${num(c.hp)} HP</strong></div>
+${extra?`<div class="k">${extra}</div>`:''}</div>`;
+}
+function run(){
+  store.set('t9a-state',U);
+  const A=toSide(U.a),B=toSide(U.b),ctx={charger:$('#charger').value,contact:$('#contact').value};
+  const R=E.simulate(A,B,ctx,12000);
+  const cs=s=>[[s.charge,'Charge'],[s.flank,'Flank/Rear'],[s.ranks,'Rank'],[s.standard,'Standard'],[s.extra,'Ek']].filter(x=>x[0]).map(x=>`${x[1]} +${x[0]}`).join(', ')||'0';
+  const fate=(k,S)=>{const o=k==='a'?'b':'a';
+    if(S.unstable||S.supernal)return`<div class="big">${num(R[k+'Crumble'])}</div><div class="k">beklenen ek HP kaybı (${S.unstable?'Unstable':'Supernal'})</div>`;
+    return`<div class="big">%${pct(R[k+'Break'])}</div><div class="k">kırılıp kaçma ihtimali</div>`};
+  $('#res').innerHTML=`<div class="card"><h3>Combat sonucu (ilk tur)</h3>
+<div class="bar" role="img" aria-label="Ben %${pct(R.aWin)}, berabere %${pct(R.tie)}, rakip %${pct(R.bWin)}"><i style="width:${R.aWin*100}%;background:var(--me)"></i><i style="width:${R.tie*100}%;background:var(--tie)"></i><i style="width:${R.bWin*100}%;background:var(--foe)"></i></div>
+<div class="need"><span class="me">Ben kazanır <b>%${pct(R.aWin)}</b></span><span>Berabere <b>%${pct(R.tie)}</b></span><span class="foe">Rakip <b>%${pct(R.bWin)}</b></span></div>
+<div class="line">Ortalama Combat Score farkı: ${R.diff>0?'+':''}${num(R.diff)} (senin lehine pozitif)</div></div>
+<div class="duo"><div class="card me">${fate('a',A)}<div class="line">Ortalama ${num(R.aLost)} HP kaybedersin · silinme %${pct(R.aWiped)}</div></div>
+<div class="card foe">${fate('b',B)}<div class="line">Ortalama ${num(R.bLost)} HP kaybeder · silinme %${pct(R.bWiped)}</div></div></div>
+<div class="card"><h3>Sabit Combat Score</h3><div class="line me">Ben: ${cs(R.static.a)}</div><div class="line foe">Rakip: ${cs(R.static.b)}</div><div class="k">Buna her kaybettirdiğin HP için +1 eklenir.</div></div>
+<div class="card"><h3>Zar zinciri (Agility sırasıyla)</h3><div class="k">Beklenen değerler, herkes tam sayıdayken. Yukarıdaki sonuç, kayıpların sonraki saldırıları azaltmasını da hesaba katar.</div>${R.chain.map(chainHTML).join('')||'<p>Saldırı yok.</p>'}</div>`;
+  $('#mini').textContent=`Kazanma %${pct(R.aWin)} · rakip kaçar %${pct(R.bBreak)} · sen kaçarsın %${pct(R.aBreak)}`;
+  mini();
+}
+function mini(){
+  const show=cur.tab==='war'&&cur.war==='melee'&&$('#res').getBoundingClientRect().top>innerHeight-130;
+  $('#mini').hidden=!show;
+}
+$('#units').addEventListener('click',e=>{
+  const card=e.target.closest('[data-u]');if(!card)return;const k=card.dataset.u,u=U[k],b=e.target.closest('button');
+  if(e.target.closest('summary')){open[k]=!card.open;return}
+  if(!b)return;
+  if(b.dataset.step){const i=b.parentElement.querySelector('input');i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+ +b.dataset.step));i.dispatchEvent(new Event('input',{bubbles:true}));return}
+  const f=b.dataset.flag;
+  if(f){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+    if(f==='shield')u.shield=on;else if(f==='mount'){u.mount=on;renderUnits()}else u.flags[f]=on;dirty();return}
+  if(b.hasAttribute('data-save')){
+    const i=saved.findIndex(s=>s.name===u.name);if(i<0)saved.push(clone(u));else saved[i]=clone(u);
+    const ok=store.set('t9a-units',saved);renderUnits();$(`[data-u="${k}"] [data-msg]`).textContent=ok?`“${u.name}” kaydedildi (bu telefonda).`:'Bu tarayıcı kayda izin vermiyor.';return}
+  if(b.hasAttribute('data-del')){
+    const n=saved.length;saved=saved.filter(s=>s.name!==u.name);store.set('t9a-units',saved);renderUnits();$(`[data-u="${k}"] [data-msg]`).textContent=n>saved.length?'Kayıt silindi.':'Bu adla kayıt yok.'}
+});
+const unitInput=e=>{
+  const card=e.target.closest('[data-u]');if(!card)return;const k=card.dataset.u,t=e.target;
+  if(t.hasAttribute('data-load')){if(t.value!==''){U[k]=fill(saved[+t.value],DEF[k]);renderUnits();dirty()}return}
+  if(!t.dataset.k)return;
+  U[k][t.dataset.k]=t.value;
+  card.querySelector('.line').textContent=summary(U[k]);card.querySelector('.nm').textContent=U[k].name;dirty();
+};
+$('#units').addEventListener('input',unitInput);
+$('#charger').onchange=$('#contact').onchange=dirty;
+$('#swap').onclick=()=>{[U.a,U.b]=[U.b,U.a];const c=$('#charger'),t=$('#contact');c.value={a:'b',b:'a',none:'none'}[c.value];t.value={front:'front',bFlank:'aFlank',bRear:'aRear',aFlank:'bFlank',aRear:'bRear'}[t.value];renderUnits();run()};
+$('#mini').onclick=()=>$('#res').scrollIntoView({behavior:'smooth'});
+addEventListener('scroll',mini,{passive:true});
+
+/* small generic form: state object + render(output) */
+function form(root,key,def,fields,draw){
+  const s={...def,...store.get(key,{})};
+  root.innerHTML=`<div class="card">${fields(s)}</div><div aria-live="polite"></div>`;
+  const out=root.lastElementChild,go=()=>{store.set(key,s);out.innerHTML=draw(s)};
+  root.addEventListener('input',e=>{if(e.target.dataset.k){s[e.target.dataset.k]=e.target.value;go()}});
+  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.step){const i=b.parentElement.querySelector('input');i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+ +b.dataset.step));s[i.dataset.k]=i.value;go()}
+    if(b.dataset.toggle){const k=b.dataset.toggle;s[k]=!s[k];b.setAttribute('aria-pressed',s[k]);go()}});
+  go();
+}
+const toggle=(k,t,s)=>`<button type="button" data-toggle="${k}" aria-pressed="${!!s[k]}">${t}</button>`;
+
+/* ---------- shooting ---------- */
+const SDEF={gun:0,shots:10,aim:3,str:3,ap:0,res:3,arm:5,spec:'none|6',hp:1,size:20,mw:'1',cover:0,hard:0,area:0,direct:'',aegisFlame:0,long:false,moved:false,poison:false,flaming:false,lethal:false,accurate:false,quick:false,artillery:false,scatter:false,resFlame:false,weakFlame:false,big:false};
+const sRoot=$('#w-shoot'),sState={...SDEF,...store.get('t9a-shoot',{})};
+function shootFields(s){return`
+<label class="f">Silah hazır ayarı<select data-k="gun">${opts(GUNS.map((g,i)=>[i,g[0]]),s.gun)}</select></label>
+<div class="grid g2">${stepper('shots','Atış sayısı',s.shots,1,80)}${stepper('size','Hedefteki model',s.size,1,100)}</div>
+<div class="grid">${sel('aim','Aim',[2,3,4,5,6].map(v=>[v,v+'+']),s.aim)}${sel('str','Str',range(1,10),s.str)}${sel('ap','AP',range(0,10),s.ap)}${sel('res','Hedef Res',range(1,10),s.res)}
+${sel('arm','Hedef Arm',ARM,s.arm)}${sel('hp','Hedef HP',range(1,12),s.hp)}${sel('cover','Cover',[[0,'Yok'],[1,'Soft −1'],[2,'Hard −2']],s.cover)}${sel('hard','Hard Target / Unwieldy',range(0,3),s.hard)}</div>
+<div class="grid g2">${sel('spec','Special Save',SPEC,s.spec)}${sel('mw','Multiple Wounds',MW,s.mw)}${sel('area','Area Attack hit sayısı',[[0,'Yok'],3,4,5,6,8,9,10,12,15],s.area)}${sel('aegisFlame','Hedefin Flaming’e Aegis’i',[[0,'Yok'],[5,'5+'],[4,'4+'],[3,'3+']],s.aegisFlame)}</div>
+<div class="chips">${toggle('long','Long Range',s)}${toggle('moved','Hareket ettim',s)}${toggle('accurate','Accurate',s)}${toggle('quick','Quick to Fire',s)}${toggle('artillery','Artillery',s)}${toggle('big','Rank+Height 5+',s)}${toggle('poison','Poison',s)}${toggle('lethal','Lethal Strike',s)}${toggle('flaming','Flaming',s)}${toggle('resFlame','Hedef: Infernal Armour',s)}${toggle('weakFlame','Hedef: Incendiary',s)}</div>`}
+function shootDraw(s){
+  const hit=Math.max(2,+s.aim+(s.long&&!s.accurate?1:0)+(s.moved&&!s.quick?1:0)+(s.artillery?0:+s.cover)+ +s.hard-(s.artillery&&s.big?1:0));
+  if(hit>6)return`<div class="card"><h3>Vuramaz</h3><p>Gereken zar ${hit}+ oluyor; 7+ ve üstü imkânsız.</p></div>`;
+  const[sp,v]=s.spec.split('|');let spv=sp==='none'||(sp==='regen'&&s.flaming)?7:+v;
+  if(s.flaming&&+s.aegisFlame)spv=Math.min(spv,+s.aegisFlame);
+  const make=(str,ap,mw)=>{const arm=+s.arm,save=arm>=7?7:Math.max(2,arm+ +ap);
+    return{hit,wound:E.woundNeed(+str,+s.res),save:Math.min(7,save),sp:spv,lethalSp:sp==='regen'?7:spv,poison:s.poison,lethal:s.lethal,mw,cap:+s.hp,reSucc:s.flaming&&s.resFlame,reFail:s.flaming&&s.weakFlame}};
+  const pr=make(s.str,s.ap,s.mw),area=+s.area;
+  const d=s.direct?s.direct.split('|'):null,gun=GUNS[+s.gun]&&GUNS[+s.gun][1];
+  const o={area,models:+s.size||1,direct:d?make(d[0],d[1],d[2]):null,scatter:s.scatter,scatterArea:gun&&gun.scatter?4:area};
+  const n=Math.max(0,+s.shots||0),total=(+s.size||1)*+s.hp,iters=12000,dist={};let panic=0,sum=0;
+  for(let i=0;i<iters;i++){const l=Math.min(total,E.shoot(n,pr,o));dist[l]=(dist[l]||0)+1;sum+=l;if(l>=3&&l>=total*.25)panic++}
+  const atl=t=>Object.entries(dist).reduce((a,[k,c])=>a+(+k>=t?c:0),0)/iters;
+  const top=Math.max(...Object.keys(dist).map(Number));
+  const rows=range(1,Math.min(top,30)).filter(t=>atl(t)>=.01);
+  return`<div class="card"><div class="big">${num(sum/iters)} HP</div><div class="k">ortalama kayıp</div>
+<div class="need"><span>Hit <b>${hit}+</b></span><span>Wound <b>${pr.wound}+</b></span><span>Arm <b>${need(pr.save)}</b></span><span>Special <b>${need(pr.sp)}</b></span></div>
+${area?`<div class="line">Tutan her atış ${Math.min(area,o.models)} hit verir.${o.direct?` Biri Direct Hit: wound ${o.direct.wound}+, arm ${need(o.direct.save)}, MW ${d[2]}.`:''}${s.scatter?' Scatter: ıskalarsa bir kez daha atılır, küçülmüş alanla.':''}</div>`:''}
+<div class="line">Panic Test tetikleme (en az 3 HP ve birliğin %25’i): <strong>%${pct(panic/iters)}</strong></div></div>
+<div class="card"><table><tr><th>En az</th><th>İhtimal</th></tr>${rows.map(t=>`<tr><td>${t} HP</td><td>%${pct(atl(t))}</td></tr>`).join('')||'<tr><td colspan="2">Kayıp beklenmiyor.</td></tr>'}</table></div>`;
+}
+sRoot.innerHTML=`<div class="card">${shootFields(sState)}</div><div aria-live="polite"></div>`;
+const sGo=()=>{store.set('t9a-shoot',sState);sRoot.lastElementChild.innerHTML=shootDraw(sState)};
+const sRedraw=()=>{sRoot.firstElementChild.innerHTML=shootFields(sState);sGo()};
+sRoot.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;sState[k]=e.target.value;
+  if(k==='gun'){const g=GUNS[+e.target.value][1];if(g){Object.assign(sState,{accurate:0,quick:0,artillery:0,scatter:0,flaming:0},g);sRedraw();return}sState.direct='';sState.scatter=false}
+  if(['str','ap','area'].includes(k)){sState.direct='';sState.scatter=false}sGo()});
+sRoot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.step){const i=b.parentElement.querySelector('input');i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+ +b.dataset.step));sState[i.dataset.k]=i.value;sGo()}
+  if(b.dataset.toggle){const k=b.dataset.toggle;sState[k]=!sState[k];b.setAttribute('aria-pressed',!!sState[k]);sGo()}});
+sGo();
+
+/* ---------- charge ---------- */
+form($('#w-charge'),'t9a-charge',{dist:12,cha:4,swift:false},s=>`
+<div class="grid g2">${stepper('dist','Hedefe mesafe (″)',s.dist,1,40)}${stepper('cha','Charge Speed',s.cha,0,30)}</div>
+<div class="chips">${toggle('swift','Swiftstride (Maximised)',s)}</div>`,
+s=>{const c=E.charge(+s.dist,+s.cha,s.swift);
+  return`<div class="card"><div class="big">%${pct(c.p)}</div><div class="k">charge tutma ihtimali</div><p>${c.need<=1?'Kesin yetişir.':c.need>6?'Yetişemez.':`D6’da ${c.need}+ gerekiyor.`} Charge Range = D6 + 4 + Charge Speed. Başarısız charge’da birlik 4″ ilerler.</p></div>
+<div class="card"><table><tr><th>Mesafe</th><th>Normal</th><th>Swiftstride</th></tr>${range(+s.cha+5,+s.cha+10).map(d=>`<tr><td>${d}″</td><td>%${pct(E.charge(d,+s.cha,false).p)}</td><td>%${pct(E.charge(d,+s.cha,true).p)}</td></tr>`).join('')}</table></div>`});
+
+/* ---------- magic ---------- */
+form($('#m-cast'),'t9a-cast',{cv:7,dice:2,dd:3,mr:0},s=>`
+<div class="grid g2">${stepper('cv','Casting Value',s.cv,3,30)}${sel('dice','Cast zarı',range(2,5),s.dice)}${sel('dd','Rakibin dispel zarı',[[0,'Dispel yok'],...range(1,10)],s.dd)}${sel('mr','Magic Resistance',range(0,4),s.mr)}</div>`,
+s=>{const c=E.cast(+s.cv,+s.dice,+s.dd,+s.mr);
+  const b=c.buckets;
+  return`<div class="duo"><div class="card"><div class="big">%${pct(c.pCast)}</div><div class="k">büyü tutar (cast)</div></div><div class="card"><div class="big">%${pct(c.through)}</div><div class="k">dispel’den sonra geçer</div></div></div>
+<div class="card"><table><tr><th>Zar</th><th>Cast</th><th>Geçer</th><th>Miscast</th></tr>${range(2,5).map(n=>{const r=E.cast(+s.cv,n,+s.dd,+s.mr);return`<tr><td>${n}D6${n==+s.dice?' ◂':''}</td><td>%${pct(r.pCast)}</td><td>%${pct(r.through)}</td><td>%${pct(r.misc)}</td></tr>`}).join('')}</table>
+<div class="k">“Geçer”: rakip ${s.dd} dispel zarının hepsini atarsa. Miscast: geçen büyüde 3 aynı zar. Bound Spell’de miscast olmaz.</div></div>
+<div class="card"><h3>Miscast olursa (${s.dice} zar)</h3><table><tr><th>Etki (zar toplamı)</th><th>İhtimal</th></tr><tr><td>Weaken the Veil</td><td>%${pct(b.w)}</td></tr><tr><td>Witchfire (10+)</td><td>%${pct(b.f)}</td></tr><tr><td>Zzaaappp (15+)</td><td>%${pct(b.z)}</td></tr><tr><td>Amnesia (20+)</td><td>%${pct(b.a)}</td></tr><tr><td>Breach (25+)</td><td>%${pct(b.b)}</td></tr></table><div class="k">Etkiler birikir: 15+ atarsan üçü birden uygulanır.</div></div>`});
+form($('#m-dispel'),'t9a-dispel',{roll:10},s=>`<div class="grid g2">${stepper('roll','Rakibin Casting Roll’ü',s.roll,2,35)}</div>`,
+s=>`<div class="card"><table><tr><th>Dispel zarı</th><th>Başarma</th></tr>${range(1,8).map(n=>`<tr><td>${n}D6</td><td>%${pct(E.dispelChance(+s.roll,n))}</td></tr>`).join('')}</table><div class="k">Toplamın Casting Roll’e eşit veya büyük olması yeter.</div></div>`);
+$('#m-phase').innerHTML=`<div class="card"><h3>Magic Dice</h3><ul>
+<li>Flux Card her iki oyuncuya Magic Dice verir.</li><li>Aktif oyuncu +1 bedava zar, artı Channel (Adept 1, Master 2, Conclave 1) ve sakladığı zar.</li><li>1 zarı sonraki tur için saklayabilirsin.</li><li>Havuz en fazla flux değerinin 2 katı.</li></ul>
+<div class="scroll"><table><tr><th>Kart</th><th>1. / 5. / 9. / 13.</th><th></th></tr><tr><td>I–IV</td><td>4 · 4 · 5 · 6</td><td>Warbands</td></tr><tr><td>V–VIII</td><td>4 · 5 · 6 · 6</td><td></td></tr><tr><td>IX–XII</td><td>5 · 5 · 6 · 7</td><td></td></tr><tr><td>XIII–XVI</td><td>6 · 7 · 8 · 8</td><td>Grand</td></tr></table></div>
+<div class="k">Ordu boyutuna göre desteler: Warbands I–VIII, Field Armies V–XII, Grand Armies IX–XVI.</div></div>
+<div class="card"><h3>Casting</h3><ul><li>2–5 zar; toplam Casting Value’ya eşit veya büyükse tutar.</li><li>Dispel: istediğin kadar zar; toplam Casting Roll’e eşit veya büyük olmalı.</li><li><b>Fizzle:</b> büyü tutmazsa attığın her ‘1’ geri döner.</li><li>Aynı büyüyü tekrar denersen her önceki deneme için −3 (Bound −1). Replicable bundan muaf.</li><li><b>Bound Spell:</b> 1 zar D6, kalanı D3. D3 ile fizzle olmaz, miscast yok.</li></ul></div>
+<div class="card"><h3>Miscast tablosu</h3><table><tr><th>Toplam</th><th>Etki</th></tr><tr><td>Her zaman</td><td><b>Weaken the Veil</b></td></tr><tr><td>10+</td><td><b>Witchfire:</b> zar sayısının 2 katı hit, Str 3 AP 2, magical</td></tr><tr><td>15+</td><td><b>Zzaaappp:</b> en yakın D3 birliğe zar sayısı kadar hit, Str = zar sayısı, AP 2, lightning</td></tr><tr><td>20+</td><td><b>Amnesia</b></td></tr><tr><td>25+</td><td><b>Breach:</b> 12″ içinde Dangerous 6+, caster oyundan çıkar</td></tr></table><div class="k">Toplam, modifier’sız zar toplamıdır. Etkiler birikir.</div></div>`;
+
+/* ---------- reference ---------- */
+const norm=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/’/g,"'");
+function rules(){
+  const q=norm($('#q').value.trim());
+  const hit=RULES.filter(r=>!q||norm(r[0]+' '+r[2]).includes(q)).sort((x,y)=>(norm(y[0]).includes(q)?1:0)-(norm(x[0]).includes(q)?1:0)||x[0].localeCompare(y[0]));
+  $('#rlist').innerHTML=`<p class="sub">${hit.length} kural</p>`+hit.map(r=>`<div class="card"><h3>${r[0]}</h3><div class="tag">${r[1]}</div><div>${r[2]}</div></div>`).join('');
+}
+$('#q').oninput=rules;rules();
+const card=(h,b)=>`<div class="card"><h3>${h}</h3>${b}</div>`;
+const tbl=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+$('#a-tables').innerHTML=
+card('Tur sırası','<ol><li>Charge Phase</li><li>Movement Phase</li><li>Magic Phase</li><li>Shooting Phase</li><li>Rally Phase</li><li>Melee Phase</li></ol><div class="k">Oyun 6 Game Turn sürer.</div>')+
+card('To-hit (Off − Def)',tbl(['Fark','Zar'],[['+4 veya fazla','2+'],['+1 … +3','3+'],['−3 … 0','4+'],['−4 veya az','5+']])+'<div class="k">1 her zaman ıskalar, 6 her zaman vurur.</div>')+
+card('To-wound (Str − Res)',tbl(['Fark','Zar'],[['+2 veya fazla','2+'],['+1','3+'],['0','4+'],['−1','5+'],['−2 veya az','6+']]))+
+card('Save sırası','<ol><li><b>Armour Save:</b> Arm değeri AP kadar kötüleşir (4+ vs AP 1 = 5+). 1 her zaman başarısız.</li><li><b>Special Save:</b> Aegis veya Regeneration; AP etkilemez, saldırı başına yalnız biri.</li></ol>')+
+card('Melee silahları',tbl(['Silah','Etki'],[['Hand Weapon','Shield ile Parry'],['Great Weapon','+2 Str, +2 AP, Agi 0, Two-Handed'],['Halberd','+1 Str, +1 AP, Two-Handed'],['Spear','+1 Agi, +1 AP (Mount’a +1 AP daha), Extra Rank'],['Paired Weapons','+1 Att, +1 Off, Parry’yi yok sayar, Two-Handed'],['Lance','Charge: +2 Str, +2 AP, +1 Agi'],['Light Lance','Charge: +1 Str, +1 AP']]))+
+card('Shooting silahları',tbl(['Silah','Menzil','Atış','S / AP','Not'],[['Bow','24″','1','3/0','Extra Rank'],['Longbow','30″','1','3/0','Extra Rank'],['Cavalry Shortbow','18″','2','3/0',''],['Crossbow','30″','1','4/1','Unwieldy 1'],['Handgun','24″','1','4/2','Unwieldy 1'],['Pistol','12″','1','4/2','Quick to Fire, Stand and Shoot'],['Throwing','8″','2','User','Accurate, Quick to Fire, Stand and Shoot'],['Breath Attack','8″','2D6','X','Otomatik hit, tek kullanım']]))+
+card('Combat Score',tbl(['Kaynak','Puan'],[['Kaybettirilen her HP','+1'],['Silinen her düşman birliği','+1'],['Charge','+1'],['Her flank / rear','+2'],['Proper Rank (en çok rank’li birlik)','+1, en çok +4'],['Standard Bearer (birlik başına)','+1'],['Battle Standard Bearer','+1']])+'<div class="k">Proper Rank: Height 0–2 için 5 model, 3–4 için 3, 5 için 1. Flank/rear’da düşman varsa onun rank’i kadar rank kaybedersin.</div>')+
+card('Break Test','<p>2D6 ≤ Discipline − Combat Score farkı.</p><p>Her düşman birliğinden fazla Proper Rank’in varsa modifier: 4+ rank 0, 3 rank −1, 2 rank −2, 1 rank −3 (bu daha iyiyse).</p><p>Stubborn cezayı yarılar. Courageous başarısız testi tekrar atar.</p>')+
+card('Zafer puanı (20 BP)',tbl(['VP farkı','Skor'],[['%0–5','10-10'],['%5–10','11-9'],['%10–20','12-8'],['%20–30','13-7'],['%30–40','14-6'],['%40–50','15-5'],['%50+','16-4']])+'<div class="k">Primary ±3, her Secondary ±1. Yok edilen birlik tam, Shaken veya Decimated yarım VP.</div>')+
+card('Ordu kurma','<ul><li>Character en çok %40, Core en az %25.</li><li>2000+ puanda General zorunlu.</li></ul>');
+/* ---------- spells, items, army ---------- */
+const odds=cv=>[2,3,4,5].map(n=>`<span>${n}D6 <b>%${pct(E.cast(cv,n,0,0).pCast)}</b></span>`).join('');
+let path=store.get('t9a-path',0);
+function spells(){
+  const q=norm($('#sq').value.trim());
+  const list=[];
+  PATHS.forEach((p,pi)=>p[2].forEach((s,i)=>{if(q?norm(p[0]+' '+s[0]+' '+s[5]).includes(q):pi===path)list.push([p,s,i])}));
+  $('#slist').innerHTML=(q?`<p class="sub">${list.length} büyü</p>`:`<p class="sub">${PATHS[path][1]}</p>`)+list.map(([p,s,i])=>`<div class="card"><h3>${p[2].length>1?`#${i+1} `:''}${s[0]}</h3>
+<div class="tag">${p[0]} · ${s[2]}</div>
+<div class="need"><span>CV <b>${s[1]}+</b></span><span>${s[3]?`Range <b>${s[3]}″</b>`:''}</span><span>${s[4]}</span></div>
+<p style="margin:6px 0">${s[5]}</p><div class="need k">${odds(s[1])}</div>
+<button type="button" class="btn" data-cv="${s[1]}">Dispel ve miscast hesapla</button></div>`).join('');
+}
+$('#paths').innerHTML=PATHS.map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===path}">${p[0]}</button>`).join('');
+$('#paths').onclick=e=>{const b=e.target.closest('button');if(!b)return;path=+b.dataset.p;store.set('t9a-path',path);$('#sq').value='';$$('#paths button').forEach(x=>x.setAttribute('aria-pressed',x===b));spells()};
+$('#sq').oninput=spells;
+$('#slist').onclick=e=>{const b=e.target.closest('[data-cv]');if(!b)return;const i=$('#m-cast input[data-k=cv]');i.value=b.dataset.cv;i.dispatchEvent(new Event('input',{bubbles:true}));show('magic','cast');scrollTo(0,0)};
+spells();
+function items(){
+  const q=norm($('#iq').value.trim());
+  const list=ITEMS.filter(i=>!q||norm(i.join(' ')).includes(q));
+  $('#ilist').innerHTML=['Weapon','Armour','Shield','Artefact','Potion/Scroll','Banner'].map(c=>{const l=list.filter(i=>i[2]===c);
+    return l.length?`<div class="card"><h3>${c}</h3><table>${l.map(i=>`<tr><td><b>${i[0]}</b> <span class="tag">${i[1]}</span><br>${i[4]}</td><td>${i[3]}p</td></tr>`).join('')}</table></div>`:''}).join('')||'<p class="sub">Eşya bulunamadı.</p>';
+}
+$('#iq').oninput=items;items();
+const prof=(n,p)=>`<tr><td>${n}</td>${p.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+function unitInfo(x,i){
+  const[hp,def,res,arm,dis,h]=x.d;
+  return`<details class="card"><summary><h3>${x.name}</h3><div class="k">${x.cat} · Puan: ${x.pts}</div></summary>
+<div class="line">Cha/Mob ${x.cha} · Dis ${dis} · Height ${h} · HP ${hp} · Def ${def} · Res ${res} · Arm ${need(arm)}${x.x.shield?' (+Shield)':''}</div>
+<div class="scroll"><table><tr><th></th><th>Att</th><th>Off</th><th>Str</th><th>AP</th><th>Agi</th></tr>${prof(x.x.crew?`Binici ×${x.x.crew}`:'Model',x.p)}${x.x.mount?prof('Mount',x.x.mount):''}</table></div>
+<p style="margin:8px 0">${x.rules}</p>${x.opt?`<p class="k">${x.opt}</p>`:''}
+<div class="row"><button type="button" class="btn" data-use="a" data-i="${i}">Ben olarak hesapla</button><button type="button" class="btn" data-use="b" data-i="${i}">Rakip olarak</button></div></details>`;
+}
+const ARMIES={id:['Cüceler',ID_UNITS,ID_RULES,'Infernal Dwarves Army Book 3.1.'],vs:['Vermin Swarm',VS_UNITS,VS_RULES,'Vermin Swarm Army Book 3.1 (08/12/2026).']};
+let army='vs';
+function books(){
+  const[,list,rules,src]=ARMIES[army];
+  $('#a-books').innerHTML=`<div class="chips">${Object.entries(ARMIES).map(([k,v])=>`<button type="button" data-army="${k}" aria-pressed="${k===army}">${v[0]}</button>`).join('')}</div>`
+  +['Karakter','Core','Special','IoD','Legendary'].map(c=>{const h=list.map((x,i)=>x.cat===c?unitInfo(x,i):'').join('');return h?`<h2>${c==='IoD'?(army==='vs'?'Bread and Games':'Instruments of Destruction'):c}</h2>`+h:''}).join('')
+  +'<h2>Ordu kuralları</h2>'+rules.map(r=>card(r[0],`<div>${r[1]}</div>`)).join('')
+  +`<p class="sub">${src} Hereditary Spell ve magic item’lar Büyü ve Eşyalar bölümlerinde.</p>`;
+}
+books();
+function preset(x){
+  const[att,off,str,ap,agi]=x.p,[hp,def,res,arm,dis,height]=x.d,{shield,crew,mount,spec,aegisFlame,impact,stomp,grind,volcanic,toxic,swift,...flags}=x.x;
+  const unit=x.cat!=='Karakter'&&x.size[0]>1;
+  const m=mount||[1,3,3,0,3];
+  return fill({name:x.name,models:x.size[0],files:x.size[1],height,hp,att,off,str,ap,agi,def,res,arm,dis,spec:spec||'none|6',weapon:x.weapon,shield:!!shield,mw:'1',
+    impact:impact||'0',stomp:stomp||'0',grind:grind||'0',volcanic:volcanic||'0',toxic:toxic||'0',crew:crew||1,aegisFlame:aegisFlame||0,mount:!!mount,matt:m[0],moff:m[1],mstr:m[2],map:m[3],magi:m[4],contact:0,csMod:0,
+    flags:{...flags,standard:unit&&!/Slaves|Kadim|Rats|Swarm|Team|Stalkers|Slingers|Grenadiers/.test(x.name)?1:0}},DEF.a);
+}
+$('#a-books').onclick=e=>{const c=e.target.closest('[data-army]');if(c){army=c.dataset.army;books();return}const b=e.target.closest('[data-use]');if(!b)return;const k=b.dataset.use;U[k]=preset(ARMIES[army][1][+b.dataset.i]);open[k]=false;renderUnits();run();show('tab','war');show('war','melee');scrollTo(0,0)};
+$('#a-tables').insertAdjacentHTML('beforeend','<h2>Season 2: Legends</h2>'+
+card('Deployment (D6)','<ol><li><b>Frontline Clash:</b> merkez çizgiden 12″+, kısa kenarlardan 6″+.</li><li><b>Bottleneck:</b> A 9″+ ve kısa kenarlardan 12″+; B 15″+. Defender A/B seçer.</li><li><b>Spearhead:</b> 15″+; masa üçe bölünür, seçtiğin üçte birde tamamen duran birlikler Vanguard (3″).</li><li><b>Encircle:</b> bölgeler 9″ ve 15″ arasında değişir (diyagram).</li><li><b>Refused Flank:</b> köşeden köşeye çizgiden 9″+.</li><li><b>Assault at First Light:</b> Defender 6″+, Attacker 12″+; karşı kısa kenardan 18″.</li></ol>')+
+card('Primary Objective (D6)','<ol><li><b>Defend our Banners:</b> işaretli Scoring birliklerinden en az kaybeden.</li><li><b>Divide and Conquer:</b> 3–6. tur sonu daha çok çeyrekte Scoring birliğin varsa counter.</li><li><b>Breakthrough:</b> combat’ta yok ettiğin işaretli düşman + rakip deployment zone’daki Scoring birliklerin.</li><li><b>Secure Targets:</b> merkezden 18″ iki marker; 6″ içinde yalnız senin Scoring’in varsa senin. 3–6. tur sonu counter.</li><li><b>Hold the Centre:</b> merkeze 9″ içinde en çok Scoring birlik, 3–6. tur sonu counter.</li><li><b>Skull of Harald Redstub:</b> terrain’lerden Clue Token topla; 3. tur sonu en çok toplayan Skull’ın yerini seçer; oyun sonu 6″ içinde en çok Scoring kazanır.</li></ol><div class="k">Eşitlikte kimse alamaz.</div>')+
+card('Secondary Objectives','<p class="k">3 tanesi rastgele belirlenir; Defender birini, Attacker kalan ikisinden birini seçer.</p><ol><li><b>Settle the Score:</b> seçtiğin 2 Rank-and-File birliğin ikisi de yok, Decimated veya Shaken.</li><li><b>Demonstrate Superiority:</b> en pahalı 2 Scoring birlikten biri.</li><li><b>Slay the Beast:</b> Scoring olmayan RnF veya Height 4–5 Solitary en pahalı 2’den biri.</li><li><b>Assassinate:</b> seçtiğin 2 Character’dan biri.</li><li><b>Capture their Banners:</b> tüm Scoring birlikler + BSB işaretli; 3 tanesi.</li><li><b>Prove your Worth:</b> seçtiğin birliğin, Scoring bir düşmanı combat’ta yok etmeli.</li></ol>'));
+
+/* ---------- this match: exact lists ---------- */
+const vs=n=>VS_UNITS.find(x=>x.name===n),idu=n=>ID_UNITS.find(x=>x.name===n);
+const mk=(base,name,size,x={},weapon)=>({...base,name,size,weapon:weapon||base.weapon,x:{...base.x,...x}});
+const MINE=[
+mk(idu('Infernal Warriors'),'Infernal Warriors (Ziggurat) 20',[20,5],{shield:0,extraRank:1},'great'),
+mk(idu('Immortals'),'Immortals (Great Weapon) 18',[18,5],{},'great'),
+mk(idu('Taurukh Enforcers'),'Taurukh Enforcers 9 (Flaming Standard)',[9,3],{flaming:1},'paired'),
+mk(idu('Citadel Guard'),'Citadel Guard 15',[15,5])
+];
+const HIS=[
+mk(vs('Blackfur Veterans'),'Blackfur Veterans 30',[30,5]),
+mk(vs('Plague Cultists'),'Plague Cultists (Blades) 24',[24,5]),
+mk(vs('Plague Cultists'),'Plague Cultists (Flail) 25',[25,5],{poison:0,toxic:'1'},'halberd'),
+mk(vs('Vermin Legionaries'),'Legionaries (Spear) 30',[30,5]),
+mk(vs('Gladiator Brutes'),'Gladiator Brutes 3',[3,3]),
+mk(vs('Giant Rats'),'Giant Rats 20',[20,5]),
+mk(vs('Doomspark Device'),'Doomspark Device',[1,1])
+];
+let foe=0,who='a',flame=false;
+function matchDraw(){
+  const h=HIS[foe],B=preset(h),dis=Math.max(B.dis,8);
+  const rows=MINE.map((m,i)=>{
+    const A=toSide(preset(m)),b=toSide({...B,dis});
+    if(flame)A.flaming=A.woundPlus=true;
+    const r=E.simulate(A,b,{charger:who,contact:'front'},2500);
+    return`<div class="card"><h3>${m.name}</h3>
+<div class="need"><span>Kazanırsın <b style="color:var(--me)">%${pct(r.aWin)}</b></span><span>O kazanır <b style="color:var(--foe)">%${pct(r.bWin)}</b></span></div>
+<div class="line">Ortalama kayıp: sen ${num(r.aLost)} HP, o ${num(r.bLost)} HP.<br>${B.flags.unstable?`O ortalama ${num(r.bCrumble)} HP daha dağılarak kaybeder.`:`O kırılır: %${pct(r.bBreak)}`} · Sen kırılırsın: %${pct(r.aBreak)}</div>
+<button type="button" class="btn" data-m="${i}">Hesaplayıcıda aç</button></div>`}).join('');
+  const shot=(n,o,area)=>{let s=0;for(let i=0;i<6000;i++)s+=Math.min(B.models*B.hp,E.shoot(n,{hit:o.hit,wound:E.woundNeed(o.str,B.res),save:B.arm>=7?7:Math.max(2,B.arm-(B.shield?1:0)+o.ap),sp:o.flame||B.spec.split('|')[0]==='none'||(B.spec.startsWith('regen')&&flame)?7:+B.spec.split('|')[1],lethalSp:7,mw:o.mw||'1',cap:B.hp},area));return num(s/6000)};
+  $('#mres').innerHTML=rows+`<div class="card"><h3>Atışların bu birliğe (ortalama HP)</h3><table><tr><td>Rocket Battery (4 atış, 4+)</td><td>${shot(4,{hit:4,str:6,ap:3,mw:'2'},{area:0})}</td></tr><tr><td>Citadel Guard, 10 Flintlock Axe (3+)</td><td>${shot(10,{hit:3,str:4,ap:2},{area:0})}</td></tr></table><div class="k">Kısa menzil, hareketsiz, cover yok.</div></div>`;
+}
+const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+$('#a-match').innerHTML=card('Vermin Swarm maçı · 21 Aralık – 3 Ocak',
+`<b>Dikkat edeceklerin</b>`+li([
+'<b>Tünelden pusu:</b> Gladiator Brutes (Bell of the Deep Roads), House Prefect (Stygian Overseer) ve Drill Team’li birlik Tunnel Marker’lı terrain’den çıkabilir. Onun 2 marker’ı var; topçunu ve Citadel Guard’ın arkasını o terrain’lerden uzak tut.',
+'<b>Regeneration 5+:</b> Plague Cultists. Flaming saldırı bunu kapatır: Enforcers’ın Flaming Standard’ı, Golden Idol (Flaming Swords), Vizier’ın Flame of the East’i.',
+'<b>Life is Cheap:</b> her combat turunda ilk 2 HP sayılmaz, 4+ rank’ta Break Test’e +2 Dis. Az vurup kırmayı bekleme; rank’larını erit veya flank’tan gir.',
+'<b>Pestilent Pulpit:</b> 12″ içindeki tüm birliklerine her Shooting Phase’de D3+1 Toxic hit (Str 3, AP 10). Birliği Poison Attacks kazanır. Uzaktan vurmaya değer hedef.',
+'<b>Doomspark ×2:</b> 12″ içinden otomatik D6+1 hit, Str D6+1, AP 3. Rocket Battery ile önce bunları dene (4+ Arm, Res 5, 4 HP).',
+'<b>Mauss Rifle:</b> 48″, Direct Hit Str 10, D3+1 yara. Bastion ve topçunun baş düşmanı.'])+
+`<b>Büyü</b>`+li([
+'Occultism + Iovanis’ Thunder (Platform’daki Priest) ve Thaumaturgy (Mimic Cloak’lu Priest). Hangi büyüleri aldığını maç başında sor.',
+'Thunder 7+: kolay atar ama 2D3, Str 4 ile küçük tehdit. Dispel zarını Weight of Judgement, Rain of Fire, The Grave Calls ve Hand of Glory’ye sakla.',
+'Senin tarafında: Priest’ler Def 2, Res 3, zırhsız. Mimic Cloak’lu olan arkada durur.'])+
+'<div class="k">Bunlar kitaplardan ve iki listeden çıkardığım öneriler; masadaki dizilişi sen değerlendir.</div>')+
+`<div class="card"><h3>Kim kimi yener?</h3><label class="f">Onun birliği<select id="mfoe">${HIS.map((h,i)=>`<option value="${i}">${h.name}</option>`).join('')}</select></label>
+<label class="f">Charge eden<select id="mwho"><option value="a">Ben</option><option value="b">O</option><option value="none">Kimse (süren combat)</option></select></label>
+<label class="f">Flaming Swords<select id="mfl"><option value="0">Yok</option><option value="1">Birliğimin üstünde (+1 to wound, Flaming)</option></select></label>
+<div class="k">Ön cepheden tek combat turu. Onun birliği General’in 8 Dis’ini kullanıyor. Karakterler, Bastion, Pestilent Pulpit (ve verdiği Poison) ile Drill Team hesapta yok; piyade 5, Enforcers 3 model geniş sayılıyor.</div></div><div id="mres" aria-live="polite"></div>`;
+$('#mfoe').onchange=e=>{foe=+e.target.value;matchDraw()};$('#mwho').onchange=e=>{who=e.target.value;matchDraw()};$('#mfl').onchange=e=>{flame=e.target.value==='1';matchDraw()};
+$('#mres').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;U.a=preset(MINE[+b.dataset.m]);const B=preset(HIS[foe]);B.dis=Math.max(B.dis,8);U.b=B;if(flame)U.a.flags.flaming=U.a.flags.woundPlus=1;open.a=open.b=false;renderUnits();run();show('tab','war');show('war','melee');scrollTo(0,0)};
+matchDraw();
+
+/* ---------- training ---------- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const score=store.get('t9a-score',{ok:0,all:0,streak:0,best:0});
+let Q;
+function ask(){
+  const m=cur.learn;let text,options,answer,why;
+  if(m==='hit'){const o=rnd(1,8),d=rnd(1,8);answer=E.hitNeed(o,d)+'+';text=`Off ${o} saldırıyor, hedef Def ${d}. Hit için ne gerekir?`;options=['2+','3+','4+','5+'];why=`Off − Def = ${o-d}.`}
+  else if(m==='wound'){const s=rnd(2,7),r=rnd(2,7);answer=E.woundNeed(s,r)+'+';text=`Str ${s} saldırı, hedef Res ${r}. Wound için?`;options=['2+','3+','4+','5+','6+'];why=`Str − Res = ${s-r}.`}
+  else if(m==='save'){const a=rnd(2,6),p=rnd(0,4),n=a+p;answer=n>6?'Save yok':n+'+';text=`Arm ${a}+ olan modele AP ${p} saldırı geliyor. Armour save?`;options=shuffle([...new Set([answer,a+'+',Math.min(6,a+1)+'+',Math.max(2,a-1)+'+','Save yok',Math.min(6,a+2)+'+'])].filter(x=>x!==answer)).slice(0,3).concat(answer).sort();why=`AP, save zorluğuna eklenir: ${a} + ${p} = ${n}.`}
+  else{const r=RULES[rnd(0,RULES.length-1)];answer=r[0];const others=shuffle(RULES.filter(x=>x!==r&&x[1]===r[1])).slice(0,3).map(x=>x[0]);options=shuffle([r[0],...others]);
+    const bare=r[0].replace(/ \(.*/,'');text=r[2].split(bare).join('…');why=''}
+  Q={text,options,answer,why,done:false};draw();
+}
+function draw(pick){
+  $('#quiz').innerHTML=`<p class="sub">Doğru ${score.ok}/${score.all} · seri ${score.streak} · en iyi seri ${score.best}</p><div class="card"><h3>${Q.text}</h3></div>`+
+  Q.options.map(o=>`<button class="btn opt${Q.done?(o===Q.answer?' good':o===pick?' bad':''):''}" data-o="${esc(o)}">${o}${Q.done&&o===Q.answer?' ✓':Q.done&&o===pick?' ✗':''}</button>`).join('')+
+  (Q.done?`<div class="card">${pick===Q.answer?'Doğru.':`Yanlış, cevap: <b>${Q.answer}</b>.`} ${Q.why}</div><button class="btn main" id="next">Sıradaki soru</button>`:'');
+}
+$('#quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='next')return ask();if(Q.done)return;const p=b.dataset.o;Q.done=true;score.all++;if(p===Q.answer){score.ok++;score.streak++;score.best=Math.max(score.best,score.streak)}else score.streak=0;store.set('t9a-score',score);draw(p)};
+
+/* ---------- navigation ---------- */
+const cur={tab:'war',war:'melee',magic:'spells',army:'match',learn:'hit'};
+const PANES={tab:v=>`#t-${v}`,war:v=>`#w-${v}`,magic:v=>`#m-${v}`,army:v=>`#a-${v}`};
+function show(seg,v){
+  cur[seg]=v;
+  $$(`[data-seg="${seg}"] button`).forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===v);if(PANES[seg])$(PANES[seg](b.dataset.v)).hidden=b.dataset.v!==v});
+  if(seg==='learn')ask();
+  mini();
+}
+$$('[data-seg]').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;show(s.dataset.seg,b.dataset.v);if(s.dataset.seg==='tab')scrollTo(0,0)});
+renderUnits();
+['war','magic','army','learn','tab'].forEach(s=>show(s,cur[s]));
+run();
+</script>
+
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
