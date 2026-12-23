@@ -1018,12 +1018,14 @@ function arena(a,b,contact,who){
   else if(contact==='aRear'){const o=(A.h-B.h)/2;pa=[0,-(gap+A.h)/2+o,0];pb=[0,(gap+B.h)/2+o,0];tw=Math.max(A.w,B.w);th=A.h+B.h+gap;ar=[0,o,180]}
   else if(contact==='bFlank'){const o=(B.w-A.h)/2;pb=[-(gap+B.w)/2+o,0,180];pa=[(gap+A.h)/2+o,0,-90];tw=B.w+A.h+gap;th=Math.max(B.h,A.w);ar=[o,0,-90]}
   else{const o=(A.w-B.h)/2;pa=[-(gap+A.w)/2+o,0,0];pb=[(gap+B.h)/2+o,0,-90];tw=A.w+B.h+gap;th=Math.max(A.h,B.w);ar=[o,0,90]}
-  const k=Math.min(1.35,(W-130)/tw,(H-26)/th);
+  const k=Math.min(1.35,(W-130)/tw,(H-(contact.slice(1)==='Flank'?62:26))/th);
   const blk=(u,D,p,me)=>{let s='';const slots=+u.slots||0,s0=Math.floor((D.f-slots)/2);
     for(let i=0;i<D.n;i++){const r=Math.floor(i/D.f),inr=Math.min(D.f,D.n-r*D.f),x=(i%D.f)*D.c-inr*D.c/2,y=r*D.c-D.h/2,g=r===0&&i>=s0&&i<s0+slots;
       s+=`<rect x="${x+1}" y="${y+1}" width="${D.c-2}" height="${D.c-2}" rx="${Math.min(4,D.c*.16)}" fill="${g?'#ffcf3f':r?(me?'#a9c1ff':'#ffb3a8'):'#fff'}"/>`}
-    const fl=u.flags&&u.flags.standard?`<path d="M${-D.w/2-3} ${-D.h/2+2}h-19l2.5 13 6-5 6 5 2.5-13" fill="#ffcf3f" stroke="#1b1220" stroke-width="1.5" stroke-linejoin="round"/>`:'';
-    return`<g transform="translate(${p[0]} ${p[1]}) rotate(${p[2]})"><rect x="${-D.w/2-3}" y="${-D.h/2-3}" width="${D.w+6}" height="${D.h+6}" rx="5" fill="${me?'#0c1f66':'#5e0d09'}"/>${s}${fl}</g>`};
+    /* flag and name stay upright beside the block: clear of the arrow */
+    const q=p[2],side=contact.slice(1)==='Flank',fx=q===-90?D.h/2+10:side||!q?-D.w/2-10:D.w/2+10,m=fx<0?-1:1,fl=u.flags&&u.flags.standard?`<path d="M${fx} 13V-13L${fx+m*17}-7.5 ${fx}-2" fill="#ffcf3f" stroke="#1b1220" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`:'';
+    const nm=side?[0,-(q===-90?D.w:D.h)/2-8,'middle']:q?[-D.w/2-9,5,'end']:[D.w/2+9,5,'start'];
+    return`<g transform="translate(${p[0]} ${p[1]})"><g transform="rotate(${q})"><rect x="${-D.w/2-3}" y="${-D.h/2-3}" width="${D.w+6}" height="${D.h+6}" rx="5" fill="${me?'#0c1f66':'#5e0d09'}"/>${s}</g>${fl}<text x="${nm[0]}" y="${nm[1]}" text-anchor="${nm[2]}" fill="#fff" style="font:700 14px var(--body)">${me?'SEN':'RAKİP'}</text></g>`};
   const rot=who==='b'?ar[2]+180:ar[2];
   return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diziliş: ${esc(a.name||'sen')} ve ${esc(b.name||'rakip')}"><g transform="translate(${W/2} ${H/2}) scale(${k})">${blk(b,B,pb,false)}${blk(a,A,pa,true)}${who==='none'?`<circle cx="${ar[0]}" cy="${ar[1]}" r="6" fill="#ffcf3f"/>`:`<path transform="translate(${ar[0]} ${ar[1]}) rotate(${rot})" d="M0-10 11 2H5v8H-5V2h-6z" fill="#ffcf3f" stroke="#1b1220" stroke-width="1.5" stroke-linejoin="round"/>`}</g></svg>`;
 }
