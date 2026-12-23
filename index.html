@@ -102,7 +102,7 @@ dialog::backdrop{background:#0009}.sh{display:flex;gap:12px;align-items:center;m
 .bar.m{height:30px;border-radius:8px;margin:0;font-size:14px}.rd{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px;font-size:14px}.rd+.bl{margin:8px 0 0 56px}
 .dr{margin:8px 0}.dr small{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}.dr div{display:flex;flex-wrap:wrap;gap:4px}.die{width:26px;height:26px}.die rect{fill:var(--card2)}.die circle{fill:var(--mute)}.die.g rect{fill:var(--fg)}.die.g circle{fill:var(--bg)}
 .tcard{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:18px;padding:16px;margin-bottom:10px;color:var(--fg)}.tcard small{font-size:13px;color:var(--mute);font-weight:600}.tcard>b{display:block;font:700 23px/1.15 var(--display)}.tcard p{margin:6px 0 0;font-size:15px}.tcard:disabled{opacity:1;cursor:default}.tcard.sel{box-shadow:inset 0 0 0 3px var(--fg)}.tcard.win{box-shadow:inset 0 0 0 3px #2a9d5c}.tcard.pri{background:var(--mef);color:#fff}.tcard.pri small{color:#fff}.tcard.pri>b{font-size:30px}
-.board{margin:0 -16px 10px;touch-action:none}.board svg{display:block;width:100%}.board text{font:700 2.3px var(--body);fill:#fff;pointer-events:none}.put{opacity:.75}
+.board{margin:0 -16px 10px;touch-action:none}.board svg{display:block;width:100%}.board text{font:700 1.95px var(--body);paint-order:stroke;stroke:#f3e9cd;stroke-width:.5px;stroke-linejoin:round;pointer-events:none}.lm{fill:#0c1f66}.lf{fill:#7a0f09}.board.zm{overflow-x:auto;touch-action:pan-x}.board.zm svg{width:820px;max-width:none}.pi{position:relative;border:2px solid var(--line)}.pi h3{padding-right:44px}.dt{display:block;font:600 16px var(--body);color:var(--mute);margin-top:3px}.px{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:12px;background:var(--card2);font-size:17px}.put{opacity:.75}
 .mu{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.mu:first-of-type{border-top:0}.mu small{display:block;font-size:13px;color:var(--mute)}.mu>b{font:700 24px/1 var(--display)}
 .skr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:12px;align-items:baseline}.skr b{font:700 20px/1 var(--display)}.skr i{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;align-self:center}.skr u{display:block;height:100%;background:var(--me);border-radius:4px}.skr small{font-size:13px;color:var(--mute)}
 .ki{flex:none;color:var(--mute)}.us{display:flex;gap:12px;align-items:center}#a-books .us .ki{color:#fff;background:var(--ac);border-radius:10px;padding:7px;width:40px;height:40px}.pk>span:nth-of-type(1){flex:1}
@@ -1694,22 +1694,22 @@ $('#prog').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 /* ---------- the two lists, seen as objectives ---------- */
 /* f: index in HIS (null = not in the combat table); reach: how likely you get into it at all */
 const FOES=[
-{n:'Blackfur Veterans',s:'BF',f:0,pts:370,sc:1,reach:.95,w:3.9,d:4.7},
-{n:'Plague Cultists (Blades)',s:'PB',f:1,pts:300,sc:1,reach:.95,w:3.9,d:3.9},
-{n:'Plague Cultists (Flail)',s:'PF',f:2,pts:385,sc:1,reach:.95,w:3.9,d:3.9},
-{n:'Vermin Legionaries',s:'LG',f:3,pts:240,sc:1,reach:.95,w:3.9,d:4.7},
-{n:'Gladiator Brutes',s:'GB',f:4,pts:285,sc:1,reach:.75,w:5.9,d:2},
-{n:'Giant Rats',s:'GR',f:5,pts:130,sc:0,reach:.9,w:3.9,d:3.2},
-{n:'Doomspark Device 1',s:'D1',f:6,pts:250,sc:0,reach:.7,w:2,d:3.9},
-{n:'Doomspark Device 2',s:'D2',f:6,pts:250,sc:0,reach:.7,w:2,d:3.9},
-{n:'Vermin Artillery',s:'AR',f:null,pts:265,sc:0,k:.45,w:3,d:3}];
+{n:'Blackfur Veterans',b:'Blackfur',s:'BF',f:0,pts:370,sc:1,reach:.95,w:3.9,d:4.7},
+{n:'Plague Cultists (Blades)',b:'Blades',s:'PB',f:1,pts:300,sc:1,reach:.95,w:3.9,d:3.9},
+{n:'Plague Cultists (Flail)',b:'Flail',s:'PF',f:2,pts:385,sc:1,reach:.95,w:3.9,d:3.9},
+{n:'Vermin Legionaries',b:'Legionaries',s:'LG',f:3,pts:240,sc:1,reach:.95,w:3.9,d:4.7},
+{n:'Gladiator Brutes',b:'Gladiators',s:'GB',f:4,pts:285,sc:1,reach:.75,w:5.9,d:2},
+{n:'Giant Rats',b:'Rats',s:'GR',f:5,pts:130,sc:0,reach:.9,w:3.9,d:3.2},
+{n:'Doomspark Device 1',b:'Doomspark 1',s:'D1',f:6,pts:250,sc:0,reach:.7,w:2,d:3.9},
+{n:'Doomspark Device 2',b:'Doomspark 2',s:'D2',f:6,pts:250,sc:0,reach:.7,w:2,d:3.9},
+{n:'Vermin Artillery',b:'Artillery',s:'AR',f:null,pts:265,sc:0,k:.45,w:3,d:3}];
 const OURS=[
-{n:'Immortals + Overlord + Prophet',s:'IM',m:0,pts:450,sc:1,w:3.9,d:3.2},
-{n:'Enforcers + Vizier',s:'EN',m:1,pts:464,sc:1,w:4.9,d:3.9},
-{n:'Infernal Warriors 1',s:'W1',m:2,pts:350,sc:1,w:3.9,d:3.2},
-{n:'Infernal Warriors 2',s:'W2',m:2,pts:350,sc:1,w:3.9,d:3.2},
-{n:'Citadel Guard + Bastion',s:'CG',m:3,pts:360,sc:1,w:6.3,d:3.9},
-{n:'Rocket Battery',s:'RB',m:null,pts:335,sc:0,k:.4,w:3,d:3}];
+{n:'Immortals + Overlord + Prophet',b:'Immortals',s:'IM',m:0,pts:450,sc:1,w:3.9,d:3.2},
+{n:'Enforcers + Vizier',b:'Enforcers',s:'EN',m:1,pts:464,sc:1,w:4.9,d:3.9},
+{n:'Infernal Warriors 1',b:'Warriors 1',s:'W1',m:2,pts:350,sc:1,w:3.9,d:3.2},
+{n:'Infernal Warriors 2',b:'Warriors 2',s:'W2',m:2,pts:350,sc:1,w:3.9,d:3.2},
+{n:'Citadel Guard + Bastion',b:'Bastion + CG',s:'CG',m:3,pts:360,sc:1,w:6.3,d:3.9},
+{n:'Rocket Battery',b:'Rocket',s:'RB',m:null,pts:335,sc:0,k:.4,w:3,d:3}];
 let KM=null;
 /* [mine][his]: g = they are gone within three rounds when I charge, l = I am gone when they charge, v = average chance to win the first round */
 function matrix(){
@@ -1812,6 +1812,42 @@ $('#task').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
   taskDraw()};
 
 /* ---------- deployment: 72 x 48 inches, my edge at the bottom ---------- */
+/* ---------- Season 2 battlefields. [type, x, y]: positive = from left/top, negative = from right/bottom, as printed; lower case = turned 90 degrees ---------- */
+const TER={H:['Hill',7.9,5.9,'Opaque: arkasını kapatır, üstündeki ve içindeki görülür. Tamamen üstündeki birlik Elevated olur, aradaki birlikler görüşünü ve cover’ı etkilemez. Hill’e charge eden Charging Momentum alamaz.'],F:['Forest',9.8,5.9,'Soft Cover (Height 5). Disruptive: değen birliğin Rank Bonus’u sayılmaz. Mount’lular için Dangerous (6+).'],R:['Ruins',7.9,7.9,'Değene Hard Cover (Height 3). Dangerous (6+).'],B:['Impassable (bina)',7.9,5.9,'Üstüne girilemez, arkası görünmez. İçinden kaçan Dangerous (4+) atar.'],K:['Impassable (kaya)',5.9,5.9,'Üstüne girilemez, arkası görünmez. İçinden kaçan Dangerous (4+) atar.'],W:['Water Terrain',9.8,5.9,'Metal Armour ya da Height 0–3 için Dangerous (6+). Disruptive: değen birliğin Rank Bonus’u sayılmaz. Impact ve Stomp −2 to wound, Flaming etkisiz.'],D:['Field',7.9,5.9,'Değene Soft Cover (Height 3), ama Weakness (Flaming Attacks) da verir.'],L:['Wall',7.9,1,'Değene Hard Cover (Height 3). Wall’a değen charge eden −1 to hit alır.']};
+const MAPS=[
+['Gewach River',[['F',15,10],['L',28,17],['b',-27,19],['w',-6,13],['W',-17,-15],['K',12,-9],['F',22,-11]]],
+['Last Beacon',[['B',8,9],['F',-26,7],['w',33,19],['R',16,-14],['L',32,-11],['R',-23,-4],['b',-11,-11]]],
+['Outskirts of Ullsberg',[['H',19,8],['D',-32,14],['D',-18,19],['H',-5,-17],['L',25,-18],['L',-27,-12],['b',15,-8]]],
+['Bog of Beasts',[['H',10,10],['D',27,8],['L',-28,12],['L',-8,15],['L',13,20],['W',19,-21],['W',-15,-24],['F',-9,-8],['b',30,40.1]]],
+['The Maidens',[['h',16,12],['F',26,6],['K',-16,10],['R',-10,18],['F',-20,-12],['H',6,-12],['K',30.25,39.05,45]]],
+['Wyscan Forest',[['F',15,12],['K',-12,12],['R',32,20],['D',5,-18],['H',16,-6],['F',-12,-10]]],
+['Barren Mountains',[['R',21,5],['L',-27,12],['H',-13,12],['B',9,18],['L',16.1,27.7,45],['R',24,-6],['d',-18,-9]]],
+['Crimson Peaks',[['K',16,9],['D',25,22],['H',-16,14],['F',-26,-8],['H',12,-6],['K',-8,-12]]],
+['Dogoko Savannah',[['B',11,11],['H',32,8],['D',-8,8],['L',-11,20],['D',26,-19],['R',8,-8],['L',-28,-13],['F',-11,-11]]],
+['Nsisiboko Jungle',[['K',8,8],['D',31,11],['H',-13,8],['L',-14,22],['F',25,-19],['H',8,-13],['L',-31,-10],['F',-8,-11]]],
+['Amharaq Oases',[['f',10,10],['L',23,13],['W',-25,5],['K',-10,10],['W',25,-19],['L',-16,-22],['h',-10,-10],['b',8,-8]]],
+['Kegiz Gavem Highlands',[['K',8,8],['L',20,13],['L',-25,13],['R',-8,8],['H',26,-19],['W',8,-8],['F',-26,-7],['H',-8,-11]]],
+['Al-Hisn Outskirts',[['R',8,8],['H',-25,10],['B',-8,7],['L',11,22],['L',-8,-22],['F',28,-13],['b',8,-8],['D',-8,-8]]],
+['Mountains of Gold',[['R',8,8],['L',28,13],['K',-8,8],['d',-13,20],['K',28,-19],['H',11,-11],['L',-31,-10],['F',-8,-8]]],
+['Napaat River Delta',[['b',8,8],['F',28,10],['L',-23,16],['K',-13,13],['L',28,-22],['W',7,-11],['R',-31,-8],['w',-10,-8]]],
+['Celed Rymain',[['B',13,11],['F',31,11],['H',-11,11],['L',-14,22],['R',-34,-17],['w',7,-11],['L',19,-10],['D',-8,-11]]]
+].map(([n,l])=>({n,t:l.map(([k,x,y,a=0])=>{const T=k.toUpperCase();let[,w,h]=TER[T];if(k!==T)[w,h]=[h,w];const X=x<0?72+x-w:x,Y=y<0?48+y-h:y;return{k:T,x:X+w/2,y:Y+h/2,w,h,a}})}));
+/* point inside a feature, grown by g inches */
+const inT=(t,x,y,g=0)=>{const r=-t.a*Math.PI/180,dx=x-t.x,dy=y-t.y,u=dx*Math.cos(r)-dy*Math.sin(r),v=dx*Math.sin(r)+dy*Math.cos(r);return Math.abs(u)<t.w/2+g&&Math.abs(v)<t.h/2+g};
+const touchT=(t,o,x,y,g=0)=>{for(let i=0;i<=8;i++)for(let j=0;j<=8;j++)if(inT(t,x-o.w/2+o.w*i/8,y-o.d/2+o.d*j/8,g))return true;return Math.abs(t.x-x)<o.w/2&&Math.abs(t.y-y)<o.d/2};
+const crossT=(t,x1,y1,x2,y2,g=0)=>{for(let i=0;i<=60;i++)if(inT(t,x1+(x2-x1)*i/60,y1+(y2-y1)*i/60,g))return true;return false};
+function terSvg(t){
+  const{w,h}=t,x=-w/2,y=-h/2,k=t.k;let s='';const R=(f,r=.4,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${e}/>`;
+  if(k==='H')s=`<path d="M${x} ${y+h*.35}C${x} ${y-.4} ${x+w*.3} ${y+.3} 0 ${y}S${-x+.2} ${y} ${-x} ${y+h*.4}S${-x+.1} ${-y+.2} ${w*.2} ${-y}S${x} ${-y+.4} ${x} ${y+h*.35}Z" fill="#6f9a4d"/><ellipse rx="${w*.32}" ry="${h*.3}" fill="#8bb565"/><ellipse cx="${-w*.04}" cy="${-h*.06}" rx="${w*.16}" ry="${h*.15}" fill="#a9cd84"/>`;
+  if(k==='F'){s=R('#4a3a26');for(const[a,b,r]of[[-.34,-.2,1.5],[-.05,-.25,1.3],[.3,-.18,1.6],[-.2,.22,1.5],[.12,.2,1.3],[.36,.26,1.2]]){const[c,d]=w>h?[a*w,b*h]:[b*w,a*h];s+=`<circle cx="${c+.15}" cy="${d+.2}" r="${r}" fill="#1f3312"/><circle cx="${c}" cy="${d}" r="${r}" fill="#3f6b25"/><circle cx="${c-.3}" cy="${d-.35}" r="${r*.5}" fill="#5f8f39"/>`}}
+  if(k==='R')s=R('#57513f')+`<path d="M${x+1} ${y+3}V${y+1}H${x+4}M${x+5.4} ${y+1}H${-x-1}V${y+2.6}M${-x-1} ${y+4.4}V${-y-1}H${-x-2.6}M${x+1} ${y+4.6}V${-y-1}H${x+3.4}" fill="none" stroke="#cfcabc" stroke-width=".7"/><path d="M-1.6-.8 0-1.6 1.2-.4-.2.6zM.6 1.2 2 .8 2.2 2 .8 2.2z" fill="#b2562f"/>`;
+  if(k==='B'){const v=h>w;s=R('#4b3a2a')+`<rect x="${x+.8}" y="${y+.8}" width="${w-1.6}" height="${h-1.6}" fill="#a2411f"/><path d="${v?`M0 ${y+.8}V${-y-.8}`:`M${x+.8} 0H${-x-.8}`}" stroke="#5e2010" stroke-width=".4"/><rect x="${v?0:x+.8}" y="${v?y+.8:0}" width="${v?w/2-.8:w-1.6}" height="${v?h-1.6:h/2-.8}" fill="#7c2e14"/>`}
+  if(k==='K')s=R('#4b4238')+`<path d="M-2.3.4-1-2.1 1.3-2.3 2.4-.4 1.8 1.9-.6 2.4z" fill="#9c9c9c"/><path d="M-1-2.1 1.3-2.3.6-.3-1.1-.1z" fill="#c9c9c9"/>`;
+  if(k==='W')s=R('#2c4a35',1)+`<rect x="${x+.5}" y="${y+.5}" width="${w-1}" height="${h-1}" rx=".9" fill="#1f7590"/><path d="M${x+1.6} ${-.6}h2.4M${-.4} ${1}h2.2" stroke="#7cc4d6" stroke-width=".3"/>`;
+  if(k==='D'){s=R('#8a6a2f');const v=h>w;for(let i=1;i<6;i++)s+=v?`<path d="M${x+w*i/6} ${y+.4}V${-y-.4}" stroke="#d6b14c" stroke-width=".5"/>`:`<path d="M${x+.4} ${y+h*i/6}H${-x-.4}" stroke="#d6b14c" stroke-width=".5"/>`}
+  if(k==='L')s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".25" fill="#6e6e6e" stroke="#3b3b3b" stroke-width=".2"/><path d="M${x+2} ${y}v${h}M${x+4} ${y}v${h}M${x+6} ${y}v${h}" stroke="#3b3b3b" stroke-width=".2"/>`;
+  return`<g transform="translate(${t.x} ${t.y})${t.a?` rotate(${t.a})`:''}">${s}</g>`;
+}
 const DZ=['Frontline Clash','Bottleneck','Spearhead','Encircle','Refused Flank','Assault at First Light'];
 const R8=Math.hypot(72,48);
 /* is point inside the zone? me: my zone; v: which variant I have */
@@ -1826,14 +1862,15 @@ function inZone(t,v,me,x,y){
   const def=me?v:1-v;return c>(def?6:12)&&(def?x<54:x>18);
 }
 const fits=(t,v,me,o,x,y)=>[[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>inZone(t,v,me,x+a*o.w/2,y+b*o.d/2));
-const hitsU=(o,x,y,l)=>l.some(q=>Math.abs(q.x-x)<(q.o.w+o.w)/2+1&&Math.abs(q.y-y)<(q.o.d+o.d)/2+1);
+const hitsU=(o,x,y,l)=>Dp.ter.some(t=>(t.k==='B'||t.k==='K')&&touchT(t,o,x,y,1))||l.some(q=>Math.abs(q.x-x)<(q.o.w+o.w)/2+1&&Math.abs(q.y-y)<(q.o.d+o.d)/2+1);
 function zonePath(t,v,me){/* outline from a half-inch grid row by row */
   let p='';for(let y=0;y<48;y+=.5){let s=null;for(let x=0;x<=72;x+=.5){const i=x<72&&inZone(t,v,me,x+.25,y+.25);if(i&&s===null)s=x;if(!i&&s!==null){p+=`M${s} ${y}H${x}v.55H${s}z`;s=null}}}return p}
 let Dp=null;
+const dset=store.get('t9a-dep',{m:-1,t:-1});
 function newDep(){
-  const t=rnd(0,5),v=rnd(0,1);Dp={t,v,mine:[],foe:[],sel:0,done:false,drag:null};
-  Dp.tun=[];for(let i=0;i<40&&Dp.tun.length<2;i++){const x=rnd(8,64),y=rnd(17,36);if(!inZone(t,v,true,x,y)&&!inZone(t,v,true,x,y+4)&&Dp.tun.every(q=>Math.hypot(q[0]-x,q[1]-y)>22))Dp.tun.push([x,y])}
-  Dp.queue=shuffle([0,1,2,3,5,6,7,8]);Dp.pz=[zonePath(t,v,true),zonePath(t,v,false)];
+  const t=dset.t<0?rnd(0,5):dset.t,m=dset.m<0?rnd(0,15):dset.m,v=rnd(0,1);
+  Dp={t,m,v,ter:MAPS[m].t,mine:[],foe:[],sel:0,done:false,drag:null,info:null};
+  Dp.queue=shuffle([0,1,2,3,4,5,6,7,8]);Dp.pz=[zonePath(t,v,true),zonePath(t,v,false)];
   foePut();foePut();
 }
 /* he answers: likes the lane where he beats whoever stands opposite */
@@ -1843,70 +1880,121 @@ function foePut(){
     const n=[...D.mine].filter(q=>q.o.m!==null).sort((p,q)=>Math.abs(p.x-x)-Math.abs(q.x-x))[0];
     let s=Math.random()*.5+(o.f===null?-y*.12:y*.05);
     if(n&&o.f!==null&&Math.abs(n.x-x)<9)s+=.9-matrix()[n.o.m][o.f].v;
-    s-=D.foe.filter(q=>Math.abs(q.x-x)<5).length*.4+Math.abs(x-36)*.006;
+    s-=D.foe.filter(q=>Math.abs(q.x-x)<8).length*.35+D.ter.filter(t=>'FW'.includes(t.k)&&touchT(t,o,x,y)).length*.5+Math.abs(x-36)*.006;
     if(!b||s>b.s)b={s,o,x,y}}
   if(b)D.foe.push(b);
 }
 const facing_=(q,l)=>l.filter(f=>f.o.f!==null).map(f=>({f,d:Math.abs(f.x-q.x)+Math.abs(f.y-q.y)*.35})).sort((a,b)=>a.d-b.d)[0];
+/* what the ground does between two points */
+const OPQ=t=>'HBK'.includes(t.k);
+const sees=(q,f,ter)=>!ter.some(t=>OPQ(t)&&!inT(t,q.x,q.y)&&!inT(t,f.x,f.y)&&crossT(t,q.x,q.y,f.x,f.y));
 function depEval(){
   const D=Dp,M=matrix(),my=D.mine.filter(q=>q.o.m!==null),v=(o,s)=>M[o.m][s.f.o.f].v,sp=my.map(q=>facing_(q,D.foe));
   const perm=l=>l.length<2?[l]:l.flatMap((x,i)=>perm(l.filter((_,j)=>j!==i)).map(r=>[x,...r]));
   const now=my.reduce((a,q,i)=>a+v(q.o,sp[i]),0);
   let best={s:-1};for(const p of perm(my.map((_,i)=>i))){const s=p.reduce((a,k,i)=>a+v(my[k].o,sp[i]),0);if(s>best.s+1e-9)best={s,p}}
-  const notes=[];let pen=0;
-  const rb=D.mine.find(q=>q.o.s==='RB'),near=(q,r)=>D.tun.find(t=>Math.hypot(t[0]-q.x,t[1]-q.y)<r);
-  if(near(rb,15)){pen+=12;notes.push(['foe','Rocket Battery tünele 15″’ten yakın. Gladiator Brutes oradan çıkarsa ilk charge onu yer.'])}
-  else notes.push(['me','Rocket Battery tünellerden uzakta.']);
-  const cg=D.mine.find(q=>q.o.s==='CG');if(D.tun.some(t=>t[1]>cg.y-2&&Math.hypot(t[0]-cg.x,t[1]-cg.y)<15)){pen+=6;notes.push(['foe','Bastion’un yanına ya da arkasına tünelden çıkılabilir. Yanına Warriors koy.'])}
+  const notes=[];let pen=0;const no=(p,t)=>{pen+=p;notes.push(['foe',t])},ok=t=>notes.push(['me',t]);
+  /* the ground under and in front of each unit */
+  const tn=t=>TER[t.k][0].replace('Impassable (bina)','bina').replace('Impassable (kaya)','kaya').replace(' Terrain','');
+  const rb=D.mine.find(q=>q.o.s==='RB'),vis=D.foe.filter(f=>sees(rb,f,D.ter)),hid=D.foe.filter(f=>!vis.includes(f)),up=D.ter.some(t=>t.k==='H'&&[[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>inT(t,rb.x+a*rb.o.w/2,rb.y+b*rb.o.d/2,.3)));
+  if(up)ok('Rocket Battery Hill’in üstünde: Elevated, önündeki birlikler görüşünü kesmez.');
+  if(hid.length>3)no(4*(hid.length-3),`Rocket Battery ${D.foe.length} hedeften yalnız ${vis.length} tanesini görüyor. Hill, bina ya da kaya kapatıyor: ${hid.map(f=>f.o.b).join(', ')}.`);
+  else ok(`Rocket Battery ${D.foe.length} hedeften ${vis.length} tanesini görüyor${hid.length?` (kapalı: ${hid.map(f=>f.o.b).join(', ')})`:''}.`);
+  my.forEach((q,i)=>{const f=sp[i].f,n=q.o.b,on=D.ter.filter(t=>touchT(t,q.o,q.x,q.y)),x1=q.x,y1=q.y-q.o.d/2,x2=f.x,y2=f.y+f.o.d/2;
+    const dis=on.filter(t=>'FW'.includes(t.k));if(dis.length)no(4,`${n} ${tn(dis[0])} içinde: Disruptive, orada savaşırsa Rank Bonus’u sayılmaz.`);
+    if(on.some(t=>t.k==='D'))no(2,`${n} Field’a değiyor: Soft Cover alır ama Flaming’e Weakness kazanır.`);
+    if(on.some(t=>t.k==='L'))ok(`${n} Wall’a değiyor: Hard Cover ve ona charge eden −1 to hit.`);
+    if(on.some(t=>t.k==='R'))ok(`${n} Ruins’te: Hard Cover. Çıkarken charge ya da march ederse Dangerous (6+).`);
+    const wayT=D.ter.filter(t=>!on.includes(t)&&crossT(t,x1,y1,x2,y2,OPQ(t)&&t.k!=='H'?q.o.w/2:0)),blk=wayT.find(t=>'BK'.includes(t.k));
+    if(blk)no(6,`${n} ile ${f.o.b} arasında ${tn(blk)} var: düz yürüyüp charge edemezsin, etrafından dolaşman gerekir.`);
+    const w=wayT.find(t=>t.k==='W');if(w)no(4,`${n} önünde Water var. Metal Armour’lısın: charge ya da march ederse Dangerous (6+), içinde savaşırsa rank sayılmaz.`);
+    const fo=wayT.find(t=>t.k==='F');if(fo)no(2,`${n} yolunda Forest var: içinde savaşırsan rank sayılmaz.`)});
   const L=[...my].sort((a,b)=>a.x-b.x);
-  for(const[q,s,t]of[[L[0],-1,'Sol'],[L[L.length-1],1,'Sağ']]){const out=D.foe.filter(f=>f.o.f!==null&&(f.x-q.x)*s>7);if(out.length){pen+=5*Math.min(2,out.length);notes.push(['foe',`${t} kanat açık: ${out.map(f=>f.o.n).join(', ')} en dıştaki birliğinin (${q.o.n}) dışında kalıyor, flank’a dönebilir.`])}else notes.push(['me',`${t} kanat kapalı.`])}
+  for(const[q,s,t]of[[L[0],-1,'Sol'],[L[L.length-1],1,'Sağ']]){const out=D.foe.filter(f=>f.o.f!==null&&(f.x-q.x)*s>7);
+    /* a rock, house or the table edge guards a flank */
+    const wall=D.ter.find(k=>'BK'.includes(k.k)&&(k.x-q.x)*s>0&&(k.x-q.x)*s<13&&Math.abs(k.y-q.y)<9),edge=s<0?q.x<9:q.x>63;
+    if(!out.length)ok(`${t} kanat kapalı.`);else if(wall)ok(`${t} kanadı ${tn(wall)} koruyor.`);else if(edge)ok(`${t} kanadı masa kenarı koruyor.`);
+    else no(5*Math.min(2,out.length),`${t} kanat açık: ${out.map(f=>f.o.b).join(', ')} en dıştaki birliğinin (${q.o.b}) dışında kalıyor, flank’a dönebilir.`)}
   const alone=L.filter((q,i)=>!L.some((r,k)=>k!==i&&Math.abs(r.x-q.x)-(r.o.w+q.o.w)/2<8));
-  if(alone.length){pen+=4*alone.length;notes.push(['foe',`${alone.map(q=>q.o.n).join(', ')} yalnız duruyor: 8″ yakınında destek verecek birlik yok.`])}
-  return{score:Math.max(0,Math.round(100*now/best.s-pen)),my,sp,best,v,notes,now};
+  if(alone.length)no(4*alone.length,`${alone.map(q=>q.o.b).join(', ')} yalnız duruyor: 8″ yakınında destek verecek birlik yok.`);
+  return{score:Math.max(0,Math.round(100*now/best.s-pen)),my,sp,best,v,notes:notes.sort((a,b)=>(a[0]==='me')-(b[0]==='me')),now};
+}
+/* tap a unit: its profile, characters inside it and how it does against the other list */
+function depInfo(){
+  const I=Dp.info;if(!I)return'';
+  if(I.ter){const T=TER[I.ter.k];return`<div class="card pi"><button type="button" class="px" id="pix" aria-label="Kapat">✕</button><h3>${T[0]}</h3><p style="margin:6px 0 0">${T[3]}</p></div>`}
+  const o=I.o,me=OURS.includes(o),x=me?(o.m===null?idu('Infernal Artillery'):MINE[o.m]):(o.f===null?vs('Vermin Artillery'):HIS[o.f]),M=matrix();
+  const one=x=>`<div class="st">${['HP','Def','Res','Arm','Dis'].map((l,j)=>stat(l,j===3?need(x.d[3]):x.d[j])).join('')}</div><div class="st">${['Att','Off','Str','AP','Agi'].map((l,i)=>stat(l,x.p[i])).join('')}</div><div class="tg"><span>${WEAP[x.weapon]||x.weapon}</span>${x.x.shield?'<span>Shield</span>':''}<span>Cha/Mob ${x.cha}</span></div>`;
+  const vsr=me&&o.m!==null?FOES.filter((f,i)=>f.f!==null&&FOES.findIndex(g=>g.f===f.f)===i).map(f=>[f.b.replace(' 1',''),M[o.m][f.f]]):!me&&o.f!==null?OURS.filter((f,i)=>f.m!==null&&OURS.findIndex(g=>g.m===f.m)===i).map(f=>[f.b.replace(' 1',''),M[f.m][o.f]]):[];
+  return`<div class="card pi"><button type="button" class="px" id="pix" aria-label="Kapat">✕</button><h3 class="${me?'me':'foe'}">${o.n}</h3><div class="k">${x.size[0]>1?`${x.size[0]} model, ${x.size[1]} geniş · `:''}${me?'senin birliğin':'rakip'}</div>${one(x)}<p style="margin:8px 0">${x.rules}</p>
+${(x.extras||[]).map(e=>`<details class="more"><summary>${e.name}</summary>${one(e)}<p class="k">${e.rules}</p></details>`).join('')}
+${vsr.length?`<div class="mn">${me?'Kime karşı iyi?':'Buna kimi koymalı?'}</div>${vsr.sort((a,b)=>b[1].v-a[1].v).map(([n,m])=>`<div class="skr" style="margin-top:8px"><span>${n}</span><b>%${pct(m.v)}</b><i style="grid-column:1/3"><u style="width:${m.v*100}%"></u></i></div>`).join('')}<div class="k" style="margin-top:8px">${me?'Bu birliğin':'Senin birliğinin'} ilk turu kazanma ihtimali, iki yönlü charge ortalaması.</div>`:''}</div>`;
+}
+/* names sit above or below a unit, wherever they collide least */
+function labels(us){
+  const out=[];for(const{q,me}of us){const w=q.o.b.length*1.02,c=[[0,q.o.d/2+1.75],[0,-q.o.d/2-.55],[0,q.o.d/2+3.5],[0,-q.o.d/2-2.3]];if(!me)c.reverse(),c.unshift(c.splice(2,1)[0]);
+    let b=null;c.forEach(([,dy],i)=>{const x=Math.max(w/2+.3,Math.min(71.7-w/2,q.x)),y=q.y+dy;let s=i*.6+(y<1.6||y>47.6?50:0);
+      for(const o of out)s+=Math.max(0,(o.w+w)/2+.4-Math.abs(o.x-x))*Math.max(0,1.75-Math.abs(o.y-y))*4;
+      for(const{q:r}of us)if(r!==q)s+=Math.max(0,(r.o.w+w)/2-Math.abs(r.x-x))*Math.max(0,r.o.d/2+.8-Math.abs(r.y-y+.6))*1.5;
+      if(!b||s<b.s)b={s,x,y,w,t:q.o.b,me}});out.push(b)}
+  return out;
 }
 function depSvg(){
-  const D=Dp,u=(q,me,i)=>{const s=me&&D.sel===q.o&&!D.done;return`<g${me?` data-u="${i}"`:''}><rect x="${q.x-q.o.w/2}" y="${q.y-q.o.d/2}" width="${q.o.w}" height="${q.o.d}" rx=".5" fill="${me?'#0c1f66':'#5e0d09'}" stroke="${s?'#ffcf3f':'#fff'}" stroke-width="${s?.7:.3}"/><rect x="${q.x-q.o.w/2+.3}" y="${me?q.y-q.o.d/2+.3:q.y+q.o.d/2-.9}" width="${q.o.w-.6}" height=".6" fill="#fff"/><text x="${q.x}" y="${q.y+(me?1.3:.5)}" text-anchor="middle">${q.o.s}</text></g>`};
-  return`<svg id="board" viewBox="0 0 72 48" role="img" aria-label="${DZ[D.t]} masası, senin kenarın altta"><rect width="72" height="48" fill="#3c4a2f"/><path d="${D.pz[1]}" fill="#c92c23" opacity=".62"/><path d="${D.pz[0]}" fill="#2450e0" opacity=".7"/>
-<path d="${D.t===4?(D.v?'M0 48L72 0':'M0 0L72 48'):'M0 24H72'}" stroke="#fff" stroke-width=".25" stroke-dasharray="1 1" opacity=".7"/>${D.t===2?'<path d="M24 0V48M48 0V48" stroke="#fff" stroke-width=".25" stroke-dasharray="1 1" opacity=".5"/>':''}
-${D.tun.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4.4" ry="3.2" fill="#6d5a37"/><ellipse cx="${x}" cy="${y+.3}" rx="1.9" ry="1.5" fill="#17111c"/><text x="${x}" y="${y-3.8}" text-anchor="middle">tünel</text>`).join('')}
-${D.done?(()=>{const V=D.ev;return V.my.map((q,i)=>{const w=V.v(q.o,V.sp[i]),f=V.sp[i].f;return`<path d="M${q.x} ${q.y-q.o.d/2}L${f.x} ${f.y+f.o.d/2}" stroke="${w>=.6?'#7dffa9':w>=.4?'#ffcf3f':'#ff8d80'}" stroke-width=".6"/>`}).join('')})():''}
-${D.foe.map(q=>u(q,false)).join('')}${D.mine.map((q,i)=>u(q,true,i)).join('')}</svg>`;
+  const D=Dp,u=(q,me)=>{const s=D.info&&D.info.o?D.info.o===q.o:!D.done&&me&&D.sel===q.o&&D.mine.length<OURS.length;return`<g transform="translate(${q.x} ${q.y})"><rect x="${-q.o.w/2}" y="${-q.o.d/2}" width="${q.o.w}" height="${q.o.d}" rx=".5" fill="${me?'#1b3fd0':'#b8231b'}" stroke="${s?'#ffcf3f':'#fff'}" stroke-width="${s?.8:.35}"/><rect x="${-q.o.w/2+.35}" y="${me?-q.o.d/2+.35:q.o.d/2-1}" width="${q.o.w-.7}" height=".65" fill="#fff"/><g transform="translate(-1.15 ${me?-.75:-1.5}) scale(.095)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${KIND[q.o.m===null||q.o.f===null||q.o.f===6||q.o.m===3?'w':q.o.m===1?'h':q.o.f===4?'b':'i']}</g></g>`};
+  const all=[...D.mine.map(q=>({q,me:true})),...D.foe.map(q=>({q,me:false}))];
+  return`<svg id="board" viewBox="0 0 72 48" role="img" aria-label="${MAPS[D.m].n}, ${DZ[D.t]}, senin kenarın altta"><rect width="72" height="48" fill="#dcc995"/><path d="${D.pz[1]}" fill="#c92c23" opacity=".32"/><path d="${D.pz[0]}" fill="#2450e0" opacity=".42"/>
+<path d="${D.t===4?(D.v?'M0 48L72 0':'M0 0L72 48'):'M0 24H72'}" stroke="#4a3b1c" stroke-width=".2" stroke-dasharray="1 1" opacity=".7"/>${D.t===2?'<path d="M24 0V48M48 0V48" stroke="#4a3b1c" stroke-width=".2" stroke-dasharray="1 1" opacity=".5"/>':''}
+${D.ter.map(terSvg).join('')}
+${D.done?(()=>{const V=D.ev;return V.my.map((q,i)=>{const w=V.v(q.o,V.sp[i]),f=V.sp[i].f;return`<path d="M${q.x} ${q.y-q.o.d/2}L${f.x} ${f.y+f.o.d/2}" stroke="${w>=.6?'#0d8a45':w>=.4?'#c98a00':'#c92c23'}" stroke-width=".55" stroke-dasharray="1.4 .7"/>`}).join('')})():''}
+${all.map(a=>u(a.q,a.me)).join('')}${labels(all).map(l=>`<text x="${l.x}" y="${l.y}" text-anchor="middle" class="${l.me?'lm':'lf'}">${l.t}</text>`).join('')}</svg>`;
 }
 function depDraw(msg){
   if(!Dp)newDep();const D=Dp,left=OURS.filter(o=>!D.mine.some(q=>q.o===o));if(!D.done&&!D.sel)D.sel=left[0];
   const role=D.t===1?(D.v?'Player A’sın: 9″’e kadar yaklaşırsın, kenarlardan 12″.':'Player B’sin: merkez çizgiden 15″.'):D.t===3?(D.v?'Kanatlarda 9″, ortada 15″.':'Ortada 9″, kanatlarda 15″.'):D.t===5?(D.v?'Defender’sın: merkez çizgiden 6″, sağ kenardan 18″.':'Attacker’sın: merkez çizgiden 12″, sol kenardan 18″.'):['Merkez çizgiden 12″, yan kenarlardan 6″.','','Merkez çizgiden 15″. Kendi üçte birinde duran birlikler Vanguard (3″) alır.','','Köşeden köşeye çizgiden 9″.'][D.t];
-  let h=`<h2 style="margin-top:4px">${DZ[D.t]}</h2><p class="sub">${role} Sen bir birlik koydukça o da bir tane koyar.</p><div class="board">${depSvg()}</div>`;
+  const op=(l,v,r)=>`<option value="-1"${v<0?' selected':''}>Rastgele</option>`+l.map((n,i)=>`<option value="${i}"${v===i?' selected':''}>${n}</option>`).join('');
+  let h=`<h2 style="margin:4px 0 8px">${MAPS[D.m].n} <span class="dt">${DZ[D.t]}</span></h2><div class="grid g2" style="margin-top:0"><label class="f">Harita<select id="dmap">${op(MAPS.map(m=>m.n),dset.m,MAPS[D.m].n)}</select></label><label class="f">Deployment<select id="dtyp">${op(DZ,dset.t,DZ[D.t])}</select></label></div><p class="sub">${role} Birliğe ya da terrain’e dokun, bilgisi açılsın.</p><div class="board${D.zoom?' zm':''}">${depSvg()}</div><div class="row" style="margin:-2px 0 8px"><button type="button" class="btn" id="dzoom" style="margin:0">${D.zoom?'Tüm masayı göster':'Yakınlaştır'}</button></div>${depInfo()}`;
   if(!D.done){
-    h+=`<div class="line" aria-live="polite">${msg||(left.length?`<b>${D.sel.n}</b> seçili. Mavi bölgede koyacağın yere dokun.`:'Hepsi masada. Sürükleyerek düzeltebilirsin.')}</div>
-<div class="chips">${OURS.map((o,i)=>{const on=D.mine.some(q=>q.o===o);return`<button type="button" data-o="${i}" aria-pressed="${D.sel===o}"${on?' class="put"':''}><b>${o.s}</b> ${o.n.split(' + ')[0]}${on?' ✓':''}</button>`}).join('')}</div>
+    h+=`<div class="line" aria-live="polite">${msg||(left.length?`<b>${D.sel.n}</b> seçili. Mavi bölgede koyacağın yere dokun, o da karşılık verir.`:'Hepsi masada. Sürükleyerek düzeltebilirsin.')}</div>
+<div class="chips">${OURS.map((o,i)=>{const on=D.mine.some(q=>q.o===o);return`<button type="button" data-o="${i}" aria-pressed="${D.sel===o}"${on?' class="put"':''}>${o.n}${on?' ✓':''}</button>`}).join('')}</div>
 ${left.length?'':'<button type="button" class="btn main" id="depok">Deployment’ı değerlendir</button>'}<button type="button" class="btn" id="depnew">Başka masa</button>`}
-  else{const V=D.ev,sw=V.best.p.map((k,i)=>[k,i]).filter(([k,i])=>V.my[k].o.m!==V.my[i].o.m);
+  else{const V=D.ev,sw=V.best.p.map((k,i)=>[k,i]).filter(([k,i])=>Math.abs(V.v(V.my[k].o,V.sp[i])-V.v(V.my[i].o,V.sp[i]))>.04);
     h+=`<div class="verdict"><h2>${V.score>=85?'Çok iyi dizdin':V.score>=70?'İyi, birkaç pürüz var':'Bu dizilişle zorlanırsın'}</h2><div class="big">${V.score}<small style="font:600 16px var(--body);color:var(--mute)"> / 100</small></div></div>
 <div class="card"><h3>Karşı karşıya gelenler</h3>${V.my.map((q,i)=>{const f=V.sp[i].f,m=matrix()[q.o.m][f.o.f];return`<div class="mu"><span><b>${q.o.n.split(' + ')[0]}</b> – ${f.o.n}<small>Sen girersen %${pct(m.wa)}, o girerse %${pct(m.wb)} kazanırsın</small></span><b class="${m.v>=.5?'me':'foe'}">%${pct(m.v)}</b></div>`}).join('')}</div>
 <div class="card"><h3>${sw.length&&V.best.s>V.now+.08?'Aynı yerlere şöyle koysan':'Eşleşmelerin en iyisi'}</h3>${sw.length&&V.best.s>V.now+.08?`${sw.map(([k,i])=>`<div class="line"><b>${V.sp[i].f.o.n}</b> karşısına ${V.my[i].o.n.split(' + ')[0]} yerine <b class="me">${V.my[k].o.n.split(' + ')[0]}</b> (%${pct(V.v(V.my[i].o,V.sp[i]))} → %${pct(V.v(V.my[k].o,V.sp[i]))})</div>`).join('')}`:'<div class="line">Bu noktalarda birliklerini değiştirmek kayda değer bir şey kazandırmıyor.</div>'}</div>
 <div class="card"><h3>Diziliş</h3>${V.notes.map(([c,t])=>`<div class="line" style="margin-top:6px"><b class="${c}">${c==='me'?'✓':'!'}</b> ${t}</div>`).join('')}</div>
 <button type="button" class="btn main" id="depnew">Yeni masa</button><button type="button" class="btn" id="depedit">Bu dizilişi düzelt</button>
-<p class="k">Eşleşme yüzdesi ilk tur kazanma ihtimalidir, senin ve onun charge’ının ortalaması. Terrain, atış, büyü ve hareket hesapta yok. Rakip birlikler gerçek listesinden, yerleri rastgele.</p>`}
-  $('#deploy').innerHTML=h;
+<p class="k">Eşleşme yüzdesi ilk tur kazanma ihtimalidir, senin ve onun charge’ının ortalaması. Terrain, diziliş puanında var ama eşleşme yüzdesinde yok. Atış ve büyü hesapta yok. Rakip birlikler gerçek listesinden, yerleri rastgele.</p>`}
+  const oz=$('.board'),sl=oz?oz.scrollLeft:0;$('#deploy').innerHTML=h;const nz=$('.board');if(D.zoom)nz.scrollLeft=D.zs??sl;D.zs=undefined;
 }
 const bpos=e=>{const r=$('#board').getBoundingClientRect();return[(e.clientX-r.left)/r.width*72,(e.clientY-r.top)/r.height*48]};
 /* closest legal spot within a few inches of the finger */
 function snap(o,x,y,skip){const l=Dp.mine.filter(q=>q!==skip);for(let r=0;r<=5;r+=.5)for(let a=0;a<(r?16:1);a++){const X=x+r*Math.cos(a*Math.PI/8),Y=y+r*Math.sin(a*Math.PI/8);if(fits(Dp.t,Dp.v,true,o,X,Y)&&!hitsU(o,X,Y,l))return[X,Y]}return null}
 $('#deploy').addEventListener('pointerdown',e=>{if(!e.target.closest('#board')||Dp.done)return;const[x,y]=bpos(e);
   const q=Dp.mine.map(q=>[q,Math.hypot(q.x-x,q.y-y)]).sort((a,b)=>a[1]-b[1])[0];
-  if(q&&q[1]<3.2){Dp.drag=q[0];Dp.sel=q[0].o;e.preventDefault()}});
-addEventListener('pointermove',e=>{if(!Dp||!Dp.drag||!$('#board'))return;const[x,y]=bpos(e),p=snap(Dp.drag.o,x,y,Dp.drag);if(p){Dp.drag.x=p[0];Dp.drag.y=p[1];$('.board').innerHTML=depSvg()}});
-const drop_=()=>{if(Dp&&Dp.drag){Dp.drag=null;Dp.moved=Date.now();Dp.sel=OURS.find(q=>!Dp.mine.some(z=>z.o===q))||Dp.sel;depDraw()}};addEventListener('pointerup',drop_);addEventListener('pointercancel',drop_);
+  if(q&&q[1]<3){Dp.drag=q[0];Dp.dm=0;Dp.p0=[x,y];e.preventDefault()}});
+/* a finger on my unit drags it; anywhere else the zoomed board scrolls */
+$('#deploy').addEventListener('touchstart',e=>{if(!e.target.closest('#board')||!Dp||Dp.done||e.touches.length>1)return;const[x,y]=bpos(e.touches[0]);if(Dp.mine.some(q=>Math.hypot(q.x-x,q.y-y)<3))e.preventDefault()},{passive:false});
+addEventListener('pointermove',e=>{if(!Dp||!Dp.drag||!$('#board'))return;const[x,y]=bpos(e);if(!Dp.dm&&Math.hypot(x-Dp.p0[0],y-Dp.p0[1])<1.2)return;Dp.dm=1;Dp.sel=Dp.drag.o;const p=snap(Dp.drag.o,x,y,Dp.drag);if(p){Dp.drag.x=p[0];Dp.drag.y=p[1];$('.board').innerHTML=depSvg()}});
+const drop_=()=>{if(Dp&&Dp.drag){if(!Dp.dm)Dp.info=Dp.info&&Dp.info.o===Dp.drag.o?null:{o:Dp.drag.o};Dp.drag=null;Dp.moved=Date.now();Dp.sel=OURS.find(q=>!Dp.mine.some(z=>z.o===q))||Dp.sel;depDraw()}};addEventListener('pointerup',drop_);addEventListener('pointercancel',drop_);
 $('#deploy').onclick=e=>{const D=Dp,b=e.target.closest('button');
-  if(b){if(b.dataset.o){D.sel=OURS[+b.dataset.o];depDraw()}
+  if(b){if(b.dataset.o){D.sel=OURS[+b.dataset.o];if(D.mine.some(q=>q.o===D.sel))D.info={o:D.sel};depDraw()}
+    if(b.id==='pix'){D.info=null;depDraw()}
+    if(b.id==='dzoom'){D.zoom=!D.zoom;D.zs=180;depDraw()}
     if(b.id==='depnew'){newDep();depDraw();scrollTo(0,0)}
     if(b.id==='depedit'){D.done=false;depDraw();scrollTo(0,0)}
     if(b.id==='depok'){D.ev=depEval();D.done=true;if(!D.logged){D.logged=true;mark('deploy',D.ev.score/100);logRun('deploy',D.ev.score/100)}depDraw();scrollTo(0,0)}return}
-  if(!e.target.closest('#board')||D.done||Date.now()-(D.moved||0)<60)return;
-  const[x,y]=bpos(e),o=D.sel,had=D.mine.find(q=>q.o===o),p=snap(o,x,y,had);
-  if(!p)return depDraw(`<b class="foe">Oraya sığmıyor.</b> Birlik tamamen mavi bölgede ve diğerlerinden 1″ uzakta olmalı.`);
+  if(!e.target.closest('#board')||Date.now()-(D.moved||0)<60)return;
+  const[x,y]=bpos(e),un=[...D.foe,...(D.done?D.mine:[])].map(q=>[q,Math.hypot(q.x-x,q.y-y)]).sort((a,b)=>a[1]-b[1])[0];
+  if(un&&un[1]<3.4){D.info=D.info&&D.info.o===un[0].o?null:{o:un[0].o};return depDraw()}
+  const tt=D.ter.find(t=>inT(t,x,y,.4)),free=OURS.some(o=>!D.mine.some(q=>q.o===o));
+  if(tt&&(D.done||!free||!inZone(D.t,D.v,true,x,y)||'BK'.includes(tt.k))){D.info={ter:tt};return depDraw()}
+  if(D.done||!free)return;D.info=null;
+  const o=D.sel,had=D.mine.find(q=>q.o===o),p=snap(o,x,y,had);
+  if(!p)return depDraw(`<b class="foe">Oraya sığmıyor.</b> Birlik tamamen mavi bölgede, diğer birliklerden ve Impassable’dan 1″ uzakta olmalı.`);
   if(had){had.x=p[0];had.y=p[1]}else{D.mine.push({o,x:p[0],y:p[1]});foePut();if(D.mine.length===OURS.length)while(D.queue.length)foePut();D.sel=OURS.find(q=>!D.mine.some(z=>z.o===q))||o}
   depDraw()};
+
+$('#deploy').onchange=e=>{const k={dmap:'m',dtyp:'t'}[e.target.id];if(!k)return;dset[k]=+e.target.value;store.set('t9a-dep',dset);newDep();depDraw()};
 
 /* ---------- melee extras: long combat, second unit, dice ---------- */
 const V2={i:-1,c:'bFlank'};let warT;
