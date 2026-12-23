@@ -146,8 +146,9 @@ function faces(need,reFail,reSucc){
   return out;
 }
 const succ=(dist,need)=>dist.reduce((a,p,f)=>a+(f&&ok(f,need)?p:0),0);
-function roll(expr){switch(expr){case'D3':return 1+(d6()-1>>1);case'D3+1':return 2+(d6()-1>>1);case'2D3':return roll('D3')+roll('D3');case'3D3':return roll('D3')+roll('D3')+roll('D3');case'D6+1':return d6()+1;case'D6+2':return d6()+2;case'D6':return d6();case'2D6':return d6()+d6();default:return +expr||0}}
-const AVG={'D3':2,'D3+1':3,'2D3':4,'3D3':6,'D6':3.5,'D6+1':4.5,'D6+2':5.5,'2D6':7};
+function dx(e){const m=/^(?:(\d*)D(\d))?(?:\+?(\d+))?$/.exec(String(e));return m?[m[2]?+(m[1]||1):0,+(m[2]||6),+(m[3]||0)]:[0,6,0]}
+function roll(e){const[n,s,p]=dx(e);let t=p;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*s);return t}
+const AVG=new Proxy({},{get:(_,e)=>{const[n,s,p]=dx(e);return n*(s+1)/2+p}});
 function avgCapped(expr,cap){
   const list={'D3':[1,2,3],'D3+1':[2,3,4],'D6':[1,2,3,4,5,6]}[expr]||[+expr||1];
   return list.reduce((a,v)=>a+Math.min(v,cap),0)/list.length;
@@ -469,7 +470,7 @@ function cast(cv,n,dispel,resist){
   return{pCast,through,misc,buckets};
 }
 const dispelChance=(roll_,n)=>n?atLeast(diceStats(n).tot,roll_):0;
-return{shoot,hitNeed,woundNeed,simulate,charge,cast,dispelChance,breakInfo,properRanks,fighters,P2D6,faces,succ,expect,resolve,profile,prepare};
+return{AVG,shoot,hitNeed,woundNeed,simulate,charge,cast,dispelChance,breakInfo,properRanks,fighters,P2D6,faces,succ,expect,resolve,profile,prepare};
 })();
 </script>
 <script>const RULES=[
@@ -1385,7 +1386,7 @@ function avgRound(A,B,who,contact){
   }
   return{tot,lines,left:{a:left('a'),b:left('b')}};
 }
-const AVG_={'D3':2,'D3+1':3,'2D3':4,'3D3':6,'D6':3.5,'D6+1':4.5,'D6+2':5.5,'2D6':7};
+const AVG_=E.AVG;
 function solve(s){
   const{A,B}=sceneSides(s),who=s.t.who,contact=s.t.contact;
   const sim=E.simulate(A,B,{charger:who,contact},12000),av=avgRound(A,B,who,contact);
