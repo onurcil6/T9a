@@ -107,6 +107,11 @@ dialog::backdrop{background:#0009}.sh{display:flex;gap:12px;align-items:center;m
 .skr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:12px;align-items:baseline}.skr b{font:700 20px/1 var(--display)}.skr i{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;align-self:center}.skr u{display:block;height:100%;background:var(--me);border-radius:4px}.skr small{font-size:13px;color:var(--mute)}
 .ki{flex:none;color:var(--mute)}.us{display:flex;gap:12px;align-items:center}#a-books .us .ki{color:#fff;background:var(--ac);border-radius:10px;padding:7px;width:40px;height:40px}.pk>span:nth-of-type(1){flex:1}
 .ah{display:flex;gap:12px;align-items:center;margin:16px -16px 12px;padding:16px;background:var(--ac);color:#fff}.ah h2{margin:0}.ah svg path:first-child{stroke:#fff;stroke-width:1.5}
+#pbox{touch-action:auto}#pbox.z{overflow:auto;max-height:400px;overscroll-behavior:contain}#pbox.z svg{width:900px;max-width:none}.ptl{display:flex;gap:8px;margin:-2px 0 10px}.ptl button{border:0;background:var(--card2);border-radius:10px;min-height:44px;padding:0 13px;font-size:15px;font-weight:600}
+#g-play .tcard{animation:none}#pbox:not(.z){position:sticky;top:env(safe-area-inset-top,0px);z-index:5}.prow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.prow button{border:0;border-radius:11px;background:var(--card2);min-height:56px;font-size:17px;font-weight:600}.prow small{display:block;font-size:14px;color:var(--mute)}.sphd .cv{min-width:50px}.pev{border:2px solid var(--line)}.pev.me{border-color:var(--mef);color:inherit}.pev.foe{border-color:var(--foef);color:inherit}.pev h3{color:var(--fg)}.dcs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.dcs .die{width:32px;height:32px}.csc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 10px}.csc small{display:block;color:var(--mute);font-size:14px}.csc b{font:700 40px/1 var(--display)}.cl{padding:5px 0;border-top:1px solid var(--line);font-size:15px}.cl span{display:block;color:var(--mute)}
+.nud{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.nud button{border:0;border-radius:11px;background:var(--card2);min-height:46px;font-size:21px;font-weight:700}
+.sphd{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left;min-height:52px}.sphd .cv{flex:none}.sphd b{display:block;font-size:17px}.sphd small{color:var(--mute);font-size:14px;line-height:1.35;display:block}
+.tgt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:var(--card2);border-radius:11px;padding:8px 12px;min-height:50px;margin-top:8px;text-align:left}.tgt small{display:block;color:var(--mute);font-size:14px}.tgt b{flex:none}
 textarea{padding:10px;line-height:1.4;resize:vertical}button,textarea{font:inherit;color:inherit}
 .gtop{display:flex;align-items:center;gap:12px;margin:0 -16px;padding:14px 16px;background:var(--mef);color:#fff}.gtop.his{background:var(--foef)}.gtop>div:first-child{flex:1}.gtop small{font-size:14px}.gtop b{display:block;font:700 24px/1.1 var(--display)}.gbp{font:700 44px/1 var(--display)}.gbp small{font-size:24px}
 .phs{display:flex;gap:6px;padding-block:10px 0}.phs span{padding:6px 12px;border-radius:9px;background:var(--card);font-size:14px;color:var(--mute);font-weight:600}.phs .on{background:var(--fg);color:var(--bg)}.phs .ok{text-decoration:line-through}
@@ -171,8 +176,8 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 </section>
 
 <section id="t-game">
- <div class="seg" data-seg="game"><button data-v="live">Canlı</button><button data-v="prep">Hazırlık</button><button data-v="opp">Rakip</button><button data-v="log">Günlük</button></div>
- <div id="g-live"></div><div id="g-prep"></div><div id="g-opp"></div><div id="g-log"></div>
+ <div class="seg" data-seg="game"><button data-v="play">Maç yap</button><button data-v="live">Canlı</button><button data-v="prep">Hazırlık</button><button data-v="opp">Rakip</button><button data-v="log">Günlük</button></div>
+ <div id="g-play"></div><div id="g-live"></div><div id="g-prep"></div><div id="g-opp"></div><div id="g-log"></div>
 </section>
 
 <section id="t-learn">
@@ -590,6 +595,41 @@ function war(As,B,ctxs,{rounds=5,iters=3000}={}){
   R.bGone=R.bGone.map(x=>x/iters);R.aGone=R.aGone.map(x=>x/iters);for(const k of['aWin','bWin','aLost','bLost'])R[k]/=iters;
   return R;
 }
+/* one round between any number of units, real dice.
+   S[i]: side + team (0/1), first (fresh round), disr (no rank bonus); pairs: a (team 0), b (team 1), who charged, fa/fb = facing being fought on, na/nb = which edge */
+function clash(S,pairs){
+  const cap=t=>t[0].toUpperCase()+t.slice(1),tot=S.map(s=>s.models*s.hp),lost=S.map(()=>0),start=S.map(s=>s.models),n=i=>Math.max(0,Math.ceil((tot[i]-lost[i])/S[i].hp));
+  const Q=pairs.map(p=>{const A=S[p.a].first?S[p.a]:later(S[p.a]),B=S[p.b].first?S[p.b]:later(S[p.b]);
+    return{p,P:prepare(A,B,{charger:p.who,contact:p.fb!=='front'?'b'+cap(p.fb):p.fa!=='front'?'a'+cap(p.fa):'front'})}});
+  const of=(p,i)=>p.a===i?[p.fa,p.na]:[p.fb,p.nb],mine=i=>pairs.map((p,j)=>[p,j]).filter(([p])=>p.a===i||p.b===i);
+  const main=S.map((_,i)=>{const m=mine(i);return(m.find(([p])=>of(p,i)[0]==='front')||m[0]||[0,-1])[1]});
+  const share=(i,j)=>{const e=of(pairs[j],i)[1],m=mine(i).filter(([p])=>of(p,i)[1]===e);return[m.length,m.findIndex(x=>x[1]===j)]};
+  const ev=Q.flatMap(({P},j)=>P.steps.flatMap(st=>st.map(e=>({j,e})))),lines=[];
+  for(const agi of[...new Set(ev.map(x=>x.e.agi))].sort((x,y)=>y-x)){
+    const c=S.map((_,i)=>n(i)),dmg=S.map(()=>0);
+    for(const{j,e}of ev.filter(x=>x.e.agi===agi)){
+      const{p,P}=Q[j],k=e.k,ui=k==='a'?p.a:p.b,oi=k==='a'?p.b:p.a,sd=P.sides[k].s,od=P.sides[P.sides[k].opp].s,alive=S[ui].dyingBlow?start[ui]:c[ui];
+      if(!alive||!c[oi]||(e.x&&main[ui]!==j))continue;
+      let q=0;
+      if(e.x)q=e.type==='att'?e.n:roll(e.x[e.type]);
+      else{const[k1,r1]=share(ui,j),[k2,r2]=share(oi,j),cut=(s,m,k,r)=>k<2?[s,m]:[{...s,files:Math.max(1,r?Math.floor(s.files/k):Math.ceil(s.files/k)),slots:0},Math.max(1,Math.round(m/k))],[s1,m1]=cut(sd,alive,k1,r1),[s2,m2]=cut(od,c[oi],k2,r2),fg=fighters(s1,m1,P.facing[k],s2,m2,P.facing[P.sides[k].opp]);
+        if(e.type==='att')q=partAttacks(P.sides[k].parts,fg,sd.height)[e.i];else for(let z=0;z<fg.contact;z++)q+=roll(sd[e.type])}
+      if(!q)continue;
+      const pr=e.pr,auto=e.type!=='att',L={u:ui,o:oi,type:e.type,i:e.i,x:e.x?e.x.name:'',agi,q,h:auto?q:0,w:0,s:0,hp:0};
+      const wound=le=>{L.w++;if(!le&&pr.save<=6&&!saveFails(pr.save))return;L.s++;const sp=le?pr.lethalSp:pr.sp;if(sp<=6&&d6()>=sp)return;L.hp+=pr.mw&&pr.mw!=='1'?Math.min(roll(pr.mw),pr.cap):1};
+      const tw=()=>{let v=d6();const s=ok(v,pr.wound);if((s&&pr.reSucc)||(!s&&pr.reFail))v=d6();if(ok(v,pr.wound))wound(pr.lethal&&v===6)};
+      for(let z=0;z<q;z++){if(auto){tw();continue}let v=d6();if(!ok(v,pr.hit)&&pr.hatred)v=d6();if(!ok(v,pr.hit))continue;const h=v===6&&pr.fury?2:1;L.h+=h;for(let y=0;y<h;y++)if(v===6&&pr.poison&&!y)wound(false);else tw()}
+      dmg[oi]+=L.hp;lines.push(L);
+    }
+    S.forEach((_,i)=>lost[i]=Math.min(tot[i],lost[i]+dmg[i]));
+  }
+  /* Surrounded: enemies on a flank or rear take their own ranks away */
+  const rk=(i,m)=>{const r=properRanks(S[i],m);return Math.max(0,r-mine(i).reduce((x,[p])=>x+(of(p,i)[0]!=='front'?properRanks(S[p.a===i?p.b:p.a],n(p.a===i?p.b:p.a)):0),0))};
+  const det=[0,1].map(t=>{const us=S.map((s,i)=>i).filter(i=>S[i].team===t),th=S.map((s,i)=>i).filter(i=>S[i].team!==t),k=t?'b':'a';
+    const d=[['Charge',pairs.some(p=>p.who===k)?1:0],['Flank/Rear',2*new Set(pairs.filter(p=>(t?p.fa:p.fb)!=='front').map(p=>(t?p.a:p.b)+':'+(t?p.na:p.nb))).size],['Rank',Math.min(4,Math.max(0,...us.map(i=>S[i].disr?0:rk(i,start[i]))))],['Bayrak',us.reduce((x,i)=>x+(S[i].standard?1:0)+(S[i].bsb||(S[i].extras||[]).some(e=>e.bsb)?1:0)+(S[i].csMod||0),0)],['HP',th.reduce((x,i)=>x+Math.max(0,lost[i]-(S[i].lifeCheap?2:0)),0)],['Yok etme',th.filter(i=>!n(i)).length]].filter(x=>x[1]);
+    return d});
+  return{lost,left:S.map((_,i)=>n(i)),lines,det,score:det.map(d=>d.reduce((x,y)=>x+y[1],0)),ranks:S.map((_,i)=>rk(i,n(i)))};
+}
 /* one combat round with visible dice */
 function table(A,B,ctx){
   const P=prepare(A,B,ctx),S={a:A,b:B},tot={a:A.models*A.hp,b:B.models*B.hp},lost={a:0,b:0},lines=[];
@@ -622,7 +662,7 @@ function table(A,B,ctx){
   return{lines,lost,left:{a:n('a'),b:n('b')},dice:[d6(),d6()]};
 }
 
-return{war,table,AVG,shoot,hitNeed,woundNeed,simulate,charge,cast,dispelChance,breakInfo,properRanks,fighters,P2D6,faces,succ,expect,resolve,profile,prepare};
+return{war,clash,roll,table,AVG,shoot,hitNeed,woundNeed,simulate,charge,cast,dispelChance,breakInfo,properRanks,fighters,P2D6,faces,succ,expect,resolve,profile,prepare};
 })();
 </script>
 <script>const RULES=[
@@ -1012,6 +1052,7 @@ function kind(x){if(x.cat==='Karakter')return'c';const t=x.name+' '+x.rules+(x.p
   if(/Chariot|Artillery|Battery|Emplacement|Engine|Construct|Steam|Slingshot|Device|Bastion|Catapult|Cannon/.test(t))return'w';
   if(x.x&&(x.x.mount||x.x.mounted))return'h';return x.d&&x.d[5]>=3||x.dv&&+x.dv[0]>=3?'b':'i'}
 function kIcon(x){return`<svg class="ki" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${KIND[kind(x)]}</svg>`}
+const GUNT={"BH":{"Hurl Attack":{"aim":"4+","rng":24,"shots":"1","str":"7","ap":"3"}},"DE":{"Repeater Crossbow":{"aim":"X+","rng":18,"shots":"2","str":"3","ap":"1"},"Harpoon Launcher":{"aim":"3+","rng":18,"shots":"3","str":"6","ap":"3","acc":1},"Daeb Bolt Thrower":{"aim":"3+","rng":24,"shots":"8","str":"5","ap":"2"}},"DH":{"Forge Repeater":{"aim":"4+","rng":18,"shots":"4","str":"5","ap":"2"},"Wyrm-Slayer Rocket":{"aim":"3+","rng":24,"shots":"1","str":"6","ap":"3"},"Forge Gun":{"aim":"3+","rng":18,"shots":"1","str":"4","ap":"0"}},"DL":{"Dark Fire":{"aim":"X+","rng":18,"shots":"2","str":"4","ap":"0"},"Energy Bolts":{"aim":"4+","rng":24,"shots":"1","str":"5","ap":"0"},"Aether Battery":{"aim":"3+","rng":18,"shots":"3D6","str":"5","ap":"3"}},"EOS":{"Brace of Pistols":{"aim":"X+","rng":12,"shots":"2","str":"4","ap":"2"},"Long Rifle":{"aim":"2+","rng":36,"shots":"1","str":"5","ap":"3","mw":"2"},"Repeater Pistol":{"aim":"3+","rng":12,"shots":"3","str":"4","ap":"2"},"Imperial Cannon":{"aim":"4+","rng":48,"shots":"1","str":"5","ap":"2","area":3,"direct":"10|4|D3+1"},"Mortar":{"aim":"4+","rng":48,"shots":"1","str":"3","ap":"1","direct":"6|2|D3"},"Rocketeer":{"aim":"5+","rng":48,"shots":"3","str":"6","ap":"3"},"Steam Cannon":{"aim":"3+","rng":36,"shots":"1","str":"5","ap":"2","area":3,"direct":"10|4|D3+1"}},"HE":{"Sky Reaper":{"aim":"1+","rng":24,"shots":"4","str":"5","ap":"3"},"Elven Bolt Thrower":{"aim":"3+","rng":48,"shots":"1","str":"3","ap":"10","area":3,"direct":"6|10|D3"}},"KOE":{"Scorpion":{"aim":"4+","rng":48,"shots":"1","str":"3","ap":"10","area":3,"direct":"6|10|D3"}},"OK":{"Brace of Ogre Pistols":{"aim":"X+","rng":24,"shots":"2","str":"4","ap":"2"},"Ogre Crossbow":{"aim":"X+","rng":30,"shots":"1","str":"3","ap":"1","area":3,"direct":"6|2|1"},"Hand Cannon":{"aim":"4+","rng":18,"shots":"3","str":"5","ap":"3"},"Thunder Cannon":{"aim":"4+","rng":48,"shots":"1","str":"5","ap":"2","area":3,"direct":"10|4|D3+1"},"Scratapult":{"aim":"4+","rng":48,"shots":"1","str":"3","ap":"1"}},"ONG":{"Skewerer":{"aim":"4+","rng":48,"shots":"1","str":"3","ap":"10","area":3,"direct":"6|10|D3"},"Splatterer":{"aim":"4+","rng":48,"shots":"1","str":"7","ap":"3"}},"SA":{"Blowpipe":{"aim":"X+","rng":12,"shots":"2","str":"2","ap":"0"},"Poisoned Javelin":{"aim":"X+","rng":12,"shots":"1","str":"User","ap":"User"},"Magnetic Great Bow":{"aim":"4+","rng":18,"shots":"3","str":"6","ap":"3","acc":1},"Corrosive Spit":{"aim":"1+","rng":6,"shots":"2","str":"2","ap":"3","acc":1},"Shoot Spikes":{"aim":"3+","rng":12,"shots":"4","str":"5","ap":"2"}},"SE":{"Sylvan Bow":{"aim":"X+","rng":30,"shots":"1","str":"4","ap":"1"},"Poisoned Thorn":{"aim":"3+","rng":12,"shots":"1","str":"User","ap":"User"}},"UD":{"Great Aspis Bow":{"aim":"X+","rng":36,"shots":"1","str":"5","ap":"2"},"Charnel Catapult":{"aim":"4+","rng":48,"shots":"1","str":"7","ap":"3","area":6},"Giant Aspis Bow":{"aim":"4+","rng":48,"shots":"1","str":"3","ap":"10","area":3,"direct":"6|10|D3"}},"VC":{"Wail of Woe":{"aim":"Auto","rng":8,"shots":"D6+2","str":"4","ap":"1"},"Chilling Howl":{"aim":"Auto","rng":8,"shots":"HP*","str":"10","ap":"10"}},"WDG":{},"id":{"Blunderbuss":{"aim":"5+","rng":12,"shots":"1","str":"5","ap":"3","acc":1},"Naphtha Thrower":{"aim":"2+","rng":12,"shots":"1","str":"4","ap":"1","area":9,"acc":1},"Vassal Slingshot":{"aim":"4+","rng":48,"shots":"1","str":"3","ap":"10","area":3,"direct":"6|10|D3"},"Rocket Battery":{"aim":"4+","rng":18,"shots":"4","str":"6","ap":"3","mw":"2"},"Titan Mortar":{"aim":"4+","rng":18,"shots":"1","str":"5","ap":"2","area":9,"direct":"8|4|D3"},"Flintlock Axe":{"aim":"X+","rng":18,"shots":"1","str":"4","ap":"2"}},"vs":{"Canister Launcher":{"aim":"X+","rng":18,"shots":"1","str":"3","ap":"10","area":9},"Deepfire Thrower":{"aim":"X+","rng":18,"shots":"1","str":"4","ap":"1","area":9,"acc":1},"Jezail":{"aim":"X+","rng":36,"shots":"1","str":"5","ap":"3","acc":1},"Sling":{"aim":"4+","rng":18,"shots":"1","str":"4","ap":"0"},"Darkstone Generator":{"aim":"Auto","rng":12,"shots":"D6+1","str":"D6+1","ap":"3"},"Deepfire Grenades":{"aim":"4+","rng":8,"shots":"2","str":"6","ap":"2","acc":1},"Rakachit Mauss Rifle":{"aim":"5+","rng":48,"shots":"1","str":"5","ap":"2","area":3,"direct":"10|4|D3+1"},"Skorchit Ordnance":{"aim":"5+","rng":48,"shots":"1","str":"3","ap":"0","area":12,"acc":1}},"RB":{"Bow":{"aim":"X+","rng":24,"shots":"1","str":"3","ap":"0"},"Longbow":{"aim":"X+","rng":30,"shots":"1","str":"3","ap":"0"},"Cavalry Shortbow":{"aim":"X+","rng":18,"shots":"2","str":"3","ap":"0"},"Crossbow":{"aim":"X+","rng":30,"shots":"1","str":"4","ap":"1"},"Handgun":{"aim":"X+","rng":24,"shots":"1","str":"4","ap":"2"},"Pistol":{"aim":"X+","rng":12,"shots":"1","str":"4","ap":"2"},"Throwing Weapons":{"aim":"X+","rng":8,"shots":"2","str":"User","ap":"User"}}};
 </script>
 <script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -2144,6 +2185,7 @@ function setOpp(id,quiet){
     const big=F.map((q,i)=>[q,i]).filter(([q])=>q.f!==null).sort((a,b)=>b[0].pts-a[0].pts).map(q=>q[1]);
     CHARS.splice(0,CHARS.length,...ch.map((c,i)=>[c.name,big[i%Math.max(1,big.length)]??0]));
   }
+  if(typeof PU!=='undefined'&&P&&P.opp!==oppId){P=null;PU.gen++;PU.run=PU.busy=false;PU.next=PU.pr=PU.ev=null}
   if(!quiet){matchDraw();oppDraw()}
 }
 function oppCards(){
@@ -2419,14 +2461,684 @@ $('#movet').onclick=e=>{const b=e.target.closest('button'),M=Mv,y=scrollY;
   if(b.id==='mvn'){newMove(M.kind==='me'?chance(.65)?'he':'me':chance(.65)?'me':'he');moveDraw();scrollTo(0,0);return}
   if(b.dataset.mv){const[k,v]=b.dataset.mv.split('|'),me=M.kind==='me',last=me?2:1,g=mvOk(M,+k,v)?1:0;M.ans[+k]=v;mark(+k===0?'reach':me?(k==='1'?'run':'go'):'flee',g);M.sc=(M.sc||0)+g;M.info=null;if(+k===last)logRun('move',M.sc/(last+1))
     moveDraw();scrollTo(0,y);if(+k===last)$('#movet .card').scrollIntoView({block:'center',behavior:'smooth'})}};
+/* ================= a full game against a bot: rules ================= */
+const STOP={stop:1};let P=null,ROS=null;
+const PLN=['Charge','Movement','Magic','Shooting','Rally','Melee'];
+const d6r=()=>1+Math.floor(Math.random()*6);
+const nums=s=>{const m=String(s).match(/(D6\+)?\d+/g)||['5'],v=t=>/D6/.test(t)?+t.split('+')[1]+3:+t;return[v(m[0]),v(m[1]||m[0])]};
+const hdg=(dx,dy)=>Math.atan2(dx,-dy)*180/Math.PI,mod=a=>((a%360)+360)%360,turn=(a,b)=>{const d=Math.abs(mod(a)-mod(b));return Math.min(d,360-d)};
+/* ---------- the two armies ---------- */
+const gunX=(n,g,aim,u)=>({n,aim:/Auto/.test(g.aim)?0:+(aim||parseInt(g.aim)||4),auto:/Auto/.test(g.aim),rng:g.rng,shots:/HP/.test(g.shots)?'2':g.shots,str:/^\d+$/.test(g.str)?+g.str:/D6/.test(g.str)?g.str:u&&u.p?u.p[2]:4,ap:/^\d+$/.test(g.ap)?+g.ap:u&&u.p?u.p[3]:0,mw:g.mw||'1',area:g.area||0,direct:g.direct||'',acc:g.acc||0,quick:/Pistol|Throwing|Shortbow/.test(n)?1:0,heavy:/Crossbow|Handgun/.test(n)?1:0});
+function gunsOf(x,k){
+  const T={...GUNT.RB,...(GUNT[k]||{})},line=x.line||'',own=[JSON.stringify((x.prof||[]).map(p=>p[6])),x.rules||''].join('; '),opt=(x.o||[]).map(o=>o[0]).join('; '),out=[];
+  const at=(n,t)=>new RegExp('(?:^|[,;:("] ?|- )'+n.replace(/[()]/g,'')+'s?(?: \\((\\d)\\+\\))?(?=[ ,;.")]|$)').exec(t);
+  for(const n in T){if(!T[n].rng)continue;const a=at(n,line),b=at(n,own);if(a||b){const o=at(n,opt);out.push(gunX(n,T[n],(a&&a[1])||(b&&b[1])||(o&&o[1]),x))}}
+  if(/Emplacement/.test(x.rules||'')&&!out.length)out.push({n:'Artillery',aim:4,rng:48,shots:'1',str:3,ap:10,mw:'1',area:3,direct:'6|10|D3',guess:1});
+  return out.slice(0,2);
+}
+/* spells the game can resolve; numbers come from the path tables */
+const SPX={
+  'Living Steel':{t:'aug',e:'living'},'Corruption of Tin':{t:'hex',e:'tin'},'Word of Iron':{t:'aug',e:'iron'},'Curse of Nezibkesh':{t:'hex',e:'curse'},'Flaming Swords':{t:'aug',e:'swords'},
+  'Weight of Judgement':{t:'hex',e:'weight'},'Holy Affliction':{t:'hex',e:'holy'},'Light of Faith':{t:'aug',e:'light'},'Blood Curse':{t:'hex',e:'blood',perm:1},'Hand of Glory':{t:'aug',e:'glory'},
+  'Foresight':{t:'aug',e:'foresight',perm:1},'The Stars Align':{t:'aug',e:'hate'},'Weal and Woe':{t:'aug',e:'swordsM'},'Altered Sight':{t:'aug',e:'sight'},'Stone Skin':{t:'aug',e:'stone'},'Whispers of the Veil':{t:'hex',e:'whisper'},'Chorus of the Damned':{t:'aug',e:'distract'},'Awaken the Beast':{t:'aug',e:'beast'},
+  'Silver Spike':{t:'dmg',h:'5',s:3,ap:10,direct:[6,10,'D3'],m:1},'Quicksilver Lash':{t:'dmg',h:'2D3+1',w:4,ap:4,fl:1,m:1},'Ice and Fire':{t:'dmg',h:'2D6',s:4,ap:0,m:1},'Thunder and Lightning':{t:'dmg',h:'4',s:6,ap:2,m:1},'Fate’s Judgement':{t:'dmg',h:'flux',s:4,ap:2,m:1},
+  'Touch of the Reaper':{t:'dmg',h:'2',w:1,ap:10,m:1},'Soul Blight':{t:'dmg',h:'2D3+1',s:9,ap:10,m:1},'The Devouring Dark':{t:'dmg',h:'D6',s:5,ap:2},'The Grave Calls':{t:'dmg',h:'8',s:5,ap:2},'Fireball':{t:'dmg',h:'2D3',s:4,ap:0,fl:1,m:1},'Pyroclastic Flow':{t:'dmg',h:'5D3',s:4,ap:0,fl:1,m:1},
+  'Tidal Flame':{t:'dmg',h:'25',s:3,ap:0,direct:[6,2,'2'],fl:1,m:1},'Swarm of Insects':{t:'dmg',h:'5D6',w:6,ap:0,m:1},'Smite the Unbeliever':{t:'dmg',h:'D6+1',s:5,ap:2,m:1},'Rain of Fire':{t:'dmg',h:'D3+1',s:9,ap:4,fl:1}};
+const SPT={};PATHS.forEach(([p,,l])=>l.forEach(([n,cv,,r,,d],i)=>{if(SPX[n])SPT[n]={...SPX[n],n,cv,r,d,path:p,i}}));
+const pathSp=(p,l)=>Object.values(SPT).filter(s=>s.path===p&&(l>1||s.i<4)).map(s=>({k:s.n}));
+function buildRoster(){
+  const C=[[['Immortals',450],['Overlord',360],['Prophet',705]],[['Taurukh Enforcers',464],['Vizier (BSB)',325]],[['Infernal Warriors 1',350]],[['Infernal Warriors 2',350]],[['Citadel Guard',360],['Infernal Bastion',300]],[['Rocket Battery',335]]];
+  const fin=(r,k)=>{const x=r.x,[c,m]=nums(x.cha);r.cha=c;r.mob=m;r.h1=(x.d&&x.d[0])||4;r.n0=x.size[0];r.max=r.h1*r.n0;r.art=/Emplacement/.test(x.rules||'')||!x.p?1:0;r.swift=x.x.swift?1:0;r.light=x.x.light?1:0;r.fear=/Fearless/.test(x.rules||'')?1:0;r.terror=/Terror/.test(x.rules||'')?1:0;r.un=/Undead/.test(x.rules||'')?1:0;r.pts=r.comps.reduce((a,c)=>a+c[1],0);r.gun=r.gun||gunsOf(x,k);r.files=Math.max(1,x.size[1]);
+    r.x=x.p?x:{...x,p:[1,2,3,0,2],weapon:'hand'};return r};
+  const me=OURS.map((o,i)=>fin({n:o.n.split(' + ')[0],b:o.b,k:o.k,w:o.w,d:o.d,sc:o.sc,x:o.m===null?mk(idu('Infernal Artillery'),'Rocket Battery',[1,1]):MINE[o.m],comps:C[i],
+    gun:i===4?[{n:'Flintlock Axe',aim:3,rng:18,shots:'1',plus:5,allRanks:1,str:4,ap:2,mw:'1',area:0,direct:''}]:i===5?[{n:'Rocket Battery',aim:4,rng:36,shots:'4',one:1,str:6,ap:3,mw:'2',area:0,direct:''}]:[],
+    gen:i===0?10:0,bsb:i===1?1:0,wiz:i===0?{lvl:2,sp:[...pathSp('Alchemy',2),{k:'Curse of Nezibkesh'},{k:'Flaming Swords',bound:4},{k:'Tidal Flame',once:1}]}:null},'id'));
+  let foe;
+  if(isVs()){
+    const ch=n=>vs(n),A=[[],[[ch('Swarm Priest'),'Swarm Priest 1',300]],[[ch('Swarm Priest'),'Swarm Priest 2',300]],[[ch('Vermin Senator'),'Vermin Senator',300]],[[ch('House Prefect'),'House Prefect',150]]];
+    const G={2:[{n:'Pestilent Pulpit',auto:1,rng:12,shots:'D3+1',one:1,str:3,ap:10,mw:'1',toxic:1}],3:[{n:'Storm Rockets',aim:3,rng:24,shots:'1',one:1,hx:'D6',str:5,ap:2,mw:'1',flame:1,quick:1}],4:[{n:'Rodentium Bullets',aim:3,rng:12,shots:'3',one:1,str:4,ap:3,mw:'1',quick:1}],6:[{n:'Darkstone Generator',auto:1,rng:12,shots:'D6+1',one:1,str:'D6+1',ap:3,mw:'1',march:1}],8:[{n:'Mauss Rifle',aim:5,rng:48,shots:'1',one:1,str:5,ap:2,mw:'1',area:3,direct:'10|4|D3+1'}]};G[7]=G[6];
+    foe=FOES.map((f,i)=>{const c=(A[i]||[]).filter(q=>q[0]&&q[0].p),b=f.f===null?vs('Vermin Artillery'):HIS[f.f];return fin({n:f.n,b:f.b,k:f.k,w:f.w,d:f.d,sc:f.sc,x:c.length?{...b,extras:c.map(q=>mk(q[0],q[1],[1,1])),slots:c.length}:b,comps:[[f.n,f.pts],...(A[i]||[]).map(q=>[q[1],q[2]])],gun:G[i]||[],gen:i===3?8:0,wiz:i===1?{lvl:1,sp:pathSp('Occultism',1)}:i===2?{lvl:1,sp:pathSp('Thaumaturgy',1)}:null},'vs')});
+  }else{
+    const k=OPPL.army,ch=OPPL.units.filter(u=>u.cat==='Karakter');foe=FOES.map(f=>({n:f.n,b:f.b,k:f.k,w:f.w,d:f.d,sc:f.sc,x:f.x,comps:[[f.n,f.pts]],ch:[]}));
+    ch.forEach((c,i)=>{const big=(c.d||[])[5]>=4,at=CHARS[i]?CHARS[i][1]:0,l=c.line||'',p=PATHS.find(q=>l.includes(q[0])),w=/Wizard (Master|Adept|Apprentice|Conclave)/.exec(l),wiz=p||w?{lvl:/Master/.test(l)?2:1,sp:pathSp(p?p[0]:'Pyromancy',/Master/.test(l)?2:1)}:null;
+      let r=foe[at];if(big||!r){const b=c.base||[50,100];r={n:c.name,b:short_(c.bn||c.name),k:kind(c),w:Math.max(1.6,b[0]/25.4),d:Math.max(1.6,b[1]/25.4),sc:0,x:c,comps:[[c.name,c.cost]],ch:[],solo:1};foe.push(r)}
+      else{r.comps.push([c.name,c.cost]);if(c.p)r.ch.push(c)}
+      if(c.gen)r.gen=c.d?c.d[4]:7;if(c.x&&c.x.bsb)r.bsb=1;if(wiz)r.wiz=r.wiz?{lvl:r.wiz.lvl+wiz.lvl,sp:[...r.wiz.sp,...wiz.sp.filter(s=>!r.wiz.sp.some(q=>q.k===s.k))]}:wiz});
+    foe.forEach(r=>{if(r.ch.length)r.x={...r.x,extras:r.ch,slots:Math.min(r.ch.length,3)};fin(r,k)});
+  }
+  ROS=[me,foe];
+}
+const R_=u=>ROS[u.s][u.r],U_=id=>P.U.find(u=>u.id===id),mods=u=>Math.max(0,Math.ceil(u.hp/R_(u).h1)),alive=s=>P.U.filter(u=>!u.dead&&u.dep&&(s===undefined||u.s===s)),nmU=u=>esc(R_(u).n);
+const deci=u=>u.hp<=R_(u).max*.25;
+/* ---------- geometry: x right, y down, angle 0 looks at the far edge ---------- */
+function bx(u,p){const R=R_(u);let w=R.w,d=R.d;if(R.n0>1){const n=Math.max(1,mods(u)),f=R.files;w=R.w*Math.min(n,f)/f;d=R.d*Math.ceil(n/f)/Math.ceil(R.n0/f)}p=p||u;return{x:p.x,y:p.y,a:p.a,id:u.id,o:{w:Math.max(1,w),d:Math.max(.8,d)}}}
+const crn=(q,g=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const[c,d]=rot(a*(q.o.w/2+g),b*(q.o.d/2+g),q.a);return[q.x+c,q.y+d]});
+function ov(p,q,pad=0){const dx=q.x-p.x,dy=q.y-p.y;for(const s of[p,q])for(const k of[0,90]){const[ax,ay]=rot(1,0,s.a+k),ex=t=>{const[wx,wy]=rot(1,0,t.a),[hx,hy]=rot(0,1,t.a);return Math.abs(wx*ax+wy*ay)*t.o.w/2+Math.abs(hx*ax+hy*ay)*t.o.d/2};if(Math.abs(dx*ax+dy*ay)>=ex(p)+ex(q)+pad)return false}return true}
+const psd=(x,y,[a,b],[c,d])=>{const vx=c-a,vy=d-b,t=Math.max(0,Math.min(1,((x-a)*vx+(y-b)*vy)/(vx*vx+vy*vy)));return Math.hypot(a+vx*t-x,b+vy*t-y)};
+function rg(p,q){if(ov(p,q))return 0;const A=crn(p),B=crn(q);let m=1e9;for(let i=0;i<4;i++)for(let j=0;j<4;j++)m=Math.min(m,psd(A[i][0],A[i][1],B[j],B[(j+1)%4]),psd(B[i][0],B[i][1],A[j],A[(j+1)%4]));return m}
+const inB=q=>crn(q).every(([x,y])=>x>=0&&x<=72&&y>=0&&y<=48);
+const tb=t=>({x:t.x,y:t.y,a:t.a,o:{w:t.w,d:t.h}}),TB=()=>P.ter,hits=(q,t,g=0)=>ov(q,tb(t),g);
+const rough=(q,ks)=>TB().filter(t=>ks.includes(t.k)&&hits(q,t));
+const freeAt=(u,p,pad=.5,skip=[])=>{const q=bx(u,p);return inB(q)&&!TB().some(t=>BLK(t)&&hits(q,t))&&!alive().some(v=>v.id!==u.id&&!skip.includes(v.id)&&ov(q,bx(v),pad))};
+const seeArc=(q,t)=>[...crn(t),[t.x,t.y]].some(([x,y])=>inFront(q,x,y));
+const opaque=(x,y,X,Y)=>TB().some(t=>OPQ(t)&&!inT(t,x,y)&&!inT(t,X,Y)&&crossT(t,x,y,X,Y));
+const los=(p,q)=>{const[fx,fy]=rot(0,-p.o.d/2,p.a);return[[q.x,q.y],...crn(q)].some(([x,y])=>!opaque(p.x+fx,p.y+fy,x,y))};
+/* ---------- what a unit is right now ---------- */
+const SC_=new Map();
+const cp=s=>({...s,parts:s.parts.map(p=>p&&{...p}),extras:(s.extras||[]).map(cp)});
+function disOf(u){const R=R_(u);let d=R.x.d?R.x.d[4]:7;if(u.s===0&&R.gen)d=10;for(const g of alive(u.s)){const G=R_(g);if(G.gen&&!g.sh&&rg(bx(g),bx(u))<=12)d=Math.max(d,G.gen)}if(u.eff.some(e=>e[0]==='light'))d++;return Math.min(10,d)}
+const brave=u=>!!R_(u).x.x.courageous||alive(u.s).some(g=>R_(g).bsb&&!g.sh&&rg(bx(g),bx(u))<=12);
+function sideU(u){
+  const R=R_(u),key=u.s+':'+u.r;if(!SC_.has(key))SC_.set(key,toSide(preset(R.x)));const s=cp(SC_.get(key));
+  s.models=Math.max(1,mods(u));s.files=Math.min(s.files,s.models);s.dis=disOf(u);s.team=u.s;s.standard=!!R.sc||s.standard;
+  if(R.x.short==='Immortals')s.bodyguard=true;if(brave(u))s.courageous=true;s.ring=!!R.x.ring;
+  for(const[k]of u.eff)effOn(s,k);
+  if(rough(bx(u),'D').length)s.weakFlame=true;s.disr=rough(bx(u),'FW').length>0;return s;
+}
+function effOn(s,k){
+  const all=[s,...s.extras],off=d=>all.forEach(x=>x.parts.forEach(p=>p&&(p.off=Math.max(0,p.off+d)))),agi=d=>all.forEach(x=>x.parts.forEach(p=>p&&(p.agi=Math.max(1,p.agi+d)))),df=d=>s.def=Math.max(0,s.def+d);
+  if(k==='living')all.forEach(x=>x.hitPlus=x.apPlus=true);if(k==='iron'){s.arm-=2;s.metal=true}if(k==='swords'||k==='swordsM')all.forEach(x=>{x.woundPlus=true;if(k==='swords')x.flaming=true});
+  if(k==='tin'){s.arm=Math.min(7,s.arm+1);s.metal=false}if(k==='curse'){df(-2);off(-2);s.weakFlame=true}if(k==='weight'){df(-2);agi(-2)}if(k==='holy')all.forEach(x=>x.woundMinus=true);if(k==='blood'){df(-1);off(-1)}
+  if(k==='glory'){if(s.special==='aegis')s.specialVal=Math.max(3,s.specialVal-1);else if(s.special!=='regen'){s.special='aegis';s.specialVal=6}}if(k==='light')s.csMod=(s.csMod||0)+1;
+  if(k==='foresight'){df(1);off(1)}if(k==='hate')all.forEach(x=>x.hatred=true);if(k==='sight')off(3);if(k==='stone')s.res++;if(k==='whisper')s.res=Math.max(1,s.res-1);if(k==='distract')s.distracting=true;if(k==='beast')all.forEach(x=>x.parts.forEach(p=>p&&(p.str++,p.ap++)));
+}
+/* expected fight of u against v; fu/fv = facing that is touched */
+const SIM=new Map(),cap_=t=>t[0].toUpperCase()+t.slice(1);
+function sim(u,v,who,fu='front',fv='front',xu,xv){
+  if(SIM.size>5000)SIM.clear();const key=[u.s,u.r,mods(u),u.eff.map(e=>e[0]),xu||'',v.r,mods(v),v.eff.map(e=>e[0]),xv||'',who,fu,fv].join('|');let r=SIM.get(key);if(r)return r;
+  const A=sideU(u),B=sideU(v);if(xu)effOn(A,xu);if(xv)effOn(B,xv);if(A.ring)B.weakFlame=true;if(B.ring)A.weakFlame=true;
+  const z=E.simulate(A,B,{charger:who,contact:fv!=='front'?'b'+cap_(fv):fu!=='front'?'a'+cap_(fu):'front'},350);
+  r={w:z.aWin,l:z.bWin,brk:Math.min(1,z.bBreak+z.bWiped+z.bCrumble/v.hp*.6),lost:Math.min(1,z.aBreak+z.aWiped+z.aCrumble/u.hp*.6),da:z.aLost,db:z.bLost};SIM.set(key,r);return r;
+}
+/* ---------- events ---------- */
+const lg=(t,c='')=>{P.log.push([P.turn,P.act,t,c]);if(P.log.length>400)P.log.shift()};
+let say=async()=>{},choose=async()=>null;
+function kill(u,how,by=[]){
+  if(u.dead)return;u.dead=1;u.how=how;u.hp=0;P.fx.push([u.x,u.y]);
+  if(R_(u).sc)for(const b of by)P.prove.push(b);
+  for(const v of P.U)v.eng=v.eng.filter(e=>e.id!==u.id);u.eng=[];
+  lg(`${R_(u).n} yok oldu (${pointsOf(u)} puan).`,u.s?'me':'foe');
+}
+const pointsOf=u=>R_(u).pts;
+function hurt(u,n,how='shot',by=[]){if(u.dead||n<=0)return;const d0=bx(u).o.d;u.hp=Math.max(0,u.hp-n);if(!u.hp)return kill(u,how,by);const k=(d0-bx(u).o.d)/2;if(k>.01){const f=u.eng.length&&!u.eng.some(e=>e.f==='front')&&u.eng.some(e=>e.f==='rear')?-1:1,[a,b]=uv(u.a);u.x+=a*k*f;u.y+=b*k*f}}
+const courage=u=>{const d=disOf(u),r=[d6r(),d6r()];let ok=r[0]+r[1]<=d;if(!ok&&brave(u)){const q=[d6r(),d6r()];ok=q[0]+q[1]<=d;return{ok,r:q,d,re:1}}return{ok,r,d}};
+async function panic(u,why){if(u.dead||u.sh||u.eng.length||R_(u).fear||R_(u).x.x.unstable||u.pOK===pk())return;const t=courage(u);if(t.ok)u.pOK=pk();else u.sh=1;await say({t:'Panic Test',x:`${nmU(u)} (${why}): ${t.r[0]+t.r[1]}, gereken ${t.d} ya da az${t.re?', tekrar atıldı':''}. ${t.ok?'Geçti.':'<b>Shaken oldu.</b>'}`,d:t.r,ids:[u.id],c:t.ok===!u.s?'me':'foe'},900)}
+const pk=()=>P.turn*100+P.half*10+P.ph;
+/* dangerous ground touched along a straight path */
+async function danger(u,from){
+  if(u.dead)return;const R=R_(u),q=bx(u),h=R.x.d?R.x.d[5]:1,seen=[];
+  for(const t of TB()){if(!(t.k==='R'||t.k==='F'&&R.x.x.mounted||t.k==='W'&&(R.x.x.metal||h<=3)))continue;let on=false;for(let i=0;i<=8&&!on;i++)on=hits({...q,x:from.x+(u.x-from.x)*i/8,y:from.y+(u.y-from.y)*i/8,o:{w:q.o.w,d:.6}},t);if(on)seen.push(t)}
+  for(const t of seen){const n=Math.ceil(mods(u)/2)*Math.max(1,h);let l=0;for(let i=0;i<n;i++)if(d6r()===6)l++;if(l){hurt(u,l,'ter');await say({t:'Dangerous Terrain',x:`${nmU(u)} ${TER[t.k][0]} içinden geçti: ${n} zar, ${l} HP kaybetti.`,ids:[u.id],c:u.s?'me':'foe'},800)}if(u.dead)return}
+}
+/* ---------- charge ---------- */
+/* line the charger up on the facing; friends arriving on the same edge make room */
+function place(u,v,arc,from){
+  const b=bx(v),q=bx(u),src=from||q,c=contactPos({...q,x:src.x,y:src.y,a:src.a},b,arc),ax=rot(1,0,c.a),span=arc==='flank'?b.o.d:b.o.w;
+  const G=v.eng.map(e=>U_(e.id)).filter(z=>z&&z.nw&&turn(z.a,c.a)<1),others=[u.id,v.id,...G.map(z=>z.id)],good=l=>l.every(([z,o])=>{const p={x:c.x+ax[0]*o-(z===u?0:0),y:c.y+ax[1]*o,a:c.a},k=bx(z,p);if(z!==u){const dz=(bx(z).o.d-q.o.d)/2,n=uv(c.a);k.x-=n[0]*dz;k.y-=n[1]*dz}return inB(k)&&!TB().some(t=>BLK(t)&&hits(k,t))&&!alive().some(w=>!others.includes(w.id)&&ov(k,bx(w),.02))&&Math.abs(o)<(span+k.o.w)/2-.25});
+  const mk_=l=>l.map(([z,o])=>{const n=uv(c.a),dz=(bx(z).o.d-q.o.d)/2;return[z,{x:c.x+ax[0]*o-n[0]*dz,y:c.y+ax[1]*o-n[1]*dz,a:mod(c.a)}]});
+  if(!G.length){for(let o=0;o<(span+q.o.w)/2-.3;o+=.4)for(const s of o?[1,-1]:[1])if(good([[u,o*s]]))return mk_([[u,o*s]]);return null}
+  const proj=z=>(z.x-c.x)*ax[0]+(z.y-c.y)*ax[1],L=[...G.map(z=>[z,proj(z)]),[u,(src.x-c.x)*ax[0]+(src.y-c.y)*ax[1]]].sort((a,b)=>a[1]-b[1]),W=L.map(([z])=>bx(z).o.w+.05),tot=W.reduce((a,b)=>a+b,0);
+  for(const sh of[0,.6,-.6,1.2,-1.2,2,-2]){let x=-tot/2+sh;const l=L.map(([z],i)=>{const o=x+W[i]/2;x+=W[i];return[z,o]});if(good(l))return mk_(l)}return null;
+}
+function clearWay(u,p,skip=[],from=u){
+  const D=Math.hypot(p.x-from.x,p.y-from.y);if(D<.3)return true;const h=hdg(p.x-from.x,p.y-from.y),w=bx(u).o.w*.85;
+  for(let s=.8;s<=D;s+=.8){const k={x:from.x+(p.x-from.x)*s/D,y:from.y+(p.y-from.y)*s/D,a:h,o:{w,d:.5}};if(TB().some(t=>BLK(t)&&hits(k,t))||alive().some(v=>v.id!==u.id&&!skip.includes(v.id)&&ov(k,bx(v))))return false}return true;
+}
+const ti=()=>P.turn*2+P.half,canAct=u=>!u.dead&&!u.sh&&!u.eng.length&&!u.failed;
+function chargeOpts(u,light){
+  const R=R_(u);if(!canAct(u)||R.art||u.ch||u.noCh===ti())return[];const q=bx(u),out=[];
+  for(const v of alive(1-u.s)){const t=bx(v);if(!seeArc(q,t))continue;const d=rg(q,t),c=E.charge(d,R.cha,R.swift);if(!c.p||!los(q,t))continue;const arc=arcOf(q,t).arc,pl=place(u,v,arc);if(!pl)continue;const to=pl.find(z=>z[0]===u)[1];if(!light&&!clearWay(u,to,[v.id,...v.eng.map(e=>e.id)]))continue;out.push({u,v,d,p:c.p,arc,need:Math.ceil(d-R.cha-4)})}
+  return out;
+}
+const D4=u=>{const s=R_(u).swift,a=d6r(),b=s?d6r():0;return{r:Math.max(a,b)+4,d:s?[a,b]:[a]}};
+/* run in a straight line; may end only on free ground */
+async function fleeUnit(u,h,by=[],why=''){
+  if(u.dead)return;const R=R_(u);for(const v of P.U)v.eng=v.eng.filter(e=>e.id!==u.id);u.eng=[];
+  if(deci(u)&&R.n0>1||R.art){kill(u,'flee',by);await say({t:'Flee',x:`${nmU(u)} ${R.art?'Emplacement, kaçamaz':'Decimated'}: kaçarken yok oldu.`,ids:[u.id],c:u.s?'me':'foe'});return}
+  const r=u.fd||D4(u);u.fd=null;const[dx,dy]=uv(h),from={x:u.x,y:u.y},near=[];let s=0,q,out=false;u.a=mod(h);u.sh=1;
+  const at=k=>bx(u,{x:from.x+dx*k,y:from.y+dy*k,a:h});
+  for(;s<60;s+=.5){q=at(s);if(!inB(q)){out=true;break}for(const v of alive())if(v.id!==u.id&&ov(q,bx(v))&&!near.includes(v))near.push(v);if(s>=r.r&&!alive().some(v=>v.id!==u.id&&ov(q,bx(v),.02))&&!TB().some(t=>BLK(t)&&hits(q,t)))break}
+  u.x=q.x;u.y=q.y;
+  await say({t:'Flee',x:`${nmU(u)} ${why}${r.r}″ kaçıyor.${out?' <b>Masadan çıktı.</b>':''}`,d:r.d,ids:[u.id],c:u.s?'me':'foe'},out?0:900);
+  if(out){kill(u,'flee',by);return}
+  await danger(u,from);if(u.dead)return;
+  const foe=near.filter(v=>v.s!==u.s&&!by.includes(v.id));if(foe.length){let l=0;const n=Math.ceil(mods(u)/2)*Math.max(1,R.x.d[5]);for(let i=0;i<n;i++)if(d6r()>=4)l++;hurt(u,l,'flee',by);await say({t:'Dangerous (4+)',x:`${nmU(u)} düşmanın içinden geçti: ${l} HP.`,ids:[u.id]},800)}
+  for(const v of near.filter(v=>v.s===u.s))await panic(v,`${R_(u).b} içinden kaçtı`);
+}
+async function declare(o,redir){
+  const{u,v}=o,U=R_(u),V=R_(v);u.ch={id:v.id,arc:o.arc,d:o.d,p:o.p,x:v.x,y:v.y};u.did=1;
+  lg(`${U.b} → ${V.b}: charge (${num(o.d)}″, %${pct(o.p)}).`,u.s?'foe':'me');
+  await say({t:'Charge!',x:`${nmU(u)}, ${nmU(v)} birliğine ${ARC[o.arc]} charge diyor: ${num(o.d)}″, %${pct(o.p)}.`,ids:[u.id,v.id],c:u.s?'foe':'me'},700);
+  if(v.eng.length||V.art||v.fledPh===pk())return;
+  let must=false;if(U.terror&&!V.terror&&!V.fear&&!v.sh){const t=courage(v);must=!t.ok;await say({t:'Terror',x:`${nmU(v)} Panic Test: ${t.r[0]+t.r[1]}, gereken ${t.d}. ${t.ok?'Geçti.':'Kaçmak zorunda.'}`,d:t.r,ids:[v.id]},900)}
+  const r=must?'flee':await choose(v.s,'react',{...o});
+  if(r!=='flee'){lg(`${V.b}: Hold.`);return}lg(`${V.b}: Flee!`);
+  v.fledPh=pk();await fleeUnit(v,hdg(v.x-u.x,v.y-u.y),[u.id],'Flee! dedi, ');
+  if(redir||u.dead)return;
+  const alt=chargeOpts({...u,ch:null}).filter(z=>z.v!==v).map(z=>({...z,u}));if(!alt.length&&v.dead)return;
+  const c=alt.length?await choose(u.s,'redirect',{u,v,alt}):null;if(!c)return;
+  const t=[d6r(),d6r()],d=disOf(u),ok=t[0]+t[1]<=d;await say({t:'Redirect Test',x:`${nmU(u)}: ${t[0]+t[1]}, gereken ${d}. ${ok?'Yeni hedefe dönüyor.':'Olmadı.'}`,d:t,ids:[u.id]},900);if(ok)await declare(c,true);
+}
+function engage(u,v,arc){const n=mod(u.a),m=mod(u.a+180);u.eng.push({id:v.id,f:'front',n});v.eng.push({id:u.id,f:arc,n:m});u.chg=1;u.fr=1;if(!v.ft&&v.eng.length===1)v.fr=1;u.nw=1}
+async function moveCharges(s){
+  const L=alive(s).filter(u=>u.ch).sort((a,b)=>b.ch.p-a.ch.p);
+  for(const u of L){if(u.dead)continue;const c=u.ch,v=U_(c.id),from={x:u.x,y:u.y},r=D4(u),R=R_(u),tot=r.r+R.cha;let ok=false;
+    if(v&&!v.dead){const d=rg(bx(u),bx(v)),arc=v.fledPh===pk()?arcOf(bx(u),bx(v)).arc:c.arc,pl=place(u,v,arc);ok=tot>=d-1e-6&&!!pl;
+      if(ok){for(const[z,p]of pl)Object.assign(z,p);engage(u,v,arc)}
+      await say({t:ok?'Charge tuttu':'Charge tutmadı',x:`${nmU(u)}: ${r.r} + ${R.cha} = ${tot}″, mesafe ${num(d)}″.${!ok&&tot>=d?' Sığacak yer kalmadı.':''}`,d:r.d,ids:[u.id,v.id],c:ok===!u.s?'me':'foe'},ok?900:900)}
+    if(!ok){const X=v&&!v.dead?v.x:c.x,Y=v&&!v.dead?v.y:c.y,h=hdg(X-u.x,Y-u.y),left=Math.max(0,4-bx(u).o.w*Math.sin(Math.min(90,turn(h,u.a))*Math.PI/180)*.6),a0=u.a;u.a=mod(h);if(!freeAt(u,u,0))u.a=a0;const[dx,dy]=uv(u.a);for(let k=0;k<left;k+=.25){const p={x:u.x+dx*.25,y:u.y+dy*.25,a:u.a};if(!freeAt(u,p,.05))break;u.x=p.x;u.y=p.y}u.failed=1;lg(`${R.b} charge’ı tutmadı.`,u.s?'me':'foe')}
+    await danger(u,from);u.ch=null;
+  }
+}
+/* ---------- movement ---------- */
+/* which manoeuvre reaches this spot, and what it costs */
+function moveKind(u,p,lim){
+  const R=R_(u),M=lim||R.mob,D=Math.hypot(p.x-u.x,p.y-u.y),w=bx(u).o.w,rad=a=>a*Math.PI/180;
+  if(D<.05&&turn(p.a,u.a)<1)return{k:'none',c:0};
+  if(!freeAt(u,p))return null;
+  if(D<=M*(R.light?2:.5)+.01&&!lim)return{k:'Reform',c:D};
+  const h=hdg(p.x-u.x,p.y-u.y);if(turn(h,p.a)<=90){const c=D+w*.5*rad(turn(h,p.a));if(c<=M+.01&&clearWay(u,p))return{k:'Advance',c}}
+  if(!lim&&!R.art&&turn(h,u.a)<=90&&turn(p.a,u.a)<=90&&(!R.un||alive(u.s).some(g=>R_(g).gen&&!g.sh&&rg(bx(g),bx(u))<=12))){const c=D+w*.5*rad(turn(h,u.a)+turn(h,p.a));if(c<=M*2+.01&&clearWay(u,p))return{k:'March',c}}
+  return null;
+}
+async function doMove(u,p,k){const from={x:u.x,y:u.y};u.x=p.x;u.y=p.y;u.a=mod(p.a);u.mv=k==='March'?2:1;if(k==='March')await danger(u,from)}
+/* ---------- shooting ---------- */
+function cover(u,v,p=u){
+  const a=bx(u,p),b=bx(v),h=x=>R_(x).x.d?R_(x).x.d[5]:1,[fx,fy]=rot(0,-a.o.d/2,a.a),X=a.x+fx,Y=a.y+fy,L=[[b.x,b.y],...crn(b).map(c=>[c,Math.hypot(c[0]-X,c[1]-Y)]).sort((p,q)=>p[1]-q[1]).slice(0,2).map(c=>c[0])];let soft=0,hard=0;
+  for(const[x,y]of L){let s=0;for(const t of TB()){if(inT(t,X,Y)||!crossT(t,X,Y,x,y))continue;if(OPQ(t)&&!inT(t,x,y))s=2;else if(t.k==='F')s=Math.max(s,1)}
+    for(const w of alive()){if(w===u||w===v)continue;const q=bx(w);let on=false;for(let i=1;i<14&&!on;i++){const[k,l]=rot(X+(x-X)*i/14-q.x,Y+(y-Y)*i/14-q.y,-q.a);on=Math.abs(k)<q.o.w/2&&Math.abs(l)<q.o.d/2}if(on)s=Math.max(s,h(w)>=h(u)&&h(w)>=h(v)?2:h(w)>=h(u)||h(w)>=h(v)?1:0)}
+    if(s===2)hard++;else if(s)soft++}
+  if(h(v)<=3){if(rough(b,'RL').length)return 2;if(hard>=2)return 2;if(rough(b,'D').length)return 1}
+  return hard>=2?2:hard+soft>=2?1:0;
+}
+function shotPr(g,v,hit){const s=sideU(v),str=typeof g.str==='number'?g.str:Math.round(avgR_(g.str)),fl=!!g.flame,arm=s.arm>=7?7:Math.max(1,s.arm-(s.shield?1:0));
+  const mk1=(S,ap,mw)=>({hit,wound:g.w||E.woundNeed(S,s.res),save:g.toxic||arm>=7?7:Math.min(7,Math.max(2,arm+ap)),sp:s.special==='none'||s.special==='regen'&&fl?7:s.specialVal,lethalSp:7,mw:mw||'1',cap:s.hp,reSucc:fl&&s.resFlame,reFail:fl&&s.weakFlame});
+  const d=g.direct?String(g.direct).split('|'):null;return{pr:mk1(str,g.ap,g.mw),dir:d?mk1(+d[0],+d[1],d[2]):null}}
+const avgR_=e=>{const m=/^(\d*)D(\d)(?:\+(\d+))?$/.exec(String(e));return m?(+m[1]||1)*(+m[2]+1)/2+(+m[3]||0):+e};
+function shootOpt(u,g,v,p){
+  const R=R_(u),q=bx(u,p),t=bx(v);if(u.dead||u.sh||u.eng.length||u.failed||v.dead||v.eng.length||(u.shot||[]).includes(g.n)||u.mv===2&&!g.march||R.art&&u.mv)return null;
+  const d=rg(q,t);if(d>g.rng||!R.art&&!seeArc(q,t)||!los(R.art?{...q,a:hdg(t.x-q.x,t.y-q.y)}:q,t))return null;
+  const n=mods(u),shots=g.one?g.shots:String((g.allRanks?n:Math.min(n,R.files*2))*avgR_(g.shots)+(g.plus||0)),cv=g.auto?0:cover(u,v,p),hit=g.auto?2:Math.max(2,g.aim+(d>g.rng/2&&!g.acc?1:0)+(u.mv&&!g.quick?1+(g.heavy||0):0)+cv+(R_(v).x.x.hard||0));
+  return hit>6?null:{u,g,v,d,shots,hit,cv};
+}
+function volley(o){
+  const{g,v}=o,{pr,dir}=shotPr(typeof g.str==='number'?g:{...g,str:E.roll(g.str)},v,o.hit),n=E.roll(o.shots),m=mods(v);let l=0,h=0;
+  if(g.auto){h=n;l=E.resolve(n,pr,true)}else for(let i=0;i<n;i++){const r=d6r();if(r===1||r<o.hit)continue;if(g.area){const z=Math.min(g.area,m);h+=z;l+=E.resolve(dir?z-1:z,pr,true)+(dir?E.resolve(1,dir,true):0)}else if(g.hx){const z=E.roll(g.hx);h+=z;l+=E.resolve(z,pr,true)}else{h++;l+=E.resolve(1,pr,true)}}
+  return{n,h,l:Math.min(v.hp,l)};
+}
+const shootEV=o=>{const k='s'+[o.u.r,o.u.s,o.g.n,o.hit,o.shots,o.v.r,mods(o.v),o.v.eff.map(e=>e[0])].join('|');if(!SIM.has(k)){let a=0;for(let i=0;i<120;i++)a+=volley(o).l;SIM.set(k,a/120)}return SIM.get(k)};
+async function rangedHit(v,l,by){
+  if(!l||v.dead)return;hurt(v,l,'shot');if(v.dead)return;const c=l-(R_(v).x.x.lifeCheap?2:0);if(v.phPk!==pk()){v.phPk=pk();v.phL=0;v.ph0=v.hp+l}v.phL+=c;if(v.phL>=3&&v.phL>=v.ph0*.25)await panic(v,`${v.phL} HP kayıp`);
+}
+async function fire(o){
+  const{u,g,v}=o,r=volley(o);u.shot=[...(u.shot||[]),g.n];lg(`${R_(u).b} (${g.n}) → ${R_(v).b}: ${r.l} HP.`,u.s?'foe':'me');
+  await say({t:g.n,x:`${nmU(u)} → ${nmU(v)}: ${g.auto?`${r.n} otomatik hit`:`${r.n} atış, ${o.hit}+${o.cv?` (${o.cv>1?'Hard':'Soft'} Cover)`:''}, ${r.h} hit`} → <b>${r.l} HP</b>.`,ids:[u.id,v.id],shot:[u.id,v.id],c:u.s?'foe':'me'},900);
+  await rangedHit(v,r.l,u);
+}
+/* ---------- magic ---------- */
+const wizards=s=>alive(s).filter(u=>R_(u).wiz&&!u.sh);
+function startMagic(s){
+  for(const u of P.U)u.eff=u.eff.filter(e=>e[1]!==s||e[2]);
+  const left=P.flux[s],i=Math.floor(Math.random()*left.length),f=left.length?left.splice(i,1)[0]:5,ch=wizards(s).reduce((a,u)=>a+R_(u).wiz.lvl,0);
+  P.mg={f,pool:Math.min(2*f,f+1+ch+P.store[s]),dis:f,cast:[],mis:0,ch,st:P.store[s]};P.store[s]=0;
+}
+function spellOpts(s){
+  const out=[];for(const u of wizards(s))for(const c of R_(u).wiz.sp){const S=SPT[c.k];if(!S||P.mg.cast.includes(u.id+c.k)||(P.lost||[]).includes(u.id+c.k))continue;const q=bx(u),T=alive(S.t==='aug'?s:1-s).filter(v=>rg(q,bx(v))<=S.r&&!(S.m&&(u.eng.length||v.eng.length||!seeArc(q,bx(v))||!los(q,bx(v))))&&!(S.t==='dmg'&&v.eng.length)&&!v.eff.some(e=>e[0]===S.e));if(T.length)out.push({u,c,S,cv:c.bound||S.cv,T,same:P.mg.cast.filter(k=>k.endsWith(c.k)).length})}
+  return out;
+}
+function dmgSpell(S,v){const h=S.h==='flux'?P.mg.f:E.roll(S.h),n=Math.min(h,S.h==='25'||S.h==='5'?mods(v):99),g={str:S.s||3,w:S.w,ap:S.ap,mw:'1',flame:S.fl,direct:S.direct?S.direct.join('|'):''},{pr,dir}=shotPr(g,v,2);return Math.min(v.hp,E.resolve(dir?Math.max(0,n-1):n,pr,true)+(dir?E.resolve(1,{...dir,wound:E.woundNeed(S.direct[0],sideU(v).res)},true):0))}
+async function castSpell(o,v,n){
+  const s=o.u.s,M=P.mg,dice=[...Array(n)].map((_,i)=>o.c.bound&&i?1+Math.floor(Math.random()*3):d6r()),raw=dice.reduce((a,b)=>a+b,0),tot=raw-(o.c.bound?1:3)*o.same,cv=o.cv;
+  M.pool-=n;M.cast.push(o.u.id+o.c.k);if(o.c.once)(P.lost=P.lost||[]).push(o.u.id+o.c.k);
+  const ok=tot>=cv;if(!ok)M.pool+=dice.filter((x,i)=>x===1&&!(o.c.bound&&i)).length;
+  await say({t:o.S.n,x:`${nmU(o.u)} → ${nmU(v)}: ${n} zar, <b>${tot}</b> (gereken ${cv}+). ${ok?'Tuttu.':'Tutmadı.'}`,d:dice,ids:[o.u.id,v.id],c:ok===!s?'me':'foe'},ok&&s?500:900);
+  lg(`${o.S.n} → ${R_(v).b}: ${tot}${ok?'':', tutmadı'}.`,s?'foe':'me');if(!ok)return;
+  const k=M.dis?await choose(1-s,'dispel',{o,v,tot,n}):0;
+  if(k){const q=[...Array(k)].map(d6r),t=q.reduce((a,b)=>a+b,0),d=t>=tot;M.dis-=k;if(!d)M.dis+=q.filter(x=>x===1).length;await say({t:d?'Dispel oldu':'Dispel olmadı',x:`${k} zar: <b>${t}</b>, gereken ${tot}.`,d:q,c:d===!!s?'me':'foe'},900);if(d){lg('Dispel edildi.');return}}
+  const S=o.S;if(S.t==='dmg'){const l=dmgSpell(S,v);lg(`${S.n}: ${R_(v).b} ${l} HP.`,s?'foe':'me');await say({t:S.n,x:`${nmU(v)} <b>${l} HP</b> kaybetti.`,ids:[v.id],c:s?'foe':'me'},900);await rangedHit(v,l,o.u)}
+  else{v.eff.push([S.e,s,S.perm||0]);await say({t:S.n,x:`${nmU(v)}: ${S.d}`,ids:[v.id],c:s?'foe':'me'},s?0:900)}
+  const cnt=[1,2,3,4,5,6].some(x=>dice.filter(d=>d===x).length>=3);if(!o.c.bound&&cnt)await miscast(o,n,raw);
+}
+async function miscast(o,n,raw){
+  const u=o.u,M=P.mg;let lim=raw;const T=[[0,'Weaken the Veil'],[10,'Witchfire'],[15,'Zzaaappp'],[20,'Amnesia'],[25,'Breach in the Veil']];const got=T.filter((x,i)=>x[0]<=lim||i<=T.filter(y=>y[0]<=lim).length-1+M.mis).map(x=>x[1]);M.mis++;
+  await say({t:'Miscast!',x:`${nmU(u)}: ${got.join(', ')}.`,ids:[u.id],c:u.s?'me':'foe'});lg(`Miscast: ${got.join(', ')}.`);
+  const zap=(v,h,str)=>{const{pr}=shotPr({str,ap:2,mw:'1'},v,2);return Math.min(v.hp,E.resolve(h,pr,true))};
+  if(got.includes('Witchfire')){const l=zap(u,2*n,3);hurt(u,l,'magic');await say({t:'Witchfire',x:`${nmU(u)} ${l} HP kaybetti.`,ids:[u.id]},900)}
+  if(got.includes('Zzaaappp')&&!u.dead){const L=alive().filter(v=>v!==u).sort((a,b)=>rg(bx(u),bx(a))-rg(bx(u),bx(b))).slice(0,1+Math.floor(Math.random()*3));for(const v of L){const l=zap(v,n,n);hurt(v,l,'magic');await say({t:'Zzaaappp',x:`${nmU(v)} ${l} HP kaybetti.`,ids:[v.id]},700)}}
+  if(got.includes('Amnesia'))(P.lost=P.lost||[]).push(u.id+o.c.k);
+  if(got.includes('Breach in the Veil')){for(const v of alive().filter(v=>rg(bx(u),bx(v))<=12)){let l=0;for(let i=0;i<Math.ceil(mods(v)/2);i++)if(d6r()===6)l++;hurt(v,l,'magic')}P.gone=(P.gone||[]).concat(u.id);await say({t:'Breach in the Veil',x:`${nmU(u)} içindeki Wizard yok oldu.`,ids:[u.id]});ROS[u.s][u.r]={...R_(u),wiz:null}}
+}
+/* ---------- melee ---------- */
+function combats(){const seen=new Set(),out=[];for(const u of alive()){if(!u.eng.length||seen.has(u.id))continue;const q=[u],c=[];while(q.length){const x=q.pop();if(seen.has(x.id))continue;seen.add(x.id);c.push(x);x.eng.forEach(e=>{const v=U_(e.id);if(v&&!v.dead)q.push(v)})}out.push(c)}return out}
+const LBL={impact:'Impact Hits',stomp:'Stomp',grind:'Grind',volcanic:'Volcanic Embrace',toxic:'Toxic Grind'};
+async function fightC(C){
+  for(const u of C)if(u.sh){const by=u.eng.map(e=>e.id);kill(u,'combat',by);await say({t:'Shaken birlik',x:`${nmU(u)} Shaken iken combat’ta: yok oldu.`,ids:[u.id],c:u.s?'me':'foe'},900);C.forEach(z=>z.ft=1)}
+  C=C.filter(u=>!u.dead);const both=()=>C.some(u=>!u.dead&&!u.s)&&C.some(u=>!u.dead&&u.s);
+  if(both()&&C.some(u=>u.eng.length)){
+    const S=C.map(u=>{const s=sideU(u);s.first=!!u.fr;return s}),ps=[];
+    C.forEach((u,i)=>{if(u.s)return;for(const e of u.eng){const j=C.findIndex(z=>z.id===e.id);if(j<0)continue;const v=C[j],g=v.eng.find(z=>z.id===u.id);if(!g)continue;ps.push({a:i,b:j,fa:e.f,fb:g.f,na:Math.round(e.n),nb:Math.round(g.n),who:u.chg&&u.fr&&e.f==='front'?'a':v.chg&&v.fr&&g.f==='front'?'b':'none'});if(S[i].ring)S[j].weakFlame=true;if(S[j].ring)S[i].weakFlame=true}});
+    const W=ps.filter(p=>p.who!=='none');for(const p of W){const d=p.who==='a'?p.b:p.a;if(rough(bx(C[d]),'L').length)S[d].distracting=true}
+    const names=[0,1].map(t=>C.filter(u=>u.s===t).map(u=>R_(u).b).join(' + ')),r=E.clash(S,ps);
+    C.forEach((u,i)=>{u.ft=1;u.lostHp=r.lost[i]});const start=C.map(u=>u.hp);
+    C.forEach((u,i)=>hurt(u,r.lost[i],'combat',u.eng.map(e=>e.id)));
+    const[a,b]=r.score,df=a-b,win=df>0?0:df<0?1:-1;
+    lg(`Combat: ${names[0]} ${a} – ${b} ${names[1]}. Kayıp: ${C.map((u,i)=>`${R_(u).b} ${r.lost[i]}`).join(', ')}.`,win===0?'me':win?'foe':'');
+    await say({t:'Combat',vs:names,sc:r.score,det:r.det,lines:r.lines.map(l=>({me:!C[l.u].s,n:l.x||R_(C[l.u]).b,k:l.type==='att'?(l.i?'binek':''):LBL[l.type],agi:l.agi,q:l.q,h:l.h,w:l.w,s:l.s,hp:l.hp})),lost:C.map((u,i)=>[R_(u).b,!u.s,r.lost[i],start[i],R_(u).h1]),ids:C.map(u=>u.id),c:win===0?'me':win?'foe':''});
+    /* Break Tests for the losing side */
+    const brk=[];
+    if(win>=0)for(const[i,u]of C.entries()){if(u.dead||u.s===win)continue;const foes=u.eng.map(e=>C.findIndex(z=>z.id===e.id)).filter(j=>j>=0&&!C[j].dead);if(!foes.length)continue;const s=S[i],mine=r.ranks[i],th=Math.max(0,...foes.map(j=>r.ranks[j])),D=Math.abs(df);
+      if(s.unstable){let h=s.stubborn?Math.ceil(D/2):D;if(s.courageous)h=Math.max(0,h-(mine>th?Math.min(4,mine):1));hurt(u,h,'combat',foes.map(j=>C[j].id));await say({t:'Unstable',x:`${nmU(u)} ${h} HP daha kaybetti.`,ids:[u.id]},900);continue}
+      const inf=E.breakInfo(s.lifeCheap&&mine>=4?{...s,dis:s.dis+2}:s,D,mine,th);let q=[d6r(),d6r()],ok=q[0]+q[1]<=inf.target,re='';if(!ok&&s.courageous){q=[d6r(),d6r()];ok=q[0]+q[1]<=inf.target;re=', tekrar atıldı'}
+      await say({t:'Break Test',x:`${nmU(u)}: ${q[0]+q[1]}, gereken ${inf.target} ya da az${re}. ${ok?'Dayandı.':s.supernal?`${D} HP daha kaybetti.`:'<b>Kırıldı!</b>'}`,d:q,ids:[u.id],c:ok===!u.s?'me':'foe'},ok?900:0);
+      if(!ok){if(s.supernal)hurt(u,D,'combat',foes.map(j=>C[j].id));else brk.push(u)}}
+    /* flee and pursue */
+    const free=u=>!u.dead&&!brk.includes(u)&&u.eng.length&&u.eng.every(e=>brk.some(b=>b.id===e.id)),pur=[];
+    for(const b of brk){const e=b.eng.find(e=>{const z=U_(e.id);return z&&!z.dead});b.fh=mod((e?e.n:b.a)+180);b.fd=D4(b);b.by=b.eng.map(e=>e.id)}
+    for(const u of C)if(free(u)&&!R_(u).art){const b=brk.find(b=>u.eng.some(e=>e.id===b.id));if(await choose(u.s,'pursue',{u,b,h:b.fh}))pur.push({u,b,r:D4(u)})}
+    for(const b of brk){const ps=pur.filter(p=>p.b===b),c=ps.find(p=>p.r.r>=b.fd.r);
+      if(c){await say({t:'Yakalandı',x:`${nmU(b)} ${b.fd.r}″ kaçtı, ${nmU(c.u)} ${c.r.r}″ kovaladı: <b>yok oldu</b>.`,d:[...b.fd.d,...c.r.d],ids:[b.id,c.u.id],c:b.s?'me':'foe'});kill(b,'flee',b.by)}
+      else{if(ps.length)await say({t:'Kaçtı',x:`${nmU(b)} ${b.fd.r}″, kovalayan ${Math.max(...ps.map(p=>p.r.r))}″: yakalayamadı.`,ids:[b.id],c:b.s?'foe':'me'},900);await fleeUnit(b,b.fh,b.by,'combat’tan ')}}
+    for(const p of pur)if(!p.u.dead)await pursueMove(p.u,p.b.fh,p.r,brk.map(b=>b.id));
+  }
+  for(const u of C){if(u.dead||u.eng.length||u.pur===pk())continue;
+    if(u.chg&&!R_(u).art&&await choose(u.s,'overrun',{u,h:u.a})){await pursueMove(u,u.a,D4(u),[]);continue}
+    const t=await choose(u.s,'pivot',{u});if(t!==null&&t!==undefined&&freeAt(u,{...u,a:t},0)){u.a=mod(t);u.noCh=ti()+1}}
+  C.forEach(u=>{u.ft=1;if(!u.dead&&u.pur!==pk()){u.chg=0;u.fr=0}});
+}
+async function pursueMove(u,h,r,skip){
+  const from={x:u.x,y:u.y,a:u.a};u.pur=pk();u.a=mod(h);u.chg=0;const[dx,dy]=uv(h);let end='';
+  for(let s=0;s<r.r;s+=.25){const p={x:u.x+dx*.25,y:u.y+dy*.25,a:h},q=bx(u,p);if(!inB(q)){end='masa kenarında durdu';u.noCh=ti()+1;break}
+    const v=alive(1-u.s).find(v=>!skip.includes(v.id)&&ov(q,bx(v)));
+    if(v){const arc=arcOf(bx(u),bx(v)).arc,pl=place(u,v,arc);if(pl){for(const[z,k]of pl)Object.assign(z,k);engage(u,v,arc);u.ft=v.ft?1:0;end=`<b>${nmU(v)} birliğine ${ARC[arc]} girdi!</b>`}else end='önü kapandı';break}
+    if(TB().some(t=>BLK(t)&&hits(q,t))||alive(u.s).some(z=>z!==u&&ov(q,bx(z)))){end='önü kapandı';break}
+    u.x=p.x;u.y=p.y}
+  if(!u.eng.length&&!freeAt(u,u,.02)){let ok=false;for(let s=0;s<=6&&!ok;s+=.5){const p={x:u.x-dx*s,y:u.y-dy*s,a:u.a};if(freeAt(u,p,.02)){Object.assign(u,p);ok=true}}if(!ok)Object.assign(u,from)}
+  lg(`${R_(u).b} ${r.r}″ kovaladı${end?': '+end.replace(/<\/?b>/g,''):''}.`,u.s?'foe':'me');
+  await say({t:skip.length?'Pursuit':'Overrun',x:`${nmU(u)} ${r.r}″ ilerledi${end?', '+end:''}.`,d:r.d,ids:[u.id],c:u.s?'foe':'me'},900);await danger(u,from);
+}
+/* ---------- objectives ---------- */
+const scoring=u=>!u.dead&&!u.sh&&R_(u).sc;
+const MARK=[[18,24],[36,24],[54,24]];
+const nearPt=(u,[x,y],r)=>{const q=bx(u),[a,b]=rot(x-q.x,y-q.y,-q.a);return Math.hypot(Math.max(0,Math.abs(a)-q.o.w/2),Math.max(0,Math.abs(b)-q.o.d/2))<=r};
+const quarter=u=>Math.hypot(u.x-36,u.y-24)<=9?-1:(u.x>36?1:0)+(u.y>24?2:0);
+function holdNow(){/* [mine, his] for the running objective */
+  const c=f=>[0,1].map(s=>alive(s).filter(u=>scoring(u)&&f(u)).length);
+  if(P.prim===1)return[0,1].map(s=>new Set(alive(s).filter(scoring).map(quarter).filter(q=>q>=0)).size);
+  if(P.prim===3){const r=[0,0];for(const m of[MARK[0],MARK[2]]){const[a,b]=c(u=>nearPt(u,m,6));if(a&&!b)r[0]++;if(b&&!a)r[1]++}return r}
+  if(P.prim===4)return c(u=>nearPt(u,[36,24],9));
+  if(P.prim===5&&P.skull)return c(u=>nearPt(u,P.skull,6));return null;
+}
+async function endRound(){
+  if([1,3,4].includes(P.prim)&&P.turn>=3){const[a,b]=holdNow();if(a!==b){P.cnt[a>b?0:1]++;await say({t:PRIM[P.prim].n,x:`${P.turn}. tur sonu: sen ${a}, o ${b}. Counter ${a>b?'senin':'onun'}: ${P.cnt[0]} – ${P.cnt[1]}.`,c:a>b?'me':'foe'})}else await say({t:PRIM[P.prim].n,x:`${P.turn}. tur sonu eşit (${a} – ${b}), kimse counter almadı.`},900)}
+  if(P.prim===5){for(const t of P.clue){if(t.by!==undefined)continue;const T=TB()[t.i],w=[0,1].map(s=>alive(s).some(u=>scoring(u)&&hits(bx(u),T,.05)));if(w[0]!==w[1]){t.by=w[0]?0:1;P.cnt[t.by]++;lg(`Clue Token: ${t.by?'o':'sen'} aldı (${TER[T.k][0]}).`,t.by?'foe':'me')}}
+    if(P.turn===3){const[a,b]=P.cnt;P.skull=a===b?MARK[1]:await choose(a>b?0:1,'skull',{})||MARK[1];await say({t:'Skull of Harald Redstub',x:`Token ${a} – ${b}. Skull ${P.skull[0]===36?'merkezde':P.skull[0]<36?'solda':'sağda'}.`})}}
+}
+const bad=id=>{const u=U_(id);return!u||u.dead||u.sh||deci(u)};
+function secDone(s){const m=P.mk[s]||[],c=m.filter(bad).length;return[c>=2,c>=1,c>=1,c>=1,c>=3,m.some(id=>P.prove.includes(id))][P.sec[s]]}
+const zoneOf=(s,x,y)=>inZone(P.t,P.v,s===0,x,y);
+function primNow(){
+  const L=[0,1].map(s=>P.U.filter(u=>u.s===s&&R_(u).sc));
+  if(P.prim===0){const d=L.map(l=>l.filter(u=>u.dead).length);return[d[1],d[0]]}
+  if(P.prim===2)return[0,1].map(s=>L[1-s].filter(u=>u.dead&&(u.how==='combat'||u.how==='flee')).length+alive(s).filter(u=>scoring(u)&&crn(bx(u)).some(([x,y])=>zoneOf(1-s,x,y))).length);
+  if(P.prim===5)return P.skull?holdNow():P.cnt;return P.cnt;
+}
+function vpOf2(s){/* what side s has taken from the other */let v=0;for(const u of P.U){if(u.s===s)continue;const R=R_(u);if(u.dead){v+=R.pts;continue}R.comps.forEach(([,p],i)=>{let q=0;if(u.sh)q+=.5;if(!i&&deci(u))q+=.5;v+=Math.ceil(p*q)})}return v}
+function finalScore(){
+  const a=vpOf2(0),b=vpOf2(1),d=Math.abs(a-b),k=d<=200?0:d<=400?1:d<=800?2:d<=1200?3:d<=1600?4:d<=2000?5:6,[p,q]=primNow(),s=[secDone(0),secDone(1)];
+  return{a,b,p,q,s,bp:Math.max(0,Math.min(20,10+(a>=b?k:-k)+(p>q?3:p<q?-3:0)+(s[0]?1:0)-(s[1]?1:0)))};
+}
+/* ---------- the turn ---------- */
+function newU(s,r){const R=ROS[s][r];return{id:s*100+r,s,r,x:-9,y:-9,a:s?180:0,hp:R.max,dep:0,eng:[],eff:[]}}
+const actors={};/* phase handlers per side, filled by the bot and by the screen */
+async function playOn(){
+  while(!P.over){const s=P.act=P.half?1-P.first:P.first,key=P.turn+'-'+P.half+'-'+P.ph,fresh=P.key!==key,A=actors[P.auto?1:s];
+    if(fresh){P.key=key;P.fx=[];
+      if(P.ph===0)for(const u of P.U){u.nw=0;if(u.s===s)Object.assign(u,{ch:null,failed:0,mv:0,shot:null,did:0});u.fledPh=0}
+      if(P.ph===2)startMagic(s);if(P.ph===5)for(const u of P.U)u.ft=0;
+      P.save&&P.save()}
+    if(P.ph===0){await A.charge(s);await moveCharges(s);P.U.forEach(u=>u.nw=0)}
+    if(P.ph===1)await A.move(s);
+    if(P.ph===2)await A.magic(s);
+    if(P.ph===3)await A.shoot(s);
+    if(P.ph===4)for(const u of alive(s)){if(!u.sh||u.eng.length||u.ral===key)continue;u.ral=key;const t=[d6r(),d6r()],d=disOf(u)+(R_(u).sc?1:0),ok=t[0]+t[1]<=d;await say({t:'Rally Test',x:`${nmU(u)}: ${t[0]+t[1]}, gereken ${d} ya da az. ${ok?'Toparlandı.':'Kaçmaya devam ediyor.'}`,d:t,ids:[u.id],c:ok===!u.s?'me':'foe'},900);if(ok){u.sh=0;const e=alive(1-s).sort((a,b)=>rg(bx(u),bx(a))-rg(bx(u),bx(b)))[0];if(e){const h=hdg(e.x-u.x,e.y-u.y);if(freeAt(u,{...u,a:h},0))u.a=mod(h)}}else await fleeUnit(u,u.a,[],'')}
+    if(P.ph===5)for(let z=0;z<20;z++){const c=combats().find(c=>c.every(u=>!u.ft));if(!c)break;await fightC(c);P.save&&P.save()}
+    P.ph++;
+    if(P.ph>5){P.ph=0;P.half++;
+      if(P.half>1){await endRound();P.half=0;P.turn++;if(P.turn>6||!alive(0).length||!alive(1).length){P.turn=Math.min(6,P.turn);P.over=1}}}
+  }
+  P.save&&P.save();
+}
+/* ================= the bot; the same code gives you hints ================= */
+const ptsU=u=>R_(u).pts+(R_(u).sc?60:0);
+/* worth of one round of u against v, in points */
+const worth=(u,v,z)=>z.brk*ptsU(v)+(z.db/R_(v).max)*ptsU(v)*.35+(z.w-z.l)*30-z.lost*ptsU(u)-(z.da/R_(u).max)*ptsU(u)*.35;
+const chv=o=>{const z=sim(o.u,o.v,'a','front',o.arc);return{z,g:worth(o.u,o.v,z)}};
+function aiCharges(s){
+  const all=alive(s).flatMap(u=>chargeOpts(u).map(o=>{const c=chv(o);return{...o,...c,ev:o.p*c.g*(o.v.eng.length?1.15:1)-(1-o.p)*ptsU(u)*.1}})).sort((a,b)=>b.ev-a.ev),pick=[],used=new Set();
+  for(const o of all){if(used.has(o.u.id))continue;const mate=pick.filter(p=>p.v===o.v);
+    if(mate.length){if(mate.length>1||mate.some(m=>m.z.brk*m.p>.8)||o.p<.33)continue;if(o.z.lost>.6&&mate[0].z.lost>.5)continue;const g=o.p*(1-mate[0].z.brk*mate[0].p)*(.5*ptsU(o.v)-o.z.lost*.5*ptsU(o.u));if(g<15)continue;pick.push({...o,ev:g});used.add(o.u.id);continue}
+    /* a charge that needs a friend */
+    if(o.ev<12){const f=all.find(q=>q!==o&&q.v===o.v&&!used.has(q.u.id)&&q.u!==o.u&&q.p>=.5&&o.p>=.5&&1-(1-q.z.brk)*(1-o.z.brk)>.55&&q.z.lost<.6&&o.z.lost<.6);if(!f)continue;pick.push(o,f);used.add(o.u.id);used.add(f.u.id);continue}
+    pick.push(o);used.add(o.u.id)}
+  return pick;
+}
+function aiReact({u,v,arc,p}){
+  if(v.sh)return'flee';const z=sim(u,v,'a','front',arc),hold=p*worth(v,u,{w:z.l,l:z.w,brk:z.lost,lost:z.brk,da:z.db,db:z.da}),h=hdg(v.x-u.x,v.y-u.y),[dx,dy]=uv(h);
+  let safe=0;for(let r=5;r<=10;r++){const q=bx(v,{x:v.x+dx*r,y:v.y+dy*r,a:h});if(inB(q)&&E.charge(rg(bx(u),q),R_(u).cha,R_(u).swift).p<.5)safe++}
+  const flee=-(1-safe/6)*ptsU(v)-(safe/6)*ptsU(v)*(.2+.35*(1-E.P2D6(disOf(v)))),after=deci(v)?-ptsU(v):flee;return hold<after-10?'flee':'hold';
+}
+/* where a scoring unit wants to stand */
+function goal(u){
+  const s=u.s,T=P.turn,sc=R_(u).sc;if(!sc)return null;const mates=(u.dep?alive(s):P.U.filter(q=>q.s===s&&!q.dead)).filter(q=>R_(q).sc).sort((a,b)=>u.dep?a.x-b.x:a.r-b.r),i=mates.indexOf(u),n=mates.length,Y=y=>s?48-y:y;
+  if(P.prim===1)return[[14,Y(34)],[58,Y(34)],[16,Y(14)],[56,Y(14)],[24,Y(30)]][n<3?i:i===0?(T>1?2:0):i===n-1?(T>1?3:1):i%2]||[36,Y(34)];
+  if(P.prim===2)return T>=3?[u.x,Y(8)]:[u.x,Y(26)];
+  if(P.prim===3)return i<n/2?MARK[0]:MARK[2];if(P.prim===4)return MARK[1];
+  if(P.prim===5){if(P.skull)return P.skull;const c=P.clue.filter(t=>t.by===undefined).map(t=>TB()[t.i]).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));return c.length?[c[Math.min(i%2,c.length-1)].x,c[Math.min(i%2,c.length-1)].y]:MARK[1]}
+  return[u.x,Y(28)];
+}
+function posScore(u,p,k,ctx){
+  const R=R_(u),q=bx(u,p),me=ptsU(u);let danger_=0,chance_=0,near=99;
+  for(const f of ctx.foes){const t=f.b,c=Math.hypot(t.x-q.x,t.y-q.y);near=Math.min(near,c);if(c>30)continue;const d=rg(q,t);
+    if(!f.R.art&&!f.v.eng.length&&!f.v.sh&&seeArc(t,q)){const pr=E.charge(d,f.R.cha,f.R.swift).p;if(pr&&!opaque(t.x,t.y,q.x,q.y)){const z=sim(u,f.v,'b',arcOf(t,q).arc,'front'),g=pr*-Math.min(0,worth(u,f.v,z));danger_=Math.max(danger_,g)-0;ctx.sum=(ctx.sum||0)+g*.25;danger_+=g*.2}}
+    if(!R.art&&seeArc(q,t)){const pr=E.charge(d,R.cha,R.swift).p;if(pr&&!opaque(q.x,q.y,t.x,t.y)){const z=sim(u,f.v,'a','front',arcOf(q,t).arc);chance_=Math.max(chance_,pr*Math.max(0,worth(u,f.v,z)))}}}
+  let v=chance_*.55-danger_*.85;
+  if(ctx.goal){const D=Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y),w=P.turn>=2?1.5:1;v-=D*(P.prim===0?1.2:4)*w;if([3,4,5].includes(P.prim)&&D<(P.prim===4?8:5))v+=70*w;if(P.prim===2&&P.turn>=5&&crn(q).some(([x,y])=>zoneOf(1-u.s,x,y)))v+=140}
+  else v-=near*2.2;
+  if(!R.gun.length)v-=near*.8;
+  for(const g of R.gun){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const o=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean);if(o.length)v+=35+Math.max(...o.map(z=>shootEV(z)/R_(z.v).max*ptsU(z.v)))*.8}
+  if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;if(R.gen&&near<8)v-=5;
+  return v+Math.random()*3;
+}
+function aiMoveOne(u){
+  const R=R_(u),ctx={foes:alive(1-u.s).map(v=>({v,b:bx(v),R:R_(v)})),goal:goal(u)};if(!ctx.foes.length)return null;
+  const e=[...ctx.foes].sort((a,b)=>Math.hypot(a.v.x-u.x,a.v.y-u.y)-Math.hypot(b.v.x-u.x,b.v.y-u.y)),cand=[{x:u.x,y:u.y,a:u.a}];
+  for(const f of e.slice(0,3))cand.push({x:u.x,y:u.y,a:hdg(f.v.x-u.x,f.v.y-u.y)});
+  if(!R.art)for(let h=0;h<360;h+=20)for(const m of[.5,1,1.5,2]){const p={x:u.x+uv(h)[0]*R.mob*m*.97,y:u.y+uv(h)[1]*R.mob*m*.97};if(p.x<1||p.x>71||p.y<1||p.y>47)continue;const n=[...ctx.foes].sort((a,b)=>Math.hypot(a.v.x-p.x,a.v.y-p.y)-Math.hypot(b.v.x-p.x,b.v.y-p.y))[0];cand.push({...p,a:h});if(m<=1)cand.push({...p,a:hdg(n.v.x-p.x,n.v.y-p.y)})}
+  let b=null;for(const c of cand){const k=moveKind(u,c);if(!k)continue;const v=posScore(u,c,k.k,ctx);if(!b||v>b.v)b={p:c,k:k.k,c:k.c,v}}
+  return b;
+}
+/* value of a spell on a target, in points */
+function spellVal(o,v){
+  const S=o.S,s=o.u.s;if(S.t==='dmg'){const k='m'+[S.n,v.s,v.r,mods(v)].join('|');if(!SIM.has(k)){let a=0;for(let i=0;i<60;i++)a+=dmgSpell(S,v);SIM.set(k,a/60)}return SIM.get(k)/R_(v).max*ptsU(v)*1.1}
+  let g=0;for(const e of v.eng){const w=U_(e.id),f=w&&w.eng.find(z=>z.id===v.id);if(!f)continue;const who=v.chg?'a':w.chg?'b':'none',x=sim(v,w,who,e.f,f.f),y=sim(v,w,who,e.f,f.f,S.e);g+=worth(v,w,y)-worth(v,w,x)}
+  if(S.perm)g+=S.t==='hex'?-14:14;return S.t==='hex'?-g:g;
+}
+const thr=(cv,n,d,b)=>b?bcast(cv,n,d):cst(cv,n,d).through,BC=new Map();
+function bcast(cv,n,d){const k=cv*100+n*10+d;if(!BC.has(k)){let c=0;for(let i=0;i<1500;i++){let t=d6r();for(let j=1;j<n;j++)t+=1+Math.floor(Math.random()*3);if(t<cv)continue;let q=0;for(let j=0;j<d;j++)q+=d6r();if(!d||q<t)c++}BC.set(k,c/1500)}return BC.get(k)}
+function aiSpell(s){
+  const M=P.mg;if(M.pool<2)return null;let b=null;for(const o of spellOpts(s))for(const v of o.T){const g=spellVal(o,v);if(g<8)continue;for(let n=2;n<=Math.min(5,M.pool);n++){const d=Math.min(M.dis,Math.ceil(M.dis*.6)),q=thr(o.cv+(o.c.bound?1:3)*o.same,n,d,o.c.bound),x=g*q/Math.pow(n,.55);if(!b||x>b.x)b={o,v,n,x,g,q}}}return b&&b.x>3?b:null;
+}
+function aiDispel({o,v,tot}){
+  const D=P.mg.dis,g=spellVal(o,v),ok=n=>E.dispelChance(tot,n);if(!D||g<10)return 0;let n=1;while(n<D&&ok(n)<.6)n++;if(ok(n)<.25)return 0;if(P.mg.pool<2)return D;return g>45||n<=Math.ceil(D/2)?n:g>25&&n<=D*.7?n:0;
+}
+function aiShots(s){return alive(s).flatMap(u=>R_(u).gun.flatMap(g=>alive(1-s).map(v=>shootOpt(u,g,v)).filter(Boolean))).map(o=>({...o,ev:shootEV(o)/R_(o.v).max*ptsU(o.v)+shootEV(o)*2})).sort((a,b)=>b.ev-a.ev)}
+function runVal(u,h){/* is running on a good idea? */
+  const q=bx(u,{x:u.x,y:u.y,a:h}),[dx,dy]=uv(h),hit=runInto({...q},alive(1-u.s).filter(v=>!v.sh&&!u.eng.some(e=>e.id===v.id)).map(v=>({...bx(v),v})),TB());
+  if(hit.k==='unit'&&hit.s<=8){const z=sim(u,hit.u.v,'a','front',arcOf(q,hit.u).arc);return worth(u,hit.u.v,z)>0}
+  const end=bx(u,{x:u.x+dx*7,y:u.y+dy*7,a:h}),safe=q=>!alive(1-u.s).some(v=>!v.sh&&!v.eng.length&&!R_(v).art&&seeArc(bx(v),q)&&Pd2(rg(bx(v),q),v)>.5&&worth(u,v,sim(u,v,'b',arcOf(bx(v),q).arc,'front'))<-60);return safe(end)||!safe(q);
+}
+const Pd2=(d,u)=>E.charge(d,R_(u).cha,R_(u).swift).p;
+async function aiChoose(s,k,d){
+  if(k==='react')return aiReact(d);
+  if(k==='redirect'){const b=d.alt.map(o=>({o,g:o.p*chv(o).g})).sort((a,b)=>b.g-a.g)[0];return b.g>10?b.o:null}
+  if(k==='dispel')return aiDispel(d);
+  if(k==='pursue')return R_(d.u).x&&(Math.random()<.9||runVal(d.u,d.h));
+  if(k==='overrun')return runVal(d.u,d.h);
+  if(k==='pivot'){const e=alive(1-s).filter(v=>!v.sh).sort((a,b)=>rg(bx(d.u),bx(a))-rg(bx(d.u),bx(b)))[0];if(!e)return null;const h=hdg(e.x-d.u.x,e.y-d.u.y);return turn(h,d.u.a)>60?h:null}
+  if(k==='skull')return MARK.map(m=>[m,alive(s).filter(scoring).reduce((a,u)=>a-Math.hypot(u.x-m[0],u.y-m[1]),0)]).sort((a,b)=>b[1]-a[1])[0][0];
+  return null;
+}
+actors[1]={
+  charge:async s=>{for(const o of aiCharges(s)){if(o.u.dead||o.v.dead||o.u.ch)continue;await declare(o)}},
+  move:async s=>{const L=alive(s).filter(u=>canAct(u)&&!u.did&&!u.mv).sort((a,b)=>(R_(b).cha-R_(a).cha)||a.y-b.y);for(const u of L){if(u.dead)continue;const b=aiMoveOne(u);await pause();if(!b||b.k==='none')continue;const D=Math.hypot(b.p.x-u.x,b.p.y-u.y);await doMove(u,b.p,b.k);if(!u.dead)await say({t:b.k,x:`${nmU(u)} ${D>.3?num(D)+'″ ilerledi':'döndü'}.`,ids:[u.id]},450)}},
+  magic:async s=>{const M=P.mg;await say({t:'Flux kartı: '+M.f,x:`${s?'Onun':'Senin'} ${M.pool} zarı var, ${s?'senin':'onun'} ${M.dis} dispel zarı${s?'n':''}.`},900);for(let i=0;i<8;i++){const b=aiSpell(s);if(!b)break;await castSpell(b.o,b.v,b.n)}},
+  shoot:async s=>{for(let i=0;i<14;i++){const o=aiShots(s)[0];if(!o||o.ev<.5)break;await fire(o)}}
+};
+let pause=async()=>{};
+/* deployment: put a unit opposite something it beats, guns behind, room for the flanks */
+function aiPlace(s,u){
+  const R=R_(u),foes=alive(1-s),fr=alive(s);let b=null;
+  for(let i=0;i<220;i++){const x=rnd(3,69),yy=Math.random()*24+.4,y=s?yy:48-yy,p={x,y,a:s?180:0},q=bx(u,p);if(!crn(q).every(([a,c])=>zoneOf(s,a,c))||TB().some(t=>BLK(t)&&hits(q,t,1))||fr.some(v=>ov(q,bx(v),1.2)))continue;
+    const f=foes.filter(v=>!R_(v).art).sort((a,c)=>Math.abs(a.x-x)-Math.abs(c.x-x))[0];let v=Math.random()*20+(R.art?-yy:yy)*2.2;
+    if(f&&!R.art&&Math.abs(f.x-x)<10)v+=Math.max(-60,Math.min(60,worth(u,f,sim(u,f,'a'))*.12));
+    if(fr.length)v-=fr.reduce((a,c)=>a+(Math.abs(c.x-x)<7?14:0),0)+Math.max(0,Math.min(...fr.map(c=>Math.abs(c.x-x)))-14)*3;
+    if(R.sc){const g=goal(u);if(g)v-=Math.abs(g[0]-x)*.7}v-=Math.abs(x-36)*.25;if(rough(q,'FW').length)v-=16;
+    if(R.gun.length&&TB().some(t=>OPQ(t)&&crossT(t,x,y,x,24)))v-=25;
+    if(!b||v>b.v)b={p,v}}
+  return b&&b.p;
+}
+function aiDeployNext(s){
+  const L=P.U.filter(u=>u.s===s&&!u.dep&&!u.dead).sort((a,b)=>ptsU(a)-ptsU(b));if(!L.length)return null;const u=L[Math.min(L.length-1,rnd(0,1))],p=aiPlace(s,u);if(!p){u.dead=1;u.how='none';return u}Object.assign(u,p);u.dep=1;return u;
+}
+/* legal secondary targets, dearest first */
+function secPool(s,i){
+  const T=P.U.filter(u=>u.s!==s),by=l=>[...l].sort((a,b)=>R_(b).pts-R_(a).pts),fill=(l,n)=>l.length>=n?l.slice(0,n):[...l,...by(T.filter(u=>!l.includes(u)))].slice(0,n);
+  if(i===0)return{n:2,pool:T.filter(u=>!R_(u).solo)};if(i===1)return{n:2,fix:fill(by(T.filter(u=>R_(u).sc)),2)};if(i===2)return{n:2,fix:fill(by(T.filter(u=>!R_(u).sc)),2)};
+  if(i===3)return{n:2,pool:T.filter(u=>R_(u).solo||R_(u).comps.length>1),ch:1};if(i===4)return{n:0,fix:T.filter(u=>R_(u).sc||R_(u).bsb)};return{n:1,pool:P.U.filter(u=>u.s===s&&!R_(u).art),own:1};
+}
+const soft=(s,u)=>{const L=P.U.filter(q=>q.s===s&&!R_(q).art);return Math.max(...L.map(q=>{const z=sim(q,u,'a');return z.brk*.7+z.db/R_(u).max*.3}))};
+function secPick(s,i){const q=secPool(s,i);if(q.fix)return q.fix.map(u=>u.id);
+  if(q.own)return[[...q.pool].map(u=>[u,P.U.filter(v=>v.s!==s&&R_(v).sc).reduce((a,v)=>a+sim(u,v,'a').brk,0)]).sort((a,b)=>b[1]-a[1])[0][0].id];
+  return[...q.pool].map(u=>[u,soft(s,u)]).sort((a,b)=>b[1]-a[1]).slice(0,q.n).map(x=>x[0].id)}
+function secEase(s,i){const ids=secPick(s,i),p=ids.map(id=>i===5?.45:.65*soft(s,U_(id)));if(i===0)return(p[0]||0)*(p[1]||0);if(i===4)return atLeast3(p);if(i===5){const u=U_(ids[0]);return .35+.4*Math.max(...P.U.filter(v=>v.s!==s&&R_(v).sc).map(v=>sim(u,v,'a').brk),0)}return 1-p.reduce((a,x)=>a*(1-x),1)}
+/* ================= the game on screen ================= */
+const PU={sel:null,gh:null,pr:null,ev:null,gen:0,busy:false,zoom:store.get('t9a-pzoom',0),fast:store.get('t9a-pfast',0),undo:null,tab:null,sp:null,tg:null,n:3,info:null,home:{m:-1,t:-1,p:-1}};
+const never=()=>new Promise(()=>{}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const psave=()=>{if(P)store.set('t9a-play',P)};
+const mkTer=(m,f)=>MAPS[m].t.map(t=>f?{...t,x:72-t.x,y:48-t.y}:{...t});
+function pload(){const q=store.get('t9a-play',null);if(!q||!q.U||q.opp!==oppId)return false;P=q;buildRoster();P.U=P.U.filter(u=>ROS[u.s][u.r]);SC_.clear();SIM.clear();for(const id of P.gone||[]){const u=U_(id);if(u)ROS[u.s][u.r]={...R_(u),wiz:null}}P.save=psave;PU.gen++;PU.run=false;PU.busy=false;PU.pr=PU.ev=PU.sel=PU.gh=null;return true}
+say=async(e,ms)=>{
+  const g=PU.gen;PU.ev=e;PU.ack=null;const hold=ms===undefined||PU.fast===2&&ms>500;playDraw();if(ms===0)return;
+  if(hold)await new Promise(r=>{PU.ack=r;playDraw()});else await Promise.race([wait(ms*(PU.fast===1?.55:1.7)),new Promise(r=>PU.skip=r)]);
+  PU.ack=null;if(g!==PU.gen)return never();
+};
+pause=async()=>{await wait(0)};
+choose=async(s,k,d)=>{
+  if(s===1||P.auto)return aiChoose(s,k,d);const g=PU.gen;let q;
+  const nm=u=>nmU(u);
+  if(k==='react'){const z=sim(d.u,d.v,'a','front',d.arc),ai=aiReact(d);q={t:`${nm(d.u)} sana charge diyor`,x:`Hedef ${nm(d.v)}, ${ARC[d.arc]} geliyor. Mesafe ${num(d.d)}″, tutma ihtimali %${pct(d.p)}. Tutarsa ilk turu %${pct(z.l)} sen, %${pct(z.w)} o kazanır.`,o:[['hold','Hold!'],['flee','Flee!']],hint:ai==='flee'?'Flee: burada kalmak kaçmaktan pahalı.':'Hold: karşılamak kaçmaktan iyi.',ids:[d.u.id,d.v.id],after:v=>note(v!==ai,`${R_(d.v).b}, ${R_(d.u).b} charge’ına ${v==='flee'?'Flee':'Hold'} dedi. Bot ${ai==='flee'?'Flee':'Hold'} derdi.`)}}
+  if(k==='redirect')q={t:'Hedefin kaçtı',x:`${nm(d.v)} kaçtı. Redirect Test’i (Dis ${disOf(d.u)}, %${pct(E.P2D6(disOf(d.u)))}) geçersen başka hedefe dönebilirsin.`,o:[...d.alt.map(o=>[o,`${R_(o.v).b}: %${pct(o.p)}`]),[null,'Eski hedefi kovala']],ids:[d.u.id]};
+  if(k==='dispel'){const D=P.mg.dis,ai=aiDispel(d);q={t:`${d.o.S.n}: dispel eder misin?`,x:`${nm(d.o.u)} → ${nm(d.v)}. Casting Roll <b>${d.tot}</b>, senin ${D} zarın var. ${d.o.S.d}`,row:1,o:[...Array(D)].map((_,i)=>[i+1,`${i+1} zar<small>%${pct(E.dispelChance(d.tot,i+1))}</small>`]).filter(([n])=>E.dispelChance(d.tot,n)>.02).concat([[0,'Bırak geçsin']]),hint:ai?`${ai} zar atardım.`:'Bunu bırakır, zarı saklardım.',ids:[d.v.id]}}
+  if(k==='pursue')q={t:'Kovalayalım mı?',x:`${nm(d.b)} kırıldı ve ${d.b.fd.r}″ kaçıyor. ${nm(d.u)} D6 + 4${R_(d.u).swift?' (Swiftstride: iki zarın iyisi)':''} atar; ${d.b.fd.r} ve üstü yakalar: %${pct(D64(R_(d.u).swift).reduce((a,[r,p])=>a+(r>=d.b.fd.r?p:0),0))}.`,o:[[true,'Kovala'],[false,'Yerinde kal']],hint:runVal(d.u,d.h)?'Kovala: sonrası da güvenli görünüyor.':'Yakalarsan puan tam gelir, ama kovalayınca açıkta kalabilirsin.',ids:[d.u.id,d.b.id]};
+  if(k==='overrun')q={t:'Overrun yapalım mı?',x:`${nm(d.u)} temasta düşmanı kalmadı. D6 + 4″ dümdüz ilerleyebilir.`,o:[[true,'Overrun'],[false,'Yerinde kal']],hint:runVal(d.u,d.h)?'Overrun iyi: önü ya iyi bir hedef ya da güvenli.':'Kal: ileride charge yersin.',ids:[d.u.id]};
+  if(k==='pivot'){const h=await aiChoose(s,k,d);if(h===null)return null;q={t:'Post-Combat Pivot',x:`${nm(d.u)} serbest. En yakın düşmana dönebilir, ama dönerse bir sonraki Player Turn’de charge edemez.`,o:[[h,'Düşmana dön'],[null,'Olduğu gibi kal']],ids:[d.u.id]}}
+  if(k==='skull')q={t:'Skull nerede olsun?',x:'En çok Clue Token sende, marker’ı sen seçiyorsun. Oyun sonunda 6″ içinde en çok Scoring’i olan kazanır.',o:MARK.map((m,i)=>[m,['Solda','Merkezde','Sağda'][i]])};
+  const v=await new Promise(r=>{PU.pr={...q,r};playDraw();const c=$('#pcard');if(c)c.scrollIntoView({block:'nearest'})});PU.pr=null;if(g!==PU.gen)return never();q.after&&q.after(v);return v;
+};
+const note=(c,t)=>{if(c)P.led.push([P.turn,t])};
+const myPhase=()=>{const g=PU.gen;PU.sel=PU.gh=PU.sp=PU.tg=PU.undo=null;PU.ev=null;return new Promise(r=>{PU.next=()=>{PU.next=null;if(g===PU.gen)r()};playDraw()})};
+actors[0]={
+  charge:async()=>{await myPhase();const ai=aiCharges(0).filter(o=>!P.U.some(u=>u.id===o.u.id&&u.ch));for(const o of ai.slice(0,2))if(o.ev>60)note(1,`${R_(o.u).b} → ${R_(o.v).b} charge’ını yapmadın (%${pct(o.p)} tutar, ilk turu %${pct(o.z.w)} kazanırdın).`)},
+  move:()=>myPhase(),magic:async()=>{const M=P.mg;if(!M.open){const g=PU.gen,D=[...P.flux[0],M.f].sort();await new Promise(r=>{PU.pr={t:'Magic Phase',x:`Flux destende ${D.length} kart var: ${D.join(', ')}. Çıkan sayı ikinizin de zarı olur; sana ayrıca +1${M.ch?` ve Channel ${M.ch}`:''} gelir.`,o:[[1,'Flux kartı aç']],r};playDraw()});PU.pr=null;if(g!==PU.gen)return never();M.open=1;psave();await say({t:`Flux kartı: ${M.f}`,x:`Senin <b>${M.pool}</b> zarın, onun <b>${M.dis}</b> dispel zarı var.`,d:[...Array(Math.min(M.f,6))].map(()=>6).slice(0,0)},700)}await myPhase()},shoot:async()=>{await myPhase();const o=aiShots(0)[0];if(o&&o.ev>6)note(1,`${R_(o.u).b} atış yapmadı (${R_(o.v).b} hedefi açıktı).`)}};
+async function act(f){if(PU.busy)return;PU.busy=true;const g=PU.gen;try{await f()}catch(e){PU.err=e.message;console.error(e)}if(g!==PU.gen)return;PU.busy=false;psave();playDraw()}
+function runGame(){if(PU.run||!P||P.stage!=='play'||P.over)return;PU.run=true;const g=PU.gen;playOn().then(()=>{if(g!==PU.gen)return;PU.run=false;P.stage='end';PU.ev=null;psave();playDraw();scrollTo(0,0)}).catch(e=>{console.error(e);PU.err=e.message;PU.run=false;playDraw()})}
+/* ---------- before the first turn ---------- */
+function newPlay(){
+  buildRoster();SC_.clear();SIM.clear();const h=PU.home,pick=(v,n)=>v<0?rnd(0,n-1):v,m=pick(h.m,16);
+  P={v:1,opp:oppId,on:sel_name(),stage:'setup',m,dz:[h.t<0,h.p<0],t:pick(h.t,6),prim:pick(h.p,6),s3:shuffle([0,1,2,3,4,5]).slice(0,3).sort(),flip:0,v:rnd(0,1),sp:[0,2],ter:mkTer(m,0),U:ROS.flatMap((l,s)=>l.map((_,r)=>newU(s,r))),turn:1,half:0,ph:0,first:0,act:0,sec:[-1,-1],mk:[[],[]],prove:[],log:[],led:[],flux:[[...FLUX],[...FLUX]],store:[0,0],cnt:[0,0],fx:[],clue:[],lost:[],save:psave};
+  P.clue=P.ter.map((t,i)=>({i,k:t.k})).filter(t=>!'BK'.includes(t.k)).map(t=>({i:t.i}));PU.gen++;PU.run=PU.busy=false;PU.ev=PU.pr=PU.sel=PU.gh=PU.info=null;psave();
+}
+function setRole(def){/* def: 1 when I defend */
+  P.def=def;if(P.t===5)P.v=def;if(def)P.stage='side';else{P.flip=rnd(0,1);P.ter=mkTer(P.m,P.flip);if(P.t!==5)P.v=rnd(0,1);P.sp=shuffle([0,1,2]).slice(0,2);P.stage=P.t===2?'side':'sec';botSec()}psave();
+}
+function botSec(){const L=P.s3.filter(i=>i!==P.sec[0]),b=L.map(i=>[i,secEase(1,i)+Math.random()*.1]).sort((a,b)=>b[1]-a[1])[0][0];P.sec[1]=b;P.mk[1]=secPick(1,b)}
+function botFirst(){const g=s=>P.U.filter(u=>u.s===s).reduce((a,u)=>a+R_(u).gun.reduce((x,k)=>Math.max(x,k.rng),0),0);P.first=chance(.6)===g(1)>g(0)?1:0}
+function deployTurn(){/* the bot answers until it is my turn or everything stands */
+  const left=s=>P.U.filter(u=>u.s===s&&!u.dep&&!u.dead).length;P.dn=(P.dn||0)+1;
+  if(P.fin===undefined&&!left(0))P.fin=0;
+  if(left(1)){const n=left(0)?(left(1)>left(0)+2?2:1):99;for(let i=0;i<n&&left(1);i++)aiDeployNext(1);if(P.fin===undefined&&!left(1)){P.fin=1;botFirst()}}
+  if(!left(0)&&!left(1)){if(P.fin===0)P.stage='first';else P.stage='van',vanSetup()}
+}
+const third=(u,s)=>{const k=P.sp[s];return crn(bx(u)).every(([x])=>x>=k*24&&x<=k*24+24)};
+function vanSetup(){
+  P.van=P.U.filter(u=>u.dep&&P.t===2&&third(u,u.s)&&!R_(u).art).map(u=>u.id);
+  if(!P.def){const u=alive(1).filter(u=>R_(u).comps.length===1&&!R_(u).art).sort((a,b)=>R_(b).sc-R_(a).sc||b.y-a.y)[0];if(u&&!P.van.includes(u.id))P.van.push(u.id)}
+  for(const id of P.van){const u=U_(id);if(!u||!u.s)continue;for(let d=2.9;d>.4;d-=.5){const p={x:u.x,y:u.y+d,a:u.a};if(moveKind(u,p,3)&&alive(0).every(v=>rg(bx(u,p),bx(v))>=6)){Object.assign(u,p);break}}}
+  P.van=P.van.filter(id=>id<100);PU.sel=null;
+}
+const vanOK=u=>u.s===0&&!u.vd&&(P.van.includes(u.id)||P.def&&!P.vg&&R_(u).comps.length===1&&!R_(u).art);
+/* ---------- board ---------- */
+function pboard(){
+  const st=P.stage,dep=['side','sec','deploy'].includes(st),sel=PU.sel&&U_(PU.sel),hi=(PU.pr&&PU.pr.ids)||(PU.ev&&PU.ev.ids)||[],zp=dep||st==='van'?[zonePath(P.t,P.v,true),zonePath(P.t,P.v,false)]:null;
+  const un=(u,p,g)=>{const q=bx(u,p),R=R_(u),w=q.o.w,d=q.o.d,on=!g&&(PU.sel===u.id||hi.includes(u.id));return`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})"${g?' opacity=".75"':''}><rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx=".4" fill="${u.s?'#b8231b':'#1b3fd0'}"${u.sh?' fill-opacity=".45"':''} stroke="${on?'#ffcf3f':'#fff'}" stroke-width="${on?.75:.3}"${u.sh?' stroke-dasharray=".7 .5"':''}/><rect x="${-w/2+.3}" y="${-d/2+.25}" width="${w-.6}" height=".6" fill="#fff"/><g transform="rotate(${-q.a}) translate(-1.05 -1) scale(.088)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${KIND[R.k]}</g>${u.ch?`<path d="M0 ${-d/2-.4}v-2m-.9.9.9-1 .9 1" stroke="${u.s?'#b8231b':'#1b3fd0'}" stroke-width=".5" fill="none"/>`:''}</g>`};
+  let o='';
+  if(P.prim===1)o+='<path d="M36 0V48M0 24H72" stroke="#1b1220" stroke-width=".18" stroke-dasharray="1.2 .8" opacity=".6"/>';if([1,4].includes(P.prim))o+='<circle cx="36" cy="24" r="9" fill="#5b2ca0" fill-opacity=".1" stroke="#5b2ca0" stroke-width=".25" stroke-dasharray="1 .7"/>';
+  if(P.prim===3)for(const[x,y]of[MARK[0],MARK[2]])o+=`<circle cx="${x}" cy="${y}" r="6" fill="#5b2ca0" fill-opacity=".12" stroke="#5b2ca0" stroke-width=".25" stroke-dasharray="1 .7"/><circle cx="${x}" cy="${y}" r=".8" fill="#5b2ca0"/>`;
+  if(P.prim===5){for(const[x,y]of P.skull?[P.skull]:MARK)o+=`<circle cx="${x}" cy="${y}" r="${P.skull?6:1}" fill="#5b2ca0" fill-opacity="${P.skull?.14:.9}" stroke="#5b2ca0" stroke-width=".25"/>`;for(const c of P.clue)if(c.by===undefined&&P.turn<=6){const t=P.ter[c.i];o+=`<circle cx="${t.x}" cy="${t.y}" r="1" fill="#ffcf3f" stroke="#1b1220" stroke-width=".2"/>`}}
+  const cone=(q,c)=>`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})">${[-1,1].map(a=>`<path d="M${a*q.o.w/2} ${-q.o.d/2}l${a*13} -13" stroke="${c}" stroke-width=".25" stroke-dasharray=".9 .6"/>`).join('')}</g>`;
+  let ex='';
+  if(sel&&!sel.dead&&sel.dep&&st==='play'){ex+=cone(bx(sel,PU.gh),sel.s?'#b8231b':'#1b3fd0');
+    if(P.ph===1&&PU.next&&!sel.s&&canAct(sel)&&!sel.mv&&!sel.did){const m=R_(sel).mob;ex+=`<circle cx="${sel.x}" cy="${sel.y}" r="${m}" fill="none" stroke="#1b3fd0" stroke-width=".25"/>${R_(sel).art?'':`<circle cx="${sel.x}" cy="${sel.y}" r="${2*m}" fill="none" stroke="#1b3fd0" stroke-width=".25" stroke-dasharray="1 .7"/>`}`}
+    if(P.ph===0&&PU.next&&!sel.s)for(const c of chargeOpts(sel))ex+=`<path d="M${sel.x} ${sel.y}L${c.v.x} ${c.v.y}" stroke="#1b1220" stroke-width=".3" stroke-dasharray="1 .6"/>`}
+  if(sel&&PU.gh)ex+=un(sel,PU.gh,true);
+  if(PU.ev&&PU.ev.shot){const[a,b]=PU.ev.shot.map(U_);if(a&&b)ex+=`<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#ff9d00" stroke-width=".5" stroke-dasharray="1.2 .6"/>`}
+  const L=P.U.filter(u=>u.dep&&!u.dead),bl=L.map(u=>{const q=bx(u),r=q.a*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));return{q:{x:q.x,y:q.y,o:{b:R_(u).b+(R_(u).n0>1?' '+mods(u):R_(u).max>1?' '+u.hp+'♥':''),w:q.o.w*c+q.o.d*s,d:q.o.w*s+q.o.d*c}},me:!u.s}});
+  return`<svg id="pbd" viewBox="0 0 72 48" role="img" aria-label="${MAPS[P.m].n}, senin kenarın altta"><rect width="72" height="48" fill="#dcc995"/>${zp?`<path d="${zp[1]}" fill="#c92c23" opacity=".3"/><path d="${zp[0]}" fill="#2450e0" opacity=".38"/>`:''}${zp&&P.t===2?[0,1].map(s=>`<rect x="${P.sp[s]*24}" y="${s?0:39}" width="24" height="9" fill="${s?'#c92c23':'#2450e0'}" opacity=".3"/>`).join(''):''}${P.ter.map(terSvg).join('')}${o}${P.fx.map(([x,y])=>`<path d="M${x-1} ${y-1}l2 2m0-2-2 2" stroke="#1b1220" stroke-width=".5"/>`).join('')}${ex}${L.map(u=>un(u)).join('')}${labels(bl).map(l=>`<text x="${l.x}" y="${l.y}" text-anchor="middle" class="${l.me?'lm':'lf'}" style="font-size:${PU.zoom?1.5:1.8}px">${l.t}</text>`).join('')}</svg>`;
+}
+/* ---------- small cards ---------- */
+const B=(a,l,c='',dis=0)=>`<button type="button" class="btn ${c}" data-pa="${a}"${dis?' disabled':''}>${l}</button>`,C=(a,l,on,dis)=>`<button type="button" data-pa="${a}" aria-pressed="${!!on}"${dis?' disabled':''}>${l}</button>`;
+const dice_=(l)=>l&&l.length?`<div class="dcs">${l.map((v,i)=>die([Math.min(6,Math.max(1,v)),1],i)).join('')}</div>`:'';
+function evCard(){
+  const e=PU.ev;if(!e)return'';let h=`<div class="card pev ${e.c||''}" id="pcard" aria-live="polite"><h3>${e.t}</h3>`;
+  if(e.t==='Combat'){h+=`<div class="csc"><div><small>${e.vs[0]}</small><b class="me">${e.sc[0]}</b></div><div><small>${e.vs[1]}</small><b class="foe">${e.sc[1]}</b></div></div>${e.lines.map(l=>`<div class="cl"><b class="${l.me?'me':'foe'}">${esc(l.n)}${l.k?' · '+l.k:''}</b><span>Agi ${l.agi}: ${l.q} ${l.k&&l.k!=='binek'?'hit':'atak'} → ${l.h} hit → ${l.w} wound → ${l.hp} HP</span></div>`).join('')}<div class="line" style="margin-top:8px">${e.lost.map(([n,m,l,a,h1])=>`<b class="${m?'me':'foe'}">${n}</b> −${l} HP${a-l<=0?' (yok oldu)':h1>1?'':` (${Math.max(0,a-l)} kaldı)`}`).join(' · ')}</div><details class="more"><summary>Combat Score</summary>${e.det.map((d,t)=>`<div class="line"><b class="${t?'foe':'me'}">${e.vs[t]}:</b> ${d.map(x=>`${x[0]} +${x[1]}`).join(', ')||'0'}</div>`).join('')}</details>`}
+  else h+=`<div class="line">${e.x}</div>${dice_(e.d)}`;
+  return h+(PU.ack?B('ack','Devam','main'):'')+'</div>';
+}
+const prCard=()=>{const q=PU.pr;return`<div class="card pev" id="pcard"><h3>${q.t}</h3><div class="line">${q.x}</div>${PU.hint&&q.hint?`<div class="line"><b>İpucu:</b> ${q.hint}</div>`:''}${q.row?`<div class="prow">${q.o.slice(0,-1).map(([,l],i)=>`<button type="button" data-pa="pr|${i}">${l}</button>`).join('')}</div>${B('pr|'+(q.o.length-1),q.o.at(-1)[1])}`:q.o.map(([,l],i)=>B('pr|'+i,l,i?'':'main')).join('')}${q.hint&&!PU.hint?B('hint','İpucu'):''}</div>`};
+function uCard(u){
+  const R=R_(u),x=R.x,s=sideU(u),EF={living:'Living Steel',iron:'Word of Iron',swords:'Flaming Swords',tin:'Corruption of Tin',curse:'Curse of Nezibkesh',weight:'Weight of Judgement',holy:'Holy Affliction',blood:'Blood Curse',glory:'Hand of Glory',light:'Light of Faith'};
+  return`<div class="card pi"><button type="button" class="px" data-pa="desel" aria-label="Kapat">✕</button><h3 class="${u.s?'foe':'me'}">${esc(R.n)}</h3><div class="k">${R.n0>1?`${mods(u)}/${R.n0} model · `:''}${u.hp}/${R.max} HP · ${R.pts} puan${R.sc?' · Scoring':''}${u.sh?' · <b class="foe">Shaken</b>':''}${u.eng.length?' · combat’ta':''}</div><div class="st">${['HP','Def','Res','Arm','Dis'].map((l,j)=>stat(l,j===3?need(s.arm):[R.h1,s.def,s.res,0,s.dis][j])).join('')}</div>${x.p&&!R.art?`<div class="st">${['Att','Off','Str','AP','Agi'].map((l,i)=>stat(l,x.p[i])).join('')}</div>`:''}<div class="tg"><span>${WEAP[x.weapon]||x.weapon}</span><span>Cha ${R.cha}″</span><span>Mob ${R.mob}″</span>${R.gun.map(g=>`<span>${g.n} ${g.rng}″</span>`).join('')}${u.eff.map(e=>`<span class="${e[1]?'foe':'me'}">${EF[e[0]]||e[0]}</span>`).join('')}</div>${R.comps.length>1?`<div class="k" style="margin-top:8px">İçinde: ${R.comps.slice(1).map(c=>esc(c[0])).join(', ')}</div>`:''}<details class="more"><summary>Kurallar</summary><p class="k">${x.rules||''}</p></details></div>`;
+}
+const dang=(u,p,k)=>{const R=R_(u),q=bx(u,p);let t='';if(k==='March'){const L=TB().filter(t=>(t.k==='R'||t.k==='F'&&R.x.x.mounted||t.k==='W'&&(R.x.x.metal||R.x.d[5]<=3))&&[0,.25,.5,.75,1].some(f=>hits({...q,x:u.x+(p.x-u.x)*f,y:u.y+(p.y-u.y)*f,o:{w:q.o.w,d:.6}},t)));if(L.length)t+=` <b class="foe">Dangerous:</b> ${L.map(t=>TER[t.k][0]).join(', ')} içinden March ederse ${Math.ceil(mods(u)/2)*Math.max(1,R.x.d[5])} zar, her 6 bir HP.`}if(rough(q,'FW').length)t+=' Burada Rank Bonus’u sayılmaz.';if(R.art)t+=' <b class="foe">Emplacement:</b> dönerse bile bu tur atamaz. Zaten her yönü görür.';return t};
+/* who can reach a spot next turn, and what I reach from there */
+function spot(u,p){
+  const q=bx(u,p),t=alive(1).filter(v=>!v.sh&&!v.eng.length&&!R_(v).art&&seeArc(bx(v),q)).map(v=>{const pr=Pd2(rg(bx(v),q),v),arc=arcOf(bx(v),q).arc;return{v,pr,arc}}).filter(x=>x.pr>0).map(x=>({...x,z:sim(u,x.v,'b',x.arc,'front')})).sort((a,b)=>b.pr*b.z.l-a.pr*a.z.l),
+    m=R_(u).art?[]:alive(1).filter(v=>seeArc(q,bx(v))).map(v=>({v,pr:Pd2(rg(q,bx(v)),u),arc:arcOf(q,bx(v)).arc})).filter(x=>x.pr>0).map(x=>({...x,z:sim(u,x.v,'a','front',x.arc)})).sort((a,b)=>b.pr*b.z.w-a.pr*a.z.w);
+  const row=(x,me)=>`<div class="mu"><span>${R_(x.v).b}<small>${ARC[x.arc]}, tutarsa sen %${pct(me?x.z.w:x.z.w)} kazanırsın</small></span><b class="${me?'me':'foe'}">%${pct(x.pr)}</b></div>`;
+  return`<div class="mn">Burada sana charge edebilir</div>${t.length?t.slice(0,4).map(x=>row(x)).join(''):'<div class="line">Kimse yetişemez.</div>'}<div class="mn" style="margin-top:10px">Sonraki tur buradan sen</div>${m.length?m.slice(0,4).map(x=>row(x,1)).join(''):'<div class="line">Menzilde hedef yok.</div>'}`;
+}
+const goalTxt=()=>{const[a,b]=primNow(),h=holdNow();return P.prim===0?`Kayıp Scoring: sen ${b}, o ${a}`:P.prim===2?`Breakthrough: sen ${a}, o ${b}`:P.prim===5?(P.skull?`Skull’da: sen ${a}, o ${b}`:`Token: sen ${P.cnt[0]}, o ${P.cnt[1]}`):`Counter ${P.cnt[0]} – ${P.cnt[1]}${h?`, şu an ${h[0]} – ${h[1]}`:''}`};
+/* ---------- my actions per phase ---------- */
+function phaseUI(){
+  const u=PU.sel&&U_(PU.sel),mine=u&&!u.s&&!u.dead?u:null;let h='';
+  if(P.ph===0){
+    const can=alive(0).filter(x=>chargeOpts(x).length),dec=alive(0).filter(x=>x.ch);
+    h+=`<p class="sub">Charge edecek birliğe dokun, hedefini seç. Hepsini ilan edince zarlar atılır.</p><div class="chips">${can.map(x=>C('sel|'+x.id,R_(x).b,PU.sel===x.id)).join('')||'<span class="k">Menzilinde hedef olan birlik yok.</span>'}</div>`;
+    if(dec.length)h+=`<div class="line">İlan ettiğin: ${dec.map(x=>`<b>${R_(x).b}</b> → ${U_(x.ch.id)?R_(U_(x.ch.id)).b:''}`).join(', ')}</div>`;
+    if(mine){const L=chargeOpts(mine).map(o=>({...o,...chv(o)})).sort((a,b)=>b.p*b.g-a.p*a.g);h+=L.map(o=>`<div class="card"><h3>${nmU(o.v)}</h3><div class="mu"><span>Charge tutar<small>${num(o.d)}″, ${o.need<=1?'her zar':o.need+'+'}, ${ARC[o.arc]}</small></span><b>%${pct(o.p)}</b></div><div class="mu"><span>Tutarsa ilk turu kazanma<small>Hedef dağılır %${pct(o.z.brk)}, sen dağılırsın %${pct(o.z.lost)}</small></span><b class="${o.z.w>=.5?'me':'foe'}">%${pct(o.z.w)}</b></div>${B('chg|'+o.v.id,'Charge!','main')}</div>`).join('')}
+    h+=B('next',dec.length?'Charge zarlarını at':'Charge yok, devam','main');
+  }
+  if(P.ph===1){
+    const L=alive(0).filter(x=>canAct(x)&&!x.did&&!x.mv);
+    h+=`<p class="sub">Birliğini seç, haritada gideceği yere dokun. Düz çember Advance, kesik çember March (atış yapamaz).</p><div class="chips">${L.map(x=>C('sel|'+x.id,R_(x).b,PU.sel===x.id)).join('')||'<span class="k">Hareket edecek birlik kalmadı.</span>'}</div>`;
+    if(mine&&L.includes(mine)){const g=PU.gh||mine,k=PU.gh?moveKind(mine,PU.gh):{k:'none',c:0};
+      h+=`<div class="card"><h3>${nmU(mine)}</h3><div class="line">${!PU.gh?'Haritada bir yere dokun ya da oklarla oynat.':k?k.k==='none'?'Yerinde.':`<b>${k.k}</b>, ${num(k.c)}″ harcar${k.k==='March'?': bu tur atış yok':''}.${dang(mine,PU.gh,k.k)}`:'<b class="foe">Oraya gidemez:</b> mesafe, açı ya da yer uygun değil.'}</div><div class="nud">${[['0,-1','↑','Yukarı'],['0,1','↓','Aşağı'],['-1,0','←','Sola'],['1,0','→','Sağa'],['r,-15','⟲','Sola dön'],['r,15','⟳','Sağa dön']].map(([a,l,t])=>`<button type="button" data-pa="nud|${a}" aria-label="${t}">${l}</button>`).join('')}</div><div class="chips" style="margin-top:8px">${C('face','En yakın düşmana dön')}${C('ghint','Bot nereye koyardı?')}</div>${PU.gh?B('mvok','Buraya koy','main',!k||k.k==='none'):''}${spot(mine,g)}</div>`}
+    h+=(PU.undo?B('undo','Son hareketi geri al'):'')+(L.length?B('rest','Kalanları bot oynatsın'):'')+B('next','Hareketi bitir','main');
+  }
+  if(P.ph===2){
+    const M=P.mg,O=spellOpts(0).filter((o,i,a)=>a.findIndex(z=>z.c.k===o.c.k)===i);
+    h+=`<div class="score"><div><b>${M.pool}</b>zarın</div><div><b>${M.dis}</b>onun dispel’i</div><div><b>${M.f}</b>flux kartı</div></div><p class="sub">Kart ${M.f} + 1 + Channel ${M.ch}${M.st?` + saklanan ${M.st}`:''}. Destende kalan: ${P.flux[0].join(', ')||'yok'}.</p>`;
+    if(M.pool>=2)h+=O.map(o=>{const on=PU.sp===o.c.k;let q='';if(on){const v=o.T.find(t=>t.id===PU.tg)||null;q=`<div class="lab">Hedef</div><div class="chips">${o.T.map(t=>C('tg|'+t.id,R_(t).b+(t.eng.length?' ⚔':''),t.id===PU.tg)).join('')}</div>`;if(v){const N=[2,3,4,5].filter(n=>n<=M.pool);if(PU.n>N.at(-1))PU.n=N.at(-1);const cv=o.cv+(o.c.bound?1:3)*o.same,n=PU.n,x=thr(cv,n,0,o.c.bound),y=thr(cv,n,Math.ceil(M.dis/2),o.c.bound);q+=`<div class="lab">Zar</div><div class="chips">${N.map(k=>C('nd|'+k,k,k===n)).join('')}</div><div class="line">Tutma %${pct(x)}. O zarının yarısını (${Math.ceil(M.dis/2)}) atarsa geçme %${pct(y)}.${n>2&&!o.c.bound?` Miscast %${pct(cst(cv,n,0).misc)}.`:''}${v.eng.length&&o.S.t!=='dmg'?(()=>{const e=v.eng[0],w=U_(e.id),f=w.eng.find(z=>z.id===v.id),a=o.S.t==='hex'?[w,v,f.f,e.f]:[v,w,e.f,f.f],who=a[0].chg?'a':a[1].chg?'b':'none',b=sim(a[0],a[1],who,a[2],a[3]),c=o.S.t==='hex'?sim(a[0],a[1],who,a[2],a[3],'',o.S.e):sim(a[0],a[1],who,a[2],a[3],o.S.e);return` Combat’ı kazanma %${pct(b.w)} → <b>%${pct(c.w)}</b>.`})():''}</div>${B('cast','Büyüyü at','main')}`}}
+      return`<div class="card"><button type="button" class="sphd" data-pa="sp|${o.c.k}" aria-expanded="${on}"><span class="cv">${o.cv}+</span><span><b>${o.S.n}${o.c.bound?' (Bound)':''}</b><small>${o.S.d}</small></span></button>${q}</div>`}).join('')||'<div class="line">Menzilde atılacak büyü yok.</div>';
+    h+=(M.pool&&!M.cast.length&&!P.store[0]?B('store','Bir zarı sonraki tura sakla'):'')+B('hintm','İpucu')+(PU.hint?`<div class="line"><b>İpucu:</b> ${PU.hint}</div>`:'')+B('next','Büyüyü bitir','main');
+  }
+  if(P.ph===3){
+    const L=alive(0).flatMap(x=>R_(x).gun.filter(g=>!(x.shot||[]).includes(g.n)).map(g=>({x,g,T:alive(1).map(v=>shootOpt(x,g,v)).filter(Boolean)})));
+    h+=`<p class="sub">Atacak birliğin hedefini seç. Yüzdeler Cover, menzil ve hareketi içeriyor.</p>`+(L.map(({x,g,T})=>`<div class="card"><h3>${nmU(x)}</h3><div class="k">${g.n}, ${g.rng}″</div>${T.length?T.map(o=>({o,e:shootEV(o)})).sort((a,b)=>b.e/R_(b.o.v).max-a.e/R_(a.o.v).max).map(({o,e})=>`<button type="button" class="tgt" data-pa="fire|${x.id}|${g.n}|${o.v.id}"><span>${nmU(o.v)}<small>${num(o.d)}″, ${o.hit}+ hit${o.cv?`, ${o.cv>1?'Hard':'Soft'} Cover`:''}</small></span><b>${num(e)} HP</b></button>`).join(''):`<div class="line">${x.mv===2?'March etti, atamaz.':x.eng.length?'Combat’ta, atamaz.':x.failed?'Charge’ı tutmadı, atamaz.':R_(x).art&&x.mv?'Hareket etti, atamaz.':'Görüşte ve menzilde hedef yok.'}</div>`}</div>`).join('')||'<div class="line">Atış yapacak birlik kalmadı.</div>')+B('next','Atışı bitir','main');
+  }
+  return h;
+}
+/* ---------- screens ---------- */
+const opt_=(l,v)=>`<option value="-1">Zarla belirle</option>`+l.map((n,i)=>`<option value="${i}"${i===v?' selected':''}>${n}</option>`).join('');
+function playDraw(){
+  const el=$('#g-play');if(!el)return;const oz=$('#pbox'),sl=oz?[oz.scrollLeft,oz.scrollTop]:PU.sl||[0,0];
+  const saved=store.get('t9a-play',null);
+  if(!P||!P.U){
+    const other=saved&&saved.U&&saved.opp!==oppId;
+    el.innerHTML=`<div class="verdict"><h2>Maç yap</h2><div>Kendi listenle bota karşı tam bir maç: roll-off, deployment, 6 tur, görevler ve skor. İstediğin an bırak, kaldığın yerden devam edersin.</div></div>${other?`<div class="card"><h3>Yarım maçın var</h3><div class="line">${esc(saved.on)} karşısında, ${saved.turn}. tur.</div>${B('resume','Maça dön','main')}</div>`:''}<div class="card"><h3>Rakip: ${esc(sel_name())}</h3><div class="line">Değiştirmek için “Rakip” sekmesinden seç ya da liste yapıştır.</div><div class="grid" style="margin-top:10px"><label class="f">Harita<select data-ph="m">${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label></div>${B('new','Maçı başlat','main')}</div>`;return}
+  const S=P.stage,PM=PRIM[P.prim],info=`<div class="card"><h3>${MAPS[P.m].n} · ${DZ[P.t]}</h3>${P.dz&&(P.dz[0]||P.dz[1])?`<div class="line">Zarlar: ${[P.dz[0]?`Deployment D6 = ${P.t+1}`:'',P.dz[1]?`Primary D6 = ${P.prim+1}`:''].filter(Boolean).join(', ')}</div>${dice_([P.dz[0]?P.t+1:0,P.dz[1]?P.prim+1:0].filter(Boolean))}`:''}<div class="line"><b>Primary: ${PM.n}.</b> ${PM.d}</div></div>`,brd=`<div class="board pbox${PU.zoom?' z':''}" id="pbox">${pboard()}</div><div class="ptl"><button type="button" data-pa="zoom">${PU.zoom?'Tüm masa':'Yakınlaştır'}</button>${S==='play'?`<button type="button" data-pa="fast">${['Hız: normal','Hız: hızlı','Adım adım'][PU.fast]}</button>`:''}<button type="button" data-pa="${PU.delq?'del':'delq'}">${PU.delq?'Emin misin?':'Maçı sil'}</button></div>`;
+  let h='';
+  if(S==='setup')h=`<h2 style="margin-top:4px">Masa kuruldu</h2>${brd}${info}<div class="card"><h3>Bu maçın secondary kartları</h3>${P.s3.map(i=>`<div class="line" style="margin-top:6px"><b>${SEC[i]}:</b> ${SECD[i]}</div>`).join('')}</div>${P.ro?`<div class="card pev"><h3>Roll-off: sen ${P.ro[0]}, o ${P.ro[1]}</h3>${dice_(P.ro)}${P.ro[0]>P.ro[1]?`<div class="line"><b>Seçim senin.</b> Defender masanın tarafını ve secondary’yi önce seçer, bir birliğe Vanguard (3″) verir. Attacker ilk birliği koyar, o yüzden dizilişi önce bitirip ilk turu seçme şansı daha yüksektir.</div>${B('role|1','Defender ol','main')}${B('role|0','Attacker ol')}`:`<div class="line">O kazandı ve ${P.bd?'Defender':'Attacker'} oldu. Sen ${P.bd?'Attacker':'Defender'}’sın.</div>${B('role|'+(P.bd?0:1),'Devam','main')}`}</div>`:B('roll','Roll-off zarını at','main')}`;
+  if(S==='side')h=`<h2 style="margin-top:4px">${P.def?'Tarafını seç':'Spearhead bölgeni seç'}</h2><p class="sub">Senin kenarın hep altta. ${P.def?'Sen Defender’sın, bölgeyi sen seçiyorsun.':'O kendi üçte birini seçti (kırmızı).'}</p>${brd}${P.def?B('flip','Masayı ters çevir (öteki taraf)'):''}${P.def&&[1,3,4].includes(P.t)?B('var',P.t===1?`Şu an ${P.v?'Player A (9″, dar)':'Player B (15″, geniş)'}: değiştir`:'Öteki bölgeyi al'):''}${P.t===2?`<div class="lab">Spearhead Area (içinde duran birlikler Vanguard alır)</div><div class="chips">${['Sol','Orta','Sağ'].map((l,i)=>C('sp3|'+i,l,P.sp[0]===i,!P.def&&P.sp[1]===i)).join('')}</div>`:''}${B('sideok','Bu tarafı al','main')}`;
+  if(S==='sec'){const i=P.sec[0],q=i>=0?secPool(0,i):null;h=`<h2 style="margin-top:4px">Secondary seç</h2>${P.sec[1]>=0?`<p class="sub">O (${P.def?'Attacker':'Defender'}) <b>${SEC[P.sec[1]]}</b> aldı.</p>`:'<p class="sub">Defender olarak ilk sen seçiyorsun, Attacker aynısını alamaz.</p>'}${P.s3.map(k=>{const e=secEase(0,k);return`<button type="button" class="tcard${i===k?' sel':''}" data-pa="sec|${k}"${P.sec[1]===k?' disabled':''}><small>Secondary · 1 puan · ${easy(e)}</small><b>${SEC[k]}</b><p>${SECD[k]}</p></button>`}).join('')}${q?(q.fix?`<div class="line"><b>İşaretlenenler:</b> ${P.mk[0].map(id=>nmU(U_(id))).join(', ')}</div>`:`<div class="lab">${q.n} ${q.own?'birliğini':'hedef'} seç (önerilenler işaretli)</div><div class="chips">${q.pool.map(u=>C('mk|'+u.id,q.ch&&R_(u).comps.length>1?`${R_(u).comps.slice(1).map(c=>esc(c[0])).join(' / ')}`:R_(u).b,P.mk[0].includes(u.id))).join('')}</div>`)+B('secok','Tamam','main',q.n&&!q.fix&&P.mk[0].length!==q.n):''}`}
+  if(S==='deploy'){const L=P.U.filter(u=>!u.s&&!u.dep),now=P.U.filter(u=>!u.s&&u.dep&&u.dn===P.dn).length,sel=PU.sel&&U_(PU.sel);h=`<h2 style="margin-top:4px">Deployment</h2><p class="sub">Sen ${P.def?'Defender':'Attacker'}’sın. Her sırada en az bir birlik koy. Önce bitiren ilk turu seçer. Onda ${P.U.filter(u=>u.s&&!u.dep&&!u.dead).length} birlik kaldı.</p>${brd}${PU.msg?`<div class="line foe">${PU.msg}</div>`:''}<div class="chips">${P.U.filter(u=>!u.s&&(!u.dep||u.dn===P.dn)).map(u=>C('sel|'+u.id,R_(u).b+(u.dep?' ✓':''),PU.sel===u.id)).join('')}</div>${sel&&!sel.s?`<div class="line"><b>${nmU(sel)}</b>: mavi bölgede yerine dokun.</div>${sel.dep&&sel.dn===P.dn?`<div class="nud">${[['0,-1','↑'],['0,1','↓'],['-1,0','←'],['1,0','→'],['r,-15','⟲'],['r,15','⟳']].map(([a,l])=>`<button type="button" data-pa="dnud|${a}">${l}</button>`).join('')}</div>`:''}`:''}${B('dok',L.length?'Sırayı ver':'Diziliş tamam','main',!now)}${L.length?B('dauto','Kalanları benim yerime diz'):''}${sel?uCard(sel):''}`}
+  if(S==='first')h=`<h2 style="margin-top:4px">İlk tur kimin?</h2><p class="sub">Dizilişi önce sen bitirdin, seçim senin.</p>${brd}<div class="card"><div class="line">Önce başlarsan ilk atış ve büyü senin. İkinci oynarsan oyunun son sözü sende kalır: 6. turun sonunda görevlere en son sen girersin.</div>${B('first|0','Ben başlarım','main')}${B('first|1','O başlasın')}</div>`;
+  if(S==='van'){const L=alive(0).filter(vanOK),u=PU.sel&&U_(PU.sel);h=`<h2 style="margin-top:4px">Vanguard (3″)</h2><p class="sub">${P.def?'Defender olarak içinde Character olmayan bir birliğe Vanguard verirsin.':''} ${P.fin===1?`Dizilişi o bitirdi: ilk tur ${P.first?'onun':'senin'}.`:''} En çok 3″, düşmana 6″’den yakın bitemez.</p>${brd}<div class="chips">${L.map(x=>C('sel|'+x.id,R_(x).b,PU.sel===x.id)).join('')||'<span class="k">Vanguard yapacak birliğin yok.</span>'}</div>${u&&vanOK(u)?`<div class="line">Haritada yakın bir yere dokun.</div>${PU.gh?B('vok','Buraya koy','main'):''}`:''}${B('vend','1. tura başla','main')}`}
+  if(S==='play'){
+    const f=finalScore(),me=P.act===0;
+    h=`<div class="gtop${me?'':' his'}"><div><small>${esc(P.on)}</small><b>${P.turn}. tur · ${me?'senin sıran':'onun sırası'}</b></div><div class="gbp">${f.bp}<small> – ${20-f.bp}</small></div></div><div class="phs scr">${PLN.map((p,i)=>`<span${i===P.ph?' class="on"':i<P.ph?' class="ok"':''}>${p}</span>`).join('')}</div><div class="k" style="margin:6px 0">VP ${f.a} – ${f.b} · ${PM.n}: ${goalTxt()}</div>${brd}${PU.err?`<div class="card"><h3 class="foe">Bir hata oldu</h3><div class="line">${esc(PU.err)}</div>${B('retry','Bu fazı baştan al','main')}</div>`:''}${PU.pr?prCard():PU.ev&&(PU.busy||!PU.next)?evCard():''}${!PU.pr&&PU.next&&!PU.busy?phaseUI():''}${PU.sel&&U_(PU.sel)&&!U_(PU.sel).dead?uCard(U_(PU.sel)):''}
+<details class="card"${PU.lg?' open':''} data-k="lg"><summary><h3>Olanlar</h3></summary>${[...P.log].reverse().slice(0,60).map(([t,a,x,c])=>`<div class="line"><span class="k">${t}.${a?'o':'sen'}</span> <span class="${c}">${esc(x)}</span></div>`).join('')}</details>
+<details class="card" data-k="gl"><summary><h3>Görevler</h3></summary><div class="line"><b>${PM.n}:</b> ${PM.d}</div>${[0,1].map(s=>`<div class="line" style="margin-top:6px"><b class="${s?'foe':'me'}">${s?'Onun':'Senin'}: ${SEC[P.sec[s]]}</b> ${secDone(s)?'✓':''}<br>${P.mk[s].map(id=>`${nmU(U_(id))}${P.sec[s]!==5&&bad(id)?' ✓':''}`).join(', ')}</div>`).join('')}</details>`}
+  if(S==='end'){const f=finalScore();h=`<div class="verdict"><h2>${f.bp>10?'Kazandın':f.bp<10?'Kaybettin':'Berabere'}</h2><div class="big">${f.bp}<small style="font:600 24px var(--body)"> – ${20-f.bp}</small></div></div>${brd}<div class="card"><h3>Skor</h3><div class="mu"><span>Victory Points</span><b>${f.a} – ${f.b}</b></div><div class="mu"><span>Primary: ${PM.n}<small>${f.p} – ${f.q}</small></span><b class="${f.p>f.q?'me':f.p<f.q?'foe':''}">${f.p>f.q?'+3':f.p<f.q?'−3':'0'}</b></div>${[0,1].map(s=>`<div class="mu"><span>${s?'Onun':'Senin'} secondary: ${SEC[P.sec[s]]}</span><b class="${s?'foe':'me'}">${f.s[s]?(s?'−1':'+1'):'olmadı'}</b></div>`).join('')}</div>
+<div class="card"><h3>Kararların</h3><p class="k">Botun hesabından ayrıldığın yerler. Kesin yanlış demek değil, üstüne düşünmeye değer.</p>${P.led.length?P.led.slice(0,10).map(([t,x])=>`<div class="line" style="margin-top:8px"><b>${t}. tur:</b> ${esc(x)}</div>`).join(''):'<div class="line">Belirgin bir kaçırma yok.</div>'}</div><details class="card"><summary><h3>Birlikler</h3></summary>${P.U.map(u=>`<div class="mu"><span class="${u.s?'foe':'me'}">${nmU(u)}</span><span class="k">${u.dead?'yok oldu':u.sh?'Shaken, '+u.hp+' HP':u.hp+'/'+R_(u).max+' HP'}</span></div>`).join('')}</details>${P.jr?'<div class="line">Günlüğe yazıldı.</div>':B('jr','Günlüğe yaz','main')}${B('again','Yeni maç')}`}
+  PU.sl=sl;el.innerHTML=h;const nz=$('#pbox');if(nz){nz.scrollLeft=sl[0];nz.scrollTop=sl[1]}
+}
+/* ---------- input ---------- */
+function ghostTo(u,x,y,lim){const e=alive(1).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0],h=hdg(x-u.x,y-u.y);
+  for(let f=1;f>.05;f-=.04){const p={x:u.x+(x-u.x)*f,y:u.y+(y-u.y)*f};for(const a of[PU.gh&&PU.gh.a!==undefined?PU.gh.a:null,e?hdg(e.x-p.x,e.y-p.y):null,u.a,h])if(a!==null&&moveKind(u,{...p,a:mod(a)},lim))return{...p,a:mod(a)}}return null}
+const depOK=(u,p)=>crn(bx(u,p)).every(([x,y])=>zoneOf(0,x,y))&&!TB().some(t=>BLK(t)&&hits(bx(u,p),t,1))&&!alive().some(v=>v!==u&&ov(bx(u,p),bx(v),.5));
+$('#g-play').addEventListener('toggle',e=>{if(e.target.dataset.k==='lg')PU.lg=e.target.open},true);
+$('#g-play').onchange=e=>{const k=e.target.dataset.ph;if(k)PU.home[k]=+e.target.value};
+$('#g-play').onclick=async e=>{
+  const b=e.target.closest('[data-pa]'),y=scrollY,done=(top)=>{playDraw();scrollTo(0,top?0:y)};
+  if(!b){const v=e.target.closest('#pbd');if(!v||!P)return;const r=v.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*72,z=(e.clientY-r.top)/r.height*48,S=P.stage,near=P.U.filter(u=>u.dep&&!u.dead).map(u=>[u,rg(bx(u),{x,y:z,a:0,o:{w:.1,d:.1}})]).sort((a,b)=>a[1]-b[1])[0],hit=near&&near[1]<.9?near[0]:null,sel=PU.sel&&U_(PU.sel);PU.msg='';
+    if(S==='deploy'){if(hit){PU.sel=hit.id;return done()}if(sel&&!sel.s&&(!sel.dep||sel.dn===P.dn)){let ok=null;for(let q=0;q<=4&&!ok;q+=.5)for(let a=0;a<360&&!ok;a+=30){const p={x:x+uv(a)[0]*q,y:z+uv(a)[1]*q,a:sel.a};if(depOK(sel,p))ok=p}if(ok){Object.assign(sel,ok);sel.dep=1;sel.dn=P.dn;psave()}else PU.msg='Oraya sığmıyor: bölge, Impassable ya da başka birlik engelliyor.'}return done()}
+    if(S==='van'){if(hit&&!hit.s){PU.sel=hit.id;PU.gh=null}else if(sel&&vanOK(sel)){PU.gh=null;PU.gh=ghostTo(sel,x,z,3)}return done()}
+    if(S==='play'&&P.ph===1&&PU.next&&!PU.busy&&sel&&!sel.s&&canAct(sel)&&!sel.mv&&!sel.did&&(!hit||hit===sel)&&!(hit===sel&&!PU.gh)){const a=PU.gh;PU.gh=null;PU.gh=ghostTo(sel,x,z)||a;return done()}
+    if(hit){if(PU.sel!==hit.id)PU.gh=null;PU.sel=PU.sel===hit.id?null:hit.id}else{PU.sel=null;PU.gh=null}return done()}
+  const[a,c,d,f]=b.dataset.pa.split('|');if(a!=='delq'&&a!=='del')PU.delq=0;const u=PU.sel&&U_(PU.sel);
+  if(a==='new'){newPlay();return done(1)}if(a==='again'){P=null;store.set('t9a-play',null);PU.gen++;PU.run=false;return done(1)}
+  if(a==='resume'){const q=store.get('t9a-play',null);if(opps.some(o=>o.id===q.opp)||q.opp==='can')setOpp(q.opp);if(pload())runGame();else store.set('t9a-play',null);return done(1)}
+  if(a==='delq'){PU.delq=1;return done()}if(a==='del'){PU.delq=0;P=null;PU.gen++;PU.run=PU.busy=false;PU.next=PU.pr=PU.ev=null;store.set('t9a-play',null);return done(1)}
+  if(a==='retry'){PU.err=null;if(pload())runGame();return done(1)}
+  if(a==='zoom'){PU.zoom^=1;store.set('t9a-pzoom',PU.zoom);if(PU.zoom){const q=u||alive(0)[0]||{x:36,y:36};PU.sl=[q.x/72*900-200,q.y/48*600-190]}playDraw();const n=$('#pbox');if(PU.zoom&&n){const q=u||{x:36,y:36};n.scrollLeft=q.x/72*900-190;n.scrollTop=q.y/48*600-190}scrollTo(0,y);return}
+  if(a==='fast'){PU.fast=(PU.fast+1)%3;store.set('t9a-pfast',PU.fast);return done()}
+  if(a==='ack'){const r=PU.ack;PU.ack=null;r&&r();return}
+  if(a==='pr'){const q=PU.pr;PU.hint=null;PU.pr=null;q&&q.r(q.o[+c][0]);return}
+  if(a==='hint'){PU.hint=1;return done()}
+  if(a==='desel'){PU.sel=PU.gh=null;return done()}
+  if(a==='roll'){let q;do q=[d6r(),d6r()];while(q[0]===q[1]);P.ro=q;P.bd=rnd(0,1);psave();playDraw();$('#pcard,#g-play .pev').scrollIntoView({block:'center'});return}
+  if(a==='role'){setRole(+c);return done(1)}
+  if(a==='flip'){P.flip^=1;P.ter=mkTer(P.m,P.flip);return done()}if(a==='var'){P.v^=1;return done()}
+  if(a==='sp3'){P.sp[0]=+c;return done()}
+  if(a==='sideok'){if(P.def&&P.t===2)P.sp[1]=pick_([0,1,2].filter(i=>i!==P.sp[0]));P.stage='sec';psave();return done(1)}
+  if(a==='sec'){P.sec[0]=+c;P.mk[0]=secPick(0,+c);return done()}
+  if(a==='mk'){const n=secPool(0,P.sec[0]).n,m=P.mk[0],i=m.indexOf(+c);if(i>=0)m.splice(i,1);else{m.push(+c);if(m.length>n)m.shift()}return done()}
+  if(a==='secok'){if(P.def)botSec();P.stage='deploy';P.dn=0;if(P.def)deployTurn();else P.dn=1;PU.sel=(P.U.find(q=>!q.s&&!q.dep)||{}).id;psave();return done(1)}
+  if(a==='sel'){const id=+c;PU.gh=null;PU.sel=PU.sel===id?null:id;return done()}
+  if(a==='nud'||a==='dnud'){if(!u)return;const g=a==='nud'?PU.gh||{x:u.x,y:u.y,a:u.a}:u,[p,q]=c.split(','),n=p==='r'?{x:g.x,y:g.y,a:mod(g.a+ +q)}:{x:g.x+ +p*.5,y:g.y+ +q*.5,a:g.a};if(a==='nud')PU.gh=n;else if(depOK(u,n))Object.assign(u,n);return done()}
+  if(a==='dok'){PU.sel=null;PU.msg='';deployTurn();const n=P.U.find(q=>!q.s&&!q.dep);PU.sel=P.stage==='deploy'&&n?n.id:null;psave();return done(1)}
+  if(a==='dauto'){for(const q of P.U.filter(q=>!q.s&&!q.dep))if(!q.dep)aiDeployNext(0);P.U.forEach(q=>{if(!q.s&&q.dep&&!q.dn)q.dn=P.dn});PU.sel=null;psave();return done()}
+  if(a==='first'){P.first=+c;P.stage='van';vanSetup();psave();return done(1)}
+  if(a==='vok'){Object.assign(u,PU.gh);u.vd=1;if(!P.van.includes(u.id))P.vg=1;PU.gh=PU.sel=null;psave();return done()}
+  if(a==='vend'){P.stage='play';P.turn=1;P.half=0;P.ph=0;PU.sel=null;PU.gh=null;psave();done(1);runGame();return}
+  if(a==='jr'){const s=finalScore();P.jr=1;psave();jdraft={opp:P.on+' (bot)',bp:s.bp,vp:[s.a,s.b],prim:P.prim,pw:s.p>s.q?'a':s.p<s.q?'b':'',tags:[],good:[],note:'',turn:P.turn};logDraw();show('game','log');scrollTo(0,0);return}
+  if(PU.busy)return;
+  if(a==='next'){const n=PU.next;PU.sel=PU.gh=PU.hint=null;PU.undo=null;psave();n&&n();return}
+  if(a==='chg'){const o=chargeOpts(u).find(o=>o.v.id===+c);if(!o)return;const z=chv(o);if(o.p*z.g<-25)note(1,`${R_(o.u).b} → ${R_(o.v).b}: riskli charge (%${pct(o.p)} tutar, tutarsa %${pct(z.z.w)} kazanır).`);PU.sel=null;await act(()=>declare(o));return}
+  if(a==='face'){const g=PU.gh||u,n=alive(1).sort((p,q)=>Math.hypot(p.x-g.x,p.y-g.y)-Math.hypot(q.x-g.x,q.y-g.y))[0];if(n)PU.gh={x:g.x,y:g.y,a:mod(hdg(n.x-g.x,n.y-g.y))};return done()}
+  if(a==='ghint'){const n=aiMoveOne(u);PU.gh=n&&n.k!=='none'?{...n.p,a:mod(n.p.a)}:null;return done()}
+  if(a==='mvok'){const k=moveKind(u,PU.gh);if(!k||k.k==='none')return done();PU.undo=JSON.stringify({id:u.id,x:u.x,y:u.y,a:u.a,hp:u.hp});const hp=u.hp;PU.busy=true;await doMove(u,PU.gh,k.k);PU.busy=false;if(u.hp!==hp||u.dead)PU.undo=null;PU.gh=PU.sel=PU.ev=null;psave();return done()}
+  if(a==='undo'){const q=JSON.parse(PU.undo),v=U_(q.id);if(v){Object.assign(v,q);v.mv=0;PU.sel=v.id}PU.undo=null;psave();return done()}
+  if(a==='rest'){PU.sel=PU.gh=PU.undo=null;await act(()=>actors[1].move(0));return}
+  if(a==='sp'){PU.sp=PU.sp===c?null:c;PU.tg=null;PU.hint=null;return done()}if(a==='tg'){PU.tg=+c;return done()}if(a==='nd'){PU.n=+c;return done()}
+  if(a==='store'){P.mg.pool--;P.store[0]=1;psave();return done()}
+  if(a==='hintm'){const n=aiSpell(0);PU.hint=n?`${n.o.S.n} → ${R_(n.v).b}, ${n.n} zar (geçme yaklaşık %${pct(n.q)}).`:'Bu tur değerli bir büyü göremiyorum.';if(n){PU.sp=n.o.c.k;PU.tg=n.v.id;PU.n=n.n}return done()}
+  if(a==='cast'){const o=spellOpts(0).find(o=>o.c.k===PU.sp&&o.T.some(t=>t.id===PU.tg));if(!o)return;const v=U_(PU.tg),n=PU.n;PU.sp=PU.tg=PU.hint=null;await act(()=>castSpell(o,v,n));return}
+  if(a==='fire'){const x=U_(+c),g=R_(x).gun.find(g=>g.n===d),o=shootOpt(x,g,U_(+f));if(o)await act(()=>fire(o));return}
+};
+$('#g-play').addEventListener('click',e=>{if(e.target.closest('.pev')&&PU.skip){PU.skip();PU.skip=null}});
+/* open on the saved game */
+if(store.get('t9a-play',null)&&pload()){/* runs once the tab is opened */}
 
 /* ---------- navigation ---------- */
-const cur={tab:'learn',war:'melee',magic:'spells',game:'live',army:'books',learn:'scene'};
+const cur={tab:'learn',war:'melee',magic:'spells',game:'play',army:'books',learn:'scene'};
 const PANES={tab:v=>`#t-${v}`,war:v=>`#w-${v}`,magic:v=>`#m-${v}`,army:v=>`#a-${v}`,game:v=>`#g-${v}`};
 function show(seg,v){
   cur[seg]=v;
   $$(`[data-seg="${seg}"] button`).forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===v);if(PANES[seg])$(PANES[seg](b.dataset.v)).hidden=b.dataset.v!==v});
   if(seg==='learn')ask();
+  if((seg==='tab'||seg==='game')&&cur.tab==='game'&&cur.game==='play'&&$('#g-play')){playDraw();runGame()}
   mini();
 }
 $$('[data-seg]').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;show(s.dataset.seg,b.dataset.v);if(s.dataset.seg==='tab')scrollTo(0,0)});
