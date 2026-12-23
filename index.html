@@ -152,6 +152,8 @@ function avgCapped(expr,cap){
 const reqW=h=>h>=5?1:h>=3?3:5;
 function properRanks(s,n){
   if(s.light||n<=0)return 0;const w=reqW(s.height),f=Math.max(1,s.files);
+  /* joined models take front slots; a War Platform takes them in every rank */
+  if(s.slots){if(s.platform)return f>=w?Math.floor(n/Math.max(1,f-s.slots)):0;n+=s.slots}
   let r=f>=w?Math.floor(n/f):0;if(n%f>=w)r++;return r;
 }
 /* weapon + charge modifiers. parts[0] = rider / main model, parts[1] = mount */
@@ -257,9 +259,11 @@ function setup(ctx){
 function widthFacing(s,n,facing){return facing==='flank'?Math.ceil(n/Math.max(1,s.files)):Math.min(s.files,n)}
 function fighters(s,n,facing,o,on,oFacing){
   if(n<=0||on<=0)return{contact:0,full:0,restricted:0};
-  const mine=widthFacing(s,n,facing);
-  const auto=Math.min(mine,widthFacing(o,on,oFacing)+2);
-  const contact=Math.min(mine,s.contact>0?s.contact:auto);
+  const slots=facing==='front'?(s.slots||0):0;
+  const mine=widthFacing(s,n+slots,facing);
+  const auto=Math.min(mine,widthFacing(o,on+(o.slots||0),oFacing)+2);
+  let contact=Math.min(mine,s.contact>0?s.contact:auto);
+  if(slots){contact=Math.max(0,Math.min(n,contact-slots));n+=slots}
   if(facing!=='front')return{contact,full:0,restricted:contact};
   const f=Math.max(1,s.files);
   let restricted=Math.min(contact,Math.max(0,Math.min(f,n-f)));
@@ -301,6 +305,18 @@ function prepare(A,B,ctx){
       events.push({agi:me.parts[me.parts.length-1].agi,k,type:'volcanic',pr:vp});
     }
     if(me.s.stomp!=='0'&&o.height<=1)events.push({agi:0,k,type:'stomp',pr:spr});
+    /* models joined to the unit (characters, War Platform) */
+    for(const x of me.s.extras||[]){
+      const xp=parts(x,me.charging);
+      xp.forEach((p,i)=>events.push({agi:p.agi,k,type:'att',i,x,n:p.att,pr:profile(x,p,o,of,false)}));
+      const xr=x.parts[1]||x.parts[0],xs={...profile(x,{...xr,i:1},o,of,true),poison:false,fury:false,hatred:false};
+      if(me.charging&&facing[k]==='front'&&x.impact!=='0')events.push({agi:10,k,type:'impact',x,pr:xs});
+      if(x.volcanic&&x.volcanic!=='0'){
+        const vp=profile({...x,flaming:true,zeal:!!o.metal,lethal:false},{...xr,i:1,ap:4},o,of,true);
+        Object.assign(vp,{wound:4,poison:false,fury:false,hatred:false});
+        events.push({agi:xp[0].agi,k,type:'volcanic',x,pr:vp});
+      }
+    }
   }
   const steps=[...new Set(events.map(e=>e.agi))].sort((x,y)=>y-x).map(a=>events.filter(e=>e.agi===a));
   return{facing,sides,steps};
@@ -330,7 +346,7 @@ function simulate(A,B,ctx,iters=20000){
     x.charge=sides[k].charging?1:0;
     x.flank=facing[o]!=='front'?2:0;
     x.ranks=Math.min(4,ranksFor(k,S[k].models,S[o].models));
-    x.standard=(S[k].standard?1:0)+(S[k].bsb?1:0);
+    x.standard=(S[k].standard?1:0)+(S[k].bsb||(S[k].extras||[]).some(x=>x.bsb)?1:0);
     x.extra=S[k].csMod||0;
     stat[k]=x.charge+x.flank+x.ranks+x.standard+x.extra;
   }
@@ -345,7 +361,8 @@ function simulate(A,B,ctx,iters=20000){
       for(const e of step){
         const k=e.k,o=sides[k].opp,me=sides[k];
         if(!(n[k]||me.s.dyingBlow)||!n[o])continue;
-        if(e.type==='att')dmg[o]+=resolve(partAttacks(me.parts,fg[k],S[k].height)[e.i],e.pr,false);
+        if(e.x)dmg[o]+=resolve(e.type==='att'?e.n:roll(e.x[e.type]),e.pr,e.type!=='att');
+        else if(e.type==='att')dmg[o]+=resolve(partAttacks(me.parts,fg[k],S[k].height)[e.i],e.pr,false);
         else{let h=0;for(let m=0;m<fg[k].contact;m++)h+=roll(S[k][e.type]);dmg[o]+=resolve(h,e.pr,true)}
       }
       lost.a=Math.min(total.a,lost.a+dmg.a);lost.b=Math.min(total.b,lost.b+dmg.b);
@@ -380,7 +397,8 @@ function simulate(A,B,ctx,iters=20000){
   R.chain=[];
   for(const step of steps)for(const e of step){
     const k=e.k,me=sides[k];let count,label;
-    if(e.type==='att'){count=partAttacks(me.parts,fg[k],S[k].height)[e.i];label=e.i?'Mount':'Model'}
+    if(e.x){count=e.type==='att'?e.n:(AVG[e.x[e.type]]||+e.x[e.type]);label=e.x.name+(e.type==='att'?(e.i?' · mount':''):' · '+e.type)}
+    else if(e.type==='att'){count=partAttacks(me.parts,fg[k],S[k].height)[e.i];label=e.i?'Mount':'Model'}
     else{const x=S[k][e.type];
       const avg=AVG[x]||+x;count=fg[k].contact*avg;label={impact:'Impact Hits',stomp:'Stomp',grind:'Grind Attack',volcanic:'Volcanic Embrace',toxic:'Toxic Grind'}[e.type]}
     if(!count)continue;
@@ -814,7 +832,7 @@ const st=store.get('t9a-state',{});
 const U={a:fill(st.a||DEF.a,DEF.a),b:fill(st.b||DEF.b,DEF.b)};
 let saved=store.get('t9a-units',[]);
 const FLAGS=[['standard','Standard Bearer'],['bsb','Battle Standard'],['hatred','Hatred'],['zeal','Zeal'],['poison','Poison'],['lethal','Lethal Strike'],['fury','Fury'],['flaming','Flaming'],['divine','Divine'],['distracting','Distracting'],['resistance','Resistance'],['weakness','Weakness'],['stubborn','Stubborn'],['courageous','Courageous'],['unstable','Unstable'],['supernal','Supernal'],['light','Light Troops'],['extraRank','Fight in Extra Rank'],['mounted','Centauroid / Mount'],['metal','Metal Armour'],['resFlame','Infernal Armour'],['weakFlame','Incendiary / Weakness (Flaming)'],['defy','4+’dan iyi yaralanmaz'],['dyingBlow','Dying Blow'],['dev','Devastating Charge (+1/+1)'],['grindAlt','Impact varsa Grind yok'],['lifeCheap','Life is Cheap'],['cohort','Cohort Coordination'],['woundPlus','+1 to wound']];
-const summary=u=>`${u.models} model, ${u.files} file · A${u.att} O${u.off} S${u.str} AP${u.ap} Agi${u.agi} · D${u.def} R${u.res} Arm ${need(+u.arm)} · Dis ${u.dis}`;
+const summary=u=>`${u.models} model, ${u.files} file · A${u.att} O${u.off} S${u.str} AP${u.ap} Agi${u.agi} · D${u.def} R${u.res} Arm ${need(+u.arm)} · Dis ${u.dis}${u.extras&&u.extras.length?' · + '+u.extras.map(e=>e.name).join(', '):''}`;
 const open={a:false,b:false};
 function unitCard(k){
   const u=U[k],c=k==='a'?'--me':'--foe';
@@ -840,7 +858,7 @@ ${u.mount?`<div class="k">Binek (mount) profili</div><div class="grid">${sel('ma
 const renderUnits=()=>{$('#units').innerHTML=unitCard('a')+unitCard('b')};
 function toSide(u){
   const f=u.flags,[special,val]=u.spec.split('|'),n=x=>+x;
-  return{name:u.name,models:Math.max(1,n(u.models)||1),files:Math.max(1,n(u.files)||1),height:n(u.height),hp:n(u.hp),def:n(u.def),res:n(u.res),arm:n(u.arm),dis:n(u.dis),
+  return{name:u.name,slots:n(u.slots)||0,platform:!!u.platform,extras:(u.extras||[]).map(toSide),models:Math.max(1,n(u.models)||1),files:Math.max(1,n(u.files)||1),height:n(u.height),hp:n(u.hp),def:n(u.def),res:n(u.res),arm:n(u.arm),dis:n(u.dis),
   special,specialVal:n(val),weapon:u.weapon,shield:!!u.shield,mw:u.mw,impact:u.impact,stomp:u.stomp,grind:u.grind||'0',volcanic:u.volcanic||'0',toxic:u.toxic||'0',crew:n(u.crew)||1,aegisFlame:n(u.aegisFlame)||0,contact:n(u.contact),csMod:n(u.csMod),
   parts:[{att:n(u.att),off:n(u.off),str:n(u.str),ap:n(u.ap),agi:n(u.agi)},u.mount?{att:n(u.matt),off:n(u.moff),str:n(u.mstr),ap:n(u.map),agi:n(u.magi)}:null],
   ...Object.fromEntries(FLAGS.map(([k])=>[k,!!f[k]]))};
@@ -1056,7 +1074,8 @@ function preset(x){
   const[att,off,str,ap,agi]=x.p,[hp,def,res,arm,dis,height]=x.d,{shield,crew,mount,spec,aegisFlame,impact,stomp,grind,volcanic,toxic,swift,...flags}=x.x;
   const unit=x.cat!=='Karakter'&&x.size[0]>1;
   const m=mount||[1,3,3,0,3];
-  return fill({name:x.name,models:x.size[0],files:x.size[1],height,hp,att,off,str,ap,agi,def,res,arm,dis,spec:spec||'none|6',weapon:x.weapon,shield:!!shield,mw:'1',
+  const extras=(x.extras||[]).map(preset);
+  return fill({name:x.name,extras,slots:x.slots||0,platform:x.platform||0,models:x.size[0],files:x.size[1],height,hp,att,off,str,ap,agi,def,res,arm,dis,spec:spec||'none|6',weapon:x.weapon,shield:!!shield,mw:'1',
     impact:impact||'0',stomp:stomp||'0',grind:grind||'0',volcanic:volcanic||'0',toxic:toxic||'0',crew:crew||1,aegisFlame:aegisFlame||0,mount:!!mount,matt:m[0],moff:m[1],mstr:m[2],map:m[3],magi:m[4],contact:0,csMod:0,
     flags:{...flags,standard:unit&&!/Slaves|Kadim|Rats|Swarm|Team|Stalkers|Slingers|Grenadiers/.test(x.name)?1:0}},DEF.a);
 }
@@ -1068,12 +1087,17 @@ card('Secondary Objectives','<p class="k">3 tanesi rastgele belirlenir; Defender
 
 /* ---------- this match: exact lists ---------- */
 const vs=n=>VS_UNITS.find(x=>x.name===n),idu=n=>ID_UNITS.find(x=>x.name===n);
-const mk=(base,name,size,x={},weapon)=>({...base,name,size,weapon:weapon||base.weapon,x:{...base.x,...x}});
+const mk=(base,name,size,x={},weapon,more={})=>({...base,name,size,weapon:weapon||base.weapon,x:{...base.x,...x},...more});
+/* characters, with the gear on the 3999 list */
+const OVERLORD=mk(idu('Overlord'),'Overlord',[1,1],{flaming:1,volcanic:'D3+1',hatred:1},'infernal');
+const PROPHET=mk(idu('Prophet'),'Prophet',[1,1],{},'hand');
+const VIZIER=mk(idu('Vizier'),'Vizier (BSB)',[1,1],{bsb:1,impact:'1'},'paired',{p:[4,6,5,2,3],d:[4,6,5,4,9,2]});
+const CREW=mk(idu('Infernal Bastion'),'Bastion',[1,1],{},'halberd');
 const MINE=[
-mk(idu('Infernal Warriors'),'Infernal Warriors (Ziggurat) 20',[20,5],{shield:0,extraRank:1},'great'),
-mk(idu('Immortals'),'Immortals (Great Weapon) 18',[18,5],{},'great'),
-mk(idu('Taurukh Enforcers'),'Taurukh Enforcers 9 (Flaming Standard)',[9,3],{flaming:1},'paired'),
-mk(idu('Citadel Guard'),'Citadel Guard 15',[15,5])
+mk(idu('Immortals'),'Immortals 17 + Overlord + Prophet',[17,5],{fury:1},'great',{extras:[OVERLORD,PROPHET],slots:2,short:'Immortals'}),
+mk(idu('Taurukh Enforcers'),'Enforcers 9 + Vizier',[9,5],{flaming:1,courageous:1},'paired',{extras:[VIZIER],slots:1,ring:1,short:'Enforcers'}),
+mk(idu('Infernal Warriors'),'Infernal Warriors 20 (iki birlik)',[20,5],{shield:0,extraRank:1},'great',{short:'Warriors'}),
+mk(idu('Citadel Guard'),'Citadel Guard 15 + Bastion',[15,8],{},'halberd',{extras:[CREW],slots:3,platform:1,short:'CG + Bastion'})
 ];
 const HIS=[
 mk(vs('Blackfur Veterans'),'Blackfur Veterans 30',[30,5]),
@@ -1084,40 +1108,108 @@ mk(vs('Gladiator Brutes'),'Gladiator Brutes 3',[3,3]),
 mk(vs('Giant Rats'),'Giant Rats 20',[20,5]),
 mk(vs('Doomspark Device'),'Doomspark Device',[1,1])
 ];
-let foe=0,who='a',flame=false;
-function matchDraw(){
-  const h=HIS[foe],B=preset(h),dis=Math.max(B.dis,8);
-  const rows=MINE.map((m,i)=>{
-    const A=toSide(preset(m)),b=toSide({...B,dis});
-    if(flame)A.flaming=A.woundPlus=true;
-    const r=E.simulate(A,b,{charger:who,contact:'front'},2500);
-    return`<div class="card"><h3>${m.name}</h3>
-<div class="need"><span>Kazanırsın <b style="color:var(--me)">%${pct(r.aWin)}</b></span><span>O kazanır <b style="color:var(--foe)">%${pct(r.bWin)}</b></span></div>
-<div class="line">Ortalama kayıp: sen ${num(r.aLost)} HP, o ${num(r.bLost)} HP.<br>${B.flags.unstable?`O ortalama ${num(r.bCrumble)} HP daha dağılarak kaybeder.`:`O kırılır: %${pct(r.bBreak)}`} · Sen kırılırsın: %${pct(r.aBreak)}</div>
-<button type="button" class="btn" data-m="${i}">Hesaplayıcıda aç</button></div>`}).join('');
-  const shot=(n,o,area)=>{let s=0;for(let i=0;i<6000;i++)s+=Math.min(B.models*B.hp,E.shoot(n,{hit:o.hit,wound:E.woundNeed(o.str,B.res),save:B.arm>=7?7:Math.max(2,B.arm-(B.shield?1:0)+o.ap),sp:o.flame||B.spec.split('|')[0]==='none'||(B.spec.startsWith('regen')&&flame)?7:+B.spec.split('|')[1],lethalSp:7,mw:o.mw||'1',cap:B.hp},area));return num(s/6000)};
-  $('#mres').innerHTML=rows+`<div class="card"><h3>Atışların bu birliğe (ortalama HP)</h3><table><tr><td>Rocket Battery (4 atış, 4+)</td><td>${shot(4,{hit:4,str:6,ap:3,mw:'2'},{area:0})}</td></tr><tr><td>Citadel Guard, 10 Flintlock Axe (3+)</td><td>${shot(10,{hit:3,str:4,ap:2},{area:0})}</td></tr></table><div class="k">Kısa menzil, hareketsiz, cover yok.</div></div>`;
+function sides(m,f,flame){
+  const A=toSide(preset(m)),B=toSide(preset(HIS[f]));B.dis=Math.max(B.dis,8);
+  if(flame){A.flaming=A.woundPlus=true;A.extras.forEach(e=>e.flaming=e.woundPlus=true)}
+  if(m.ring)B.weakFlame=true;
+  return[A,B];
 }
+const fight=(m,f,who,flame,it=2500)=>{const[A,B]=sides(m,f,flame);return{r:E.simulate(A,B,{charger:who,contact:'front'},it),B}};
+/* ----- shooting ----- */
+const d6_=()=>1+(Math.random()*6|0);
+function avgLoss(tg,fn,iters=6000){
+  let sum=0,panic=0;
+  for(let i=0;i<iters;i++){const l=Math.min(tg.total,fn());sum+=l;if(l-(tg.cheap?2:0)>=3&&l>=tg.total*.25)panic++}
+  return{avg:sum/iters,panic:panic/iters};
+}
+function target(x){const u=preset(x),[sp,v]=u.spec.split('|');
+  return{models:u.models,total:u.models*u.hp,hp:u.hp,res:u.res,arm:u.arm,shield:!!u.shield,sp,v:+v,cheap:!!u.flags.lifeCheap,flameRes:!!u.flags.resFlame}}
+function vsPr(tg,{hit,str,ap,mw='1',flame,toxic}){
+  const arm=tg.arm>=7?7:Math.max(1,tg.arm-(tg.shield?1:0));
+  const sp=tg.sp==='none'||(tg.sp==='regen'&&flame)?7:tg.v;
+  return{hit,wound:E.woundNeed(str,tg.res),save:toxic||arm>=7?7:Math.min(7,Math.max(2,arm+ap)),sp,lethalSp:sp,mw,cap:tg.hp,reSucc:!!(flame&&tg.flameRes)};
+}
+const MYGUNS=[
+['Citadel Guard + Bastion: 20 Flintlock Axe',(tg,m,flame)=>()=>E.shoot(20,vsPr(tg,{hit:3+m,str:4,ap:2,flame}),{area:0})],
+['Rocket Battery: 4 atış',(tg,m,flame)=>()=>E.shoot(4,vsPr(tg,{hit:4+m,str:6,ap:3,mw:'2',flame}),{area:0})]
+];
+const HISGUNS=[
+['Doomspark Device (12″, biri)',tg=>()=>E.resolve(1+d6_(),vsPr(tg,{hit:2,str:1+d6_(),ap:3}),true)],
+['Mauss Rifle (48″)',tg=>()=>E.shoot(1,vsPr(tg,{hit:5,str:5,ap:2}),{area:3,models:tg.models,direct:vsPr(tg,{hit:5,str:10,ap:4,mw:'D3+1'})})],
+['Pestilent Pulpit (12″, D3+1 Toxic)',tg=>()=>E.resolve(1+Math.ceil(Math.random()*3),vsPr(tg,{hit:2,str:3,ap:10,toxic:1}),true)],
+['Storm Rockets (Senator, 24″)',tg=>()=>{if(d6_()<3)return 0;return E.resolve(d6_(),vsPr(tg,{hit:3,str:5,ap:2,flame:1}),true)}],
+['Rodentium Bullets (Prefect, 3 atış)',tg=>()=>E.resolve(3,vsPr(tg,{hit:3,str:4,ap:3}),false)]
+];
+const MYTARGETS=[['Immortals',idu('Immortals'),{},[17,5]],['Warriors',idu('Infernal Warriors'),{shield:0},[20,5]],['Enforcers',idu('Taurukh Enforcers'),{},[9,5]],['CG + Bastion (atışlar Bastion’a)',idu('Infernal Bastion'),{},[1,1]]]
+  .map(([n,b,x,s])=>[n,mk(b,n,s,x)]);
+/* ----- scenarios: q, options, note ----- */
+const F=(label,m,f,who,flame)=>({label,m,f,who,flame});
+const SC=[
+{q:'Flail’li Plague Cultists 8″ önünde. Hangi birlikle charge edersin?',o:[F('Immortals + karakterler',0,2,'a'),F('Enforcers + Vizier',1,2,'a'),F('Warriors',2,2,'a')],n:'Flail’in Toxic Grind’i zırhı yok sayar. En iyisi önce atışla eritmek, sonra girmek.'},
+{q:'Aynı Flail birliğine Flaming Swords attın. Fark eder mi?',o:[F('Immortals, Swords yok',0,2,'a'),F('Immortals, Swords var',0,2,'a',1),F('Warriors, Swords var',2,2,'a',1)],n:'Flaming, Cultists’in Regeneration 5+’ını kapatır ve +1 to wound verir. CV 8+.'},
+{q:'Blackfur Veterans 30 sana doğru geliyor. Charge mı edersin, bekler misin? (Immortals)',o:[F('Ben charge ederim',0,0,'a'),F('O charge eder',0,0,'b')],n:'Great Weapon Agi 0’dır, yani charge kimde olursa olsun sen son vurursun. Fark esas olarak charge’ın Combat Score bonusundan gelir.'},
+{q:'Gladiator Brutes tünelden çıktı ve charge etti. Kimi önüne koymak istersin?',o:[F('Immortals',0,4,'b'),F('Enforcers',1,4,'b'),F('Warriors',2,4,'b'),F('CG + Bastion',3,4,'b')],n:'Gladiator’lar 3’er HP, Res 5 ve sert vuruyor (Halberd ile Str 6). Birinci tur sonucu; flank yerlerse hesap değişir.'},
+{q:'Blades’li Cultists’i hangi birlik temizlesin?',o:[F('Enforcers (Flaming Standard)',1,1,'a'),F('Immortals',0,1,'a'),F('Warriors',2,1,'a')],n:'Flaming Standard tek kullanımlık: bu combat için sakla.'},
+{q:'Legionaries 30 Warriors’a charge etti. Panik mi?',o:[F('Warriors karşılar',2,3,'b'),F('Enforcers karşılar',1,3,'b')],n:'Life is Cheap yüzünden kırılmaları zor; uzun combat’a hazır ol, ikinci birlikle flank’tan gir.'},
+{q:'Rocket Battery ilk turda neye ateş etsin?',g:1,o:[['Doomspark',6],['Gladiator Brutes',4],['Flail Cultists',2],['Blackfur',0]],n:'Sayı ortalama HP. Gladiator ile Doomspark birbirine yakın, ikisi de iyi hedef. Kalabalık piyadeye Rocket az iş yapar.'},
+{q:'CG + Bastion ateş ediyor. En çok nerede iş yapar?',g:0,o:[['Flail Cultists',2],['Blades Cultists',1],['Gladiator Brutes',4],['Doomspark',6]],n:'Firing Platform: 20 modele kadar her rank atar. Kalabalık Cultists iyi hedef; Flaming Swords alırsan Regeneration 5+ da kapanır.'}
+];
+/* ----- page ----- */
 const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
-$('#a-match').innerHTML=card('Vermin Swarm maçı · 21 Aralık – 3 Ocak',
+const NOTES=card('Vermin Swarm maçı · 21 Aralık – 3 Ocak',
 `<b>Dikkat edeceklerin</b>`+li([
-'<b>Tünelden pusu:</b> Gladiator Brutes (Bell of the Deep Roads), House Prefect (Stygian Overseer) ve Drill Team’li birlik Tunnel Marker’lı terrain’den çıkabilir. Onun 2 marker’ı var; topçunu ve Citadel Guard’ın arkasını o terrain’lerden uzak tut.',
-'<b>Regeneration 5+:</b> Plague Cultists. Flaming saldırı bunu kapatır: Enforcers’ın Flaming Standard’ı, Golden Idol (Flaming Swords), Vizier’ın Flame of the East’i.',
+'<b>Tünelden pusu:</b> Gladiator Brutes (Bell of the Deep Roads), House Prefect (Stygian Overseer) ve Drill Team’li birlik Tunnel Marker’lı terrain’den çıkabilir. Onun 2 marker’ı var; topçunu ve Bastion’un arkasını o terrain’lerden uzak tut.',
+'<b>Regeneration 5+:</b> Plague Cultists. Flaming kapatır: Overlord’un Flame of the East’i (yalnız kendi saldırıları), Enforcers’ın Flaming Standard’ı, Golden Idol (Flaming Swords).',
 '<b>Life is Cheap:</b> her combat turunda ilk 2 HP sayılmaz, 4+ rank’ta Break Test’e +2 Dis. Az vurup kırmayı bekleme; rank’larını erit veya flank’tan gir.',
-'<b>Pestilent Pulpit:</b> 12″ içindeki tüm birliklerine her Shooting Phase’de D3+1 Toxic hit (Str 3, AP 10). Birliği Poison Attacks kazanır. Uzaktan vurmaya değer hedef.',
-'<b>Doomspark ×2:</b> 12″ içinden otomatik D6+1 hit, Str D6+1, AP 3. Rocket Battery ile önce bunları dene (4+ Arm, Res 5, 4 HP).',
-'<b>Mauss Rifle:</b> 48″, Direct Hit Str 10, D3+1 yara. Bastion ve topçunun baş düşmanı.'])+
+'<b>Pestilent Pulpit:</b> 12″ içindeki tüm birliklerine her Shooting Phase’de D3+1 Toxic hit. Birliği Poison Attacks kazanır.',
+'<b>Doomspark ×2:</b> 12″ içinden otomatik D6+1 hit, Str D6+1, AP 3.',
+'<b>Mauss Rifle:</b> 48″, Direct Hit Str 10, D3+1 yara. Bastion’un baş düşmanı.'])+
 `<b>Büyü</b>`+li([
-'Occultism + Iovanis’ Thunder (Platform’daki Priest) ve Thaumaturgy (Mimic Cloak’lu Priest). Hangi büyüleri aldığını maç başında sor.',
-'Thunder 7+: kolay atar ama 2D3, Str 4 ile küçük tehdit. Dispel zarını Weight of Judgement, Rain of Fire, The Grave Calls ve Hand of Glory’ye sakla.',
-'Senin tarafında: Priest’ler Def 2, Res 3, zırhsız. Mimic Cloak’lu olan arkada durur.'])+
-'<div class="k">Bunlar kitaplardan ve iki listeden çıkardığım öneriler; masadaki dizilişi sen değerlendir.</div>')+
-`<div class="card"><h3>Kim kimi yener?</h3><label class="f">Onun birliği<select id="mfoe">${HIS.map((h,i)=>`<option value="${i}">${h.name}</option>`).join('')}</select></label>
-<label class="f">Charge eden<select id="mwho"><option value="a">Ben</option><option value="b">O</option><option value="none">Kimse (süren combat)</option></select></label>
-<label class="f">Flaming Swords<select id="mfl"><option value="0">Yok</option><option value="1">Birliğimin üstünde (+1 to wound, Flaming)</option></select></label>
-<div class="k">Ön cepheden tek combat turu. Onun birliği General’in 8 Dis’ini kullanıyor. Karakterler, Bastion, Pestilent Pulpit (ve verdiği Poison) ile Drill Team hesapta yok; piyade 5, Enforcers 3 model geniş sayılıyor.</div></div><div id="mres" aria-live="polite"></div>`;
-$('#mfoe').onchange=e=>{foe=+e.target.value;matchDraw()};$('#mwho').onchange=e=>{who=e.target.value;matchDraw()};$('#mfl').onchange=e=>{flame=e.target.value==='1';matchDraw()};
-$('#mres').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;U.a=preset(MINE[+b.dataset.m]);const B=preset(HIS[foe]);B.dis=Math.max(B.dis,8);U.b=B;if(flame)U.a.flags.flaming=U.a.flags.woundPlus=1;open.a=open.b=false;renderUnits();run();show('tab','war');show('war','melee');scrollTo(0,0)};
+'Occultism + Iovanis’ Thunder (Platform’daki Priest) ve Thaumaturgy (diğer Priest). Hangi büyüleri aldığını maç başında sor.',
+'Dispel zarını Weight of Judgement, Rain of Fire, The Grave Calls ve Hand of Glory’ye sakla.']));
+let foe=0,who='a',flame=false,move=0,view='fight';
+const pc=v=>'%'+pct(v);
+function fightCards(){
+  return MINE.map((m,i)=>{const{r,B}=fight(m,foe,who,flame);
+    return`<div class="card"><h3>${m.name}</h3>
+<div class="need"><span>Kazanırsın <b style="color:var(--me)">${pc(r.aWin)}</b></span><span>Berabere <b>${pc(r.tie)}</b></span><span>O kazanır <b style="color:var(--foe)">${pc(r.bWin)}</b></span></div>
+<div class="line">Ortalama kayıp: sen ${num(r.aLost)} HP, o ${num(r.bLost)} HP.<br>${B.unstable?`O ortalama ${num(r.bCrumble)} HP daha dağılarak kaybeder.`:`O kırılır: ${pc(r.bBreak)}`} · Sen kırılırsın: ${pc(r.aBreak)}</div>
+<button type="button" class="btn" data-m="${i}">Hesaplayıcıda aç</button></div>`}).join('');
+}
+function shootCards(){
+  const mine=MYGUNS.map(([n,g])=>`<div class="card"><h3>${n}</h3><table><tr><th>Hedef</th><th>Ort. HP</th><th>Panic</th></tr>${HIS.map(h=>{const tg=target(h),r=avgLoss(tg,g(tg,move,flame));return`<tr><td>${h.name}</td><td>${num(r.avg)}</td><td>${tg.models>1?pc(r.panic):'–'}</td></tr>`}).join('')}</table></div>`).join('');
+  const his=HISGUNS.map(([n,g])=>`<div class="card"><h3>${n}</h3><table><tr><th>Senin birliğin</th><th>Ort. HP</th></tr>${MYTARGETS.map(([t,x])=>{const tg=target(x);return`<tr><td>${t}</td><td>${num(avgLoss(tg,g(tg)).avg)}</td></tr>`}).join('')}</table></div>`).join('');
+  return`<h2>Senin atışların</h2>${mine}<p class="sub">Panic: en az 3 HP ve birliğin %25’i (Life is Cheap’te ilk 2 HP sayılmadan). Panic testini geçip geçmeyeceği hesapta yok.</p><h2>Onun atışları</h2>${his}<p class="sub">Menzil ve görüş var sayıldı, cover yok. Maniacal Enthusiasm hesapta yok.</p>`;
+}
+function scCards(){
+  return SC.map((s,i)=>`<div class="card"><div class="tag">Senaryo ${i+1}</div><h3>${s.q}</h3><div class="chips">${s.o.map((o,j)=>`<button type="button" data-sc="${i}" data-o="${j}">${o.label||o[0]}</button>`).join('')}</div><div data-ans="${i}" aria-live="polite"></div></div>`).join('');
+}
+function answer(i,pick){
+  const s=SC[i],isShot=s.g!==undefined;
+  const v=s.o.map(o=>{if(isShot){const tg=target(HIS[o[1]]);return{label:o[0],score:avgLoss(tg,MYGUNS[s.g][1](tg,0,false)).avg}}
+    const r=fight(MINE[o.m],o.f,o.who,o.flame,4000).r;return{label:o.label,score:r.aWin,r}});
+  const best=Math.max(...v.map(x=>x.score));
+  const good=x=>x.score>=best-(isShot?.35:.02);
+  return`<div class="line"><strong>${good(v[pick])?'Doğru, en iyi seçim bu.':'Daha iyisi var.'}</strong></div><table>${v.map((x,j)=>`<tr><td>${good(x)?'✓ ':''}${x.label}${j===pick?' <span class="tag">senin seçimin</span>':''}</td><td>${isShot?num(x.score)+' HP':pc(x.score)+' kazanma<br><span class="k">sen '+num(x.r.aLost)+' · o '+num(x.r.bLost)+' HP</span>'}</td></tr>`).join('')}</table><p style="margin:8px 0 0">${s.n}</p>`;
+}
+function matchDraw(){
+  const sel_=(id,label,opts_,val)=>`<label class="f">${label}<select id="${id}">${opts_.map(([v,t])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  const chips=`<div class="chips">${[['fight','Charge / combat'],['shoot','Atışlar'],['sc','Senaryolar'],['notes','Notlar']].map(([k,t])=>`<button type="button" data-view="${k}" aria-pressed="${view===k}">${t}</button>`).join('')}</div>`;
+  let body='';
+  if(view==='fight')body=`<div class="card">${sel_('mfoe','Onun birliği',HIS.map((h,i)=>[i,h.name]),foe)}${sel_('mwho','Charge eden',[['a','Ben'],['b','O'],['none','Kimse (süren combat)']],who)}${sel_('mfl','Flaming Swords',[[0,'Yok'],[1,'Birliğimin üstünde']],+flame)}<div class="k">Ön cepheden ilk combat turu. Senin karakterlerin birliklerinin içinde; onun saldırıları askerlere gider. Onun karakterleri hesapta yok.</div></div>`+fightCards();
+  if(view==='shoot')body=`<div class="card">${sel_('mmv','Sen hareket ettin mi / Long Range?',[[0,'Hayır'],[1,'Birisi geçerli (−1)'],[2,'İkisi de (−2)']],move)}${sel_('mfl','Flaming Swords atış birliğinde',[[0,'Yok'],[1,'Var']],+flame)}</div>`+shootCards();
+  if(view==='sc')body=`<p class="sub">Önce seç, sonra hesaplanan sonucu gör.</p>`+scCards();
+  if(view==='notes')body=NOTES;
+  $('#a-match').innerHTML=chips+body;
+}
+$('#a-match').onchange=e=>{const t=e.target;if(t.id==='mfoe')foe=+t.value;if(t.id==='mwho')who=t.value;if(t.id==='mfl')flame=t.value==='1';if(t.id==='mmv')move=+t.value;matchDraw()};
+$('#a-match').onclick=e=>{
+  const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;matchDraw();return}
+  const s=e.target.closest('[data-sc]');if(s){const i=+s.dataset.sc;$$(`[data-sc="${i}"]`).forEach(x=>x.setAttribute('aria-pressed',x===s));$(`[data-ans="${i}"]`).innerHTML=answer(i,+s.dataset.o);return}
+  const b=e.target.closest('[data-m]');if(!b)return;const m=MINE[+b.dataset.m];
+  U.a=preset(m);U.b=preset(HIS[foe]);U.b.dis=Math.max(U.b.dis,8);if(m.ring)U.b.flags.weakFlame=1;
+  if(flame){U.a.flags.flaming=U.a.flags.woundPlus=1;U.a.extras.forEach(x=>x.flags.flaming=x.flags.woundPlus=1)}
+  open.a=open.b=false;renderUnits();$('#charger').value=who;$('#charger').dispatchEvent(new Event('change',{bubbles:true}));run();show('tab','war');show('war','melee');scrollTo(0,0)};
 matchDraw();
 
 /* ---------- training ---------- */
