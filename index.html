@@ -1754,7 +1754,7 @@ function progDraw(){
   /* running average of five smooths single lucky answers */
   const sm=run_.map((_,i)=>avg(run_.slice(Math.max(0,i-4),i+1)));
   const line=sm.map((v,i)=>`${i?'L':'M'}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join('');
-  const groups=[['Combat hesabı',FIELDS.map(f=>f[0]).concat('out')],['Görev ve masa',['task','target','plan','deploy']],['Büyü ve charge',['magic','disp','arc','reach','go']],['Tablo ezberi',['qhit','qwound','qsave','qrule']]];
+  const groups=[['Combat hesabı',FIELDS.map(f=>f[0]).concat('out')],['Görev ve masa',['task','target','plan','deploy']],['Büyü ve charge',['magic','disp','reach','run','go','flee']],['Tablo ezberi',['qhit','qwound','qsave','qrule']]];
   $('#prog').innerHTML=`<div class="score"><div><b>%${avg(run_.slice(-10))}</b>son 10 ortalama</div><div><b>${log_.length}</b>çözülen soru</div><div><b>${streak}</b>gün üst üste</div></div>
 <div class="card"><h3>Gidişat</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Son ${run_.length} sorunun yürüyen ortalaması, son değer yüzde ${sm[sm.length-1]}" style="width:100%;display:block;margin-top:8px"><path d="M0 ${py(50)}H${W}M0 ${py(100)}H${W}M0 ${py(0)}H${W}" stroke="var(--line)"/>${sm.length>1?`<path d="${line}L${px(sm.length-1)} ${py(0)}L${px(0)} ${py(0)}Z" fill="var(--mef)" opacity=".18"/><path d="${line}" fill="none" stroke="var(--me)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`:''}<circle cx="${px(sm.length-1)}" cy="${py(sm[sm.length-1])}" r="5" fill="var(--me)"/></svg><div class="k">Son ${run_.length} soru, beşli ortalama. Çizgiler %0, %50 ve %100.</div></div>
 ${w?`<div class="card"><h3>Zayıf halka: ${SK[w]}</h3><div class="line">Doğruluk %${pct(skill[w][1]/skill[w][0])}. Sahneler arada yalnız bunu soracak.</div><button type="button" class="btn main" data-focus="${w}">Şimdi bunu çalış</button></div>`:''}
@@ -1995,8 +1995,8 @@ function depEval(){
   return{score:Math.max(0,Math.round(100*now/best.s-pen)),my,sp,best,v,notes:notes.sort((a,b)=>(a[0]==='me')-(b[0]==='me')),now};
 }
 /* tap a unit: its profile, characters inside it and how it does against the other list */
-function depInfo(){
-  const I=Dp.info;if(!I)return'';
+function depInfo(I=Dp.info){
+  if(!I)return'';
   if(I.ter){const T=TER[I.ter.k];return`<div class="card pi"><button type="button" class="px" id="pix" aria-label="Kapat">✕</button><h3>${T[0]}</h3><p style="margin:6px 0 0">${T[3]}</p></div>`}
   const o=I.o,me=OURS.includes(o),x=me?(o.m===null?idu('Infernal Artillery'):MINE[o.m]):(o.x||(o.f===null?vs('Vermin Artillery'):HIS[o.f])),M=matrix();
   const one=x=>`<div class="st">${['HP','Def','Res','Arm','Dis'].map((l,j)=>stat(l,j===3?need(x.d[3]):x.d[j])).join('')}</div><div class="st">${['Att','Off','Str','AP','Agi'].map((l,i)=>stat(l,x.p[i])).join('')}</div><div class="tg"><span>${WEAP[x.weapon]||x.weapon}</span>${x.x.shield?'<span>Shield</span>':''}<span>Cha/Mob ${x.cha}</span></div>`;
@@ -2250,7 +2250,7 @@ $('#g-log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const y=
   logDraw();scrollTo(0,y)};
 
 /* ================= magic training ================= */
-Object.assign(SK,{magic:'Büyü: zar dağıtımı',disp:'Dispel zarı',arc:'Hangi tarafına girilir',reach:'Charge ihtimali',go:'Gir / bekle kararı'});
+Object.assign(SK,{magic:'Büyü: zar dağıtımı',disp:'Dispel zarı',reach:'Charge ihtimali',run:'Overrun nereye gider',go:'Gir / bekle kararı',flee:'Hold / Flee kararı'});
 const MSP=[['living','Living Steel',9,'+1 to hit, +1 AP'],['iron','Word of Iron',11,'+2 Arm'],['tin','Corruption of Tin',5,'rakip −1 Arm'],['curse','Curse of Nezibkesh',8,'rakip −2 Def, −2 Off, Incendiary']];
 const memo=new Map(),cst=(cv,n,d)=>{const k=cv*100+n*10+d;if(!memo.has(k))memo.set(k,n?E.cast(cv,n,d,0):{pCast:0,through:0,misc:0});return memo.get(k)};
 let Mg=null;
@@ -2297,39 +2297,128 @@ function edge(q){const p=[];for(let i=0;i<=20;i++){const t=i/20-.5;for(const[a,b
 const gap=(a,b)=>{let m=99;const B=edge(b);for(const[x,y]of edge(a))for(const[u,v]of B)m=Math.min(m,Math.hypot(x-u,y-v));return m};
 /* arcs run out from the corners at 45 degrees */
 function arcOf(from,to){const[fx,fy]=rot(0,-from.o.d/2,from.a),[u,v]=rot(from.x+fx-to.x,from.y+fy-to.y,-to.a),dx=Math.abs(u)-to.o.w/2,dy=Math.abs(v)-to.o.d/2;return{arc:dy>=dx?(v<0?'front':'rear'):'flank',edge:Math.abs(dy-dx)}}
-function newMove(){
-  for(let z=0;z<400;z++){const o=pick_(OURS.filter(q=>q.m!==null)),f=pick_(FOES.filter(q=>q.f!==null)),mp=rnd(0,15),ter=MAPS[mp].t,x=MINE[o.m],h=HIS[f.f];
-    const b={o:f,x:rnd(16,56),y:rnd(14,34),a:pick_([0,45,90,135,180,225,270,315])},an=rnd(0,359),cA=cha1(x),cB=cha1(h),want=cA+4+rnd(1,6)+Math.random()*.6-.3,[ux,uy]=rot(0,1,an);let a=null;
-    for(let r=3;r<30;r+=.25){a={o,x:b.x+ux*r,y:b.y+uy*r,a:an};if(gap(a,b)>=want)break}
-    const ins=q=>edge(q).every(([X,Y])=>X>.5&&X<71.5&&Y>.5&&Y<47.5);if(!ins(a)||!ins(b))continue;
-    const A=arcOf(a,b);if(A.edge<1.2)continue;
-    const on=q=>ter.filter(t=>edge(q).some(([X,Y])=>inT(t,X,Y)));if([...on(a),...on(b)].some(t=>'BK'.includes(t.k))||ter.some(t=>'BK'.includes(t.k)&&crossT(t,a.x,a.y,b.x,b.y,o.w/2))||ter.some(t=>t.k==='H'&&!on(a).includes(t)&&!on(b).includes(t)&&crossT(t,a.x,a.y,b.x,b.y)))continue;
-    const d=Math.ceil(gap(a,b)*2)/2,s1=!!x.x.swift,s2=!!h.x.swift,p=E.charge(d,cA,s1).p,ct={front:'front',flank:'bFlank',rear:'bRear'}[A.arc],[SA,SB]=sides(x,f.f,false);
-    const W=E.simulate(SA,SB,{charger:'a',contact:ct},4000),L=E.simulate(SA,SB,{charger:'b',contact:'front'},4000),pb=A.arc==='front'?E.charge(d,cB,s2).p:E.charge(d,cB,s2).p*.35;
-    const goV=p*W.aWin+(1-p)*(pb*L.aWin+(1-pb)*.45)-(1-p)*.08,wait=pb*L.aWin+(1-pb)*.5;
-    Mv={a,b,mp,d,p,pb,cA,cB,s1,s2,arc:A.arc,W,L,goV,wait,x,h,st:0,ans:[],ter:ter.filter(t=>on(b).includes(t)||crossT(t,a.x,a.y,b.x,b.y))};return}
+
+const uv=a=>rot(0,-1,a);
+/* is a point inside the unit's front arc? */
+const inFront=(q,x,y)=>{const[u,v]=rot(x-q.x,y-q.y,-q.a);return v<-q.o.d/2&&-v-q.o.d/2>=Math.abs(u)-q.o.w/2};
+const canSee=(q,t)=>edge(t).some(([x,y])=>inFront(q,x,y));
+const onT=q=>edge(q).every(([X,Y])=>X>.4&&X<71.6&&Y>.4&&Y<47.6);
+/* the charger lined up on the facing it hits */
+function contactPos(a,b,arc){const[u]=rot(a.x-b.x,a.y-b.y,-b.a),n=arc==='front'?b.a:arc==='rear'?b.a+180:b.a+(u<0?-90:90),r=(arc==='flank'?b.o.w:b.o.d)/2+a.o.d/2,[nx,ny]=uv(n);return{o:a.o,x:b.x+nx*r,y:b.y+ny*r,a:n+180}}
+const cBase=o=>o.m!==undefined?cha1(MINE[o.m]):cha1(HIS[o.f]),swf=o=>!!(o.m!==undefined?MINE[o.m]:HIS[o.f]).x.swift;
+const D64=sw=>{const r=[0,0,0,0,0,0];for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)r[(sw?Math.max(i,j):i)-1]+=1/36;return r.map((p,i)=>[i+5,p])};
+const SIDE=(arc,k)=>arc==='front'?'front':k+(arc==='flank'?'Flank':'Rear');
+const fightOf=(m,f,who,arc,n=1500)=>{const[A,B]=sides(MINE[m],f,false);return E.simulate(A,B,{charger:who,contact:SIDE(arc,who==='a'?'b':'a')},n)};
+/* the worst charge he can make at a unit of mine standing there */
+function threat(q,foes){let w=null;for(const f of foes){if(f.o.f===null||!canSee(f,q))continue;const d=gap(f,q),p=E.charge(d,cBase(f.o),swf(f.o)).p;if(!p)continue;const arc=arcOf(f,q).arc,r=fightOf(q.o.m,f.o.f,'b',arc,800),v=p*r.bWin;if(!w||v>w.v)w={v,p,f,arc,l:r.bWin}}return w||{v:0}}
+const Pd=(d,o)=>E.charge(d,cBase(o),swf(o)).p;
+const BLK=t=>'BK'.includes(t.k);
+/* straight ahead from the contact line: what does the front edge meet first? */
+function runInto(P,units,ter){const[ux,uy]=uv(P.a);for(let s=0;s<=10;s+=.25)for(let i=0;i<=10;i++){const[fx,fy]=rot((i/10-.5)*P.o.w*.96,-P.o.d/2,P.a),x=P.x+fx+ux*s,y=P.y+fy+uy*s;
+  if(x<0||x>72||y<0||y>48)return{k:'edge',s};const u=units.find(q=>{const[a,b]=rot(x-q.x,y-q.y,-q.a);return Math.abs(a)<q.o.w/2&&Math.abs(b)<q.o.d/2});if(u)return{k:'unit',s,u};const t=ter.find(t=>BLK(t)&&inT(t,x,y));if(t)return{k:'block',s,t}}return{k:'free',s:99}}
+function newMove(kind){
+  kind=kind||(chance(.5)?'me':'he');
+  for(let z=0;z<3000;z++){
+    const mine=shuffle(OURS),foes=shuffle(FOES),o=mine.find(q=>q.m!==null),f=foes.find(q=>q.f!==null),mp=rnd(0,15),ter=MAPS[mp].t,me=kind==='me';
+    const T=me?f:o,C=me?o:f,b={o:T,x:rnd(20,52),y:me?rnd(13,20):rnd(25,38),a:(me?180:0)+pick_([0,0,0,15,-15,30,-30,90,-90])},
+      an=(me?0:180)+rnd(-38,38),want=cBase(C)+4+rnd(me?1:-3,6)+Math.random()*.6-.3,[ux,uy]=rot(0,1,an);let a=null;
+    for(let r=3;r<30;r+=.25){a={o:C,x:b.x+ux*r,y:b.y+uy*r,a:an};if(gap(a,b)>=want)break}
+    if(!onT(a)||!onT(b)||!inFront(a,b.x,b.y))continue;const A=arcOf(a,b);if(A.edge<1.2)continue;
+    /* neighbours stand beside, a second line behind the target */
+    const U=[{...a,s:me},{...b,s:!me}],put=(q,s)=>{const Q={...q,s};if(!onT(Q)||U.some(r=>gap(Q,r)<1||Math.hypot(Q.x-r.x,Q.y-r.y)<4)||ter.some(t=>BLK(t)&&(inT(t,Q.x,Q.y)||edge(Q).some(([X,Y])=>inT(t,X,Y)))))return;U.push(Q)};
+    const line=me?180:0,side=(q,l,s,sg)=>{const n=l.find(k=>!U.some(r=>r.o===k)&&(s?k.m!==null:true));if(!n)return;const base=s?0:180,ds=Math.max((q.o.w+n.w)/2+1.5,8)+Math.random()*2.5;put({o:n,x:q.x+sg*ds,y:q.y+(Math.random()*4-2),a:base+pick_([0,0,10,-10])},s)};
+    const sg=pick_([1,-1]);side(U[0],me?mine:foes,me,sg);side(U[1],me?foes:mine,!me,pick_([1,-1]));if(chance(.6))side(U[1],me?foes:mine,!me,chance(.5)?1:-1);
+    const c=contactPos(a,b,A.arc),[ox,oy]=me?uv(c.a):[(b.x-a.x)/Math.hypot(b.x-a.x,b.y-a.y),(b.y-a.y)/Math.hypot(b.x-a.x,b.y-a.y)];
+    if(chance(.72)){const l=me?foes:mine,n=l.find(k=>!U.some(r=>r.o===k));if(n){const fl=A.arc==='flank',r=1.2+Math.random()*(me?6:7)+(n.d+(fl?T.w:T.d))/2;put({o:n,x:b.x+ox*r+(fl?0:Math.random()*4-2),y:b.y+oy*r,a:line+pick_([0,0,20,-20])},!me)}}
+    if(U.length<4)continue;
+    const touch=q=>ter.filter(t=>edge(q).some(([X,Y])=>inT(t,X,Y))),ta=touch(a),tb=touch(b);
+    if([...ta,...tb].some(BLK)||ter.some(t=>BLK(t)&&crossT(t,a.x,a.y,b.x,b.y,C.w/2))||ter.some(t=>t.k==='H'&&!ta.includes(t)&&!tb.includes(t)&&crossT(t,a.x,a.y,b.x,b.y)))continue;
+    /* nobody else may stand in the way */
+    if(U.slice(2).some(q=>{for(let i=1;i<20;i++){const x=a.x+(b.x-a.x)*i/20,y=a.y+(b.y-a.y)*i/20;if(Math.hypot(q.x-x,q.y-y)<Math.max(q.o.w,q.o.d)/2+C.w/2-.4)return true}return false}))continue;
+    const d=Math.ceil(gap(a,b)*2)/2,p=Pd(d,C);if(!p)continue;const M={kind,a:U[0],b:U[1],U,mp,d,p,arc:A.arc,ans:[],c,ter:ter.filter(t=>tb.includes(t)||crossT(t,a.x,a.y,b.x,b.y)),C,T};
+    if(me){if(!evalMe(M,ter))continue}else if(!evalHe(M,ter))continue;
+    Mv=M;return}
+  if(kind)newMove(kind==='me'?'he':'me');
+}
+const live=r=>r.bBreak+r.bWiped;
+function evalMe(M,ter){
+  const foes=M.U.filter(q=>!q.s),oth=foes.filter(q=>q!==M.b),m=M.a.o.m,run=runInto(M.c,M.U.filter(q=>q!==M.a&&q!==M.b),ter),dd=D64(swf(M.a.o));
+  const ph=run.s>10?0:dd.reduce((x,[r,p])=>x+(r>=run.s?p:0),0);if(ph>.42&&ph<.58)return false;
+  M.run={...run,p:ph,k2:ph<.5?'free':run.k==='unit'&&run.u.s?'block':run.k};
+  M.W=fightOf(m,M.b.o.f,'a',M.arc,3000);M.brk=live(M.W);
+  M.L=fightOf(m,M.b.o.f,'b','front',1500);const sees_=canSee(M.b,M.a);M.pb=Pd(M.d,M.b.o)*(sees_?1:.35);M.turn=!sees_;
+  M.stay=threat(M.c,oth);const[ux,uy]=uv(M.c.a),r=M.run.k2==='free'?7.5:Math.min(run.s,7.5);M.end={...M.c,x:M.c.x+ux*r,y:M.c.y+uy*r};
+  M.out=M.run.k2==='unit'?{v:0}:threat(M.end,oth);
+  M.nx=M.run.k2==='unit'?(run.u.o.f===null?{aWin:.9}:fightOf(m,run.u.o.f,'a',arcOf(M.c,run.u).arc,1200)):null;
+  /* worth of a won charge: the fight, the pursuit, and what can hit me afterwards */
+  const val=(win,brk)=>win*.75+brk*.25+(M.nx?brk*(M.nx.aWin-.5)*.3:0)-.3*(brk*M.out.v+(1-brk)*M.stay.v),
+    fail=q=>{const pf=Pd(Math.max(.5,gap(q,M.b)-4),M.b.o)*(canSee(M.b,q)?1:.35);return pf*M.L.aWin+(1-pf)*.5-.06};
+  M.go=M.p*val(M.W.aWin,M.brk)+(1-M.p)*fail(M.a);
+  M.wait=M.pb*M.L.aWin+(1-M.pb)*.55;
+  const e=M.U.find(q=>q.s&&q!==M.a&&q.o.m!==null&&canSee(q,M.b));
+  if(e){const d=Math.ceil(gap(e,M.b)*2)/2,p=Pd(d,e.o),ar=arcOf(e,M.b),clear=!ter.some(t=>BLK(t)&&crossT(t,e.x,e.y,M.b.x,M.b.y,e.o.w/2));
+    if(p>=.3&&clear&&ar.edge>.6){const[A,B]=sides(MINE[m],M.b.o.f,false),[A2]=sides(MINE[e.o.m],M.b.o.f,false),w=E.war([A,A2],B,[M.arc,ar.arc].map(x=>({charger:'a',contact:SIDE(x,'b')})),{rounds:1,iters:2500}),e1=fightOf(e.o.m,M.b.o.f,'a',ar.arc,1200);
+      M.two={e,d,p,arc:ar.arc,w};M.both=M.p*p*val(w.aWin,w.bGone[0])+M.p*(1-p)*val(M.W.aWin,M.brk)+(1-M.p)*p*val(e1.aWin,live(e1))+(1-M.p)*(1-p)*fail(M.a)-.04}}
+  M.opt=[['go',M.go,'Tek başına gir'],...(M.two?[['both',M.both,`${M.two.e.o.b} ile birlikte gir`]]:[]),['wait',M.wait,'Bekle']];return true;
+}
+function evalHe(M,ter){
+  const m=M.b.o.m,fr=M.U.filter(q=>q.s&&q!==M.b),dx=M.b.x-M.a.x,dy=M.b.y-M.a.y,l=Math.hypot(dx,dy),fa=Math.atan2(dx,-dy)*180/Math.PI,[A]=sides(MINE[m],M.a.o.f,false),dis=A.dis;
+  M.H=fightOf(m,M.a.o.f,'b',M.arc,3000);const lost=M.H.aBreak+M.H.aWiped;M.lost=lost;
+  let dead=0,edgeP=0,pan=new Set(),rock=false;const cB=cBase(M.a.o),sB=swf(M.a.o);
+  for(const[F,p]of D64(swf(M.b.o))){let q,s=F,hit;const at=r=>({o:M.b.o,x:M.b.x+dx/l*r,y:M.b.y+dy/l*r,a:fa});
+    /* it may not end on top of anything, so it runs on */
+    for(;s<30;s+=.5){q=at(s);if(!M.U.some(r=>r!==M.b&&gap(q,r)<.15)&&!ter.some(t=>BLK(t)&&edge(q).some(([X,Y])=>inT(t,X,Y))))break}
+    for(let r=0;r<=s;r+=.5){const k=at(r);if(edge(k).some(([X,Y])=>X<=0||X>=72||Y<=0||Y>=48)){hit=true;break}fr.forEach(z=>gap(k,z)<.15&&pan.add(z));if(ter.some(t=>BLK(t)&&edge(k).some(([X,Y])=>inT(t,X,Y)))||M.U.some(z=>!z.s&&z!==M.a&&gap(k,z)<.15))rock=true}
+    if(hit)edgeP+=p;else dead+=p*E.charge(gap(M.a,q),cB,sB).p}
+  M.fl={edge:edgeP,dead,safe:1-edgeP-dead,pan:[...pan],rock,fa,rally:E.P2D6(Math.min(10,dis)),dis};
+  const[top,sec]=[edgeP,dead,M.fl.safe].sort((x,y)=>y-x);if(top-sec<.12)return false;
+  /* after a flee he may turn on a neighbour; if he fails he stands 4" further, open to my charge */
+  const[,HB]=sides(MINE[m],M.a.o.f,false),rd=E.P2D6(Math.min(10,HB.dis));let red=null,ctr=null;const stop={...M.a,x:M.a.x+dx/l*4,y:M.a.y+dy/l*4};
+  for(const q of fr){if(q.o.m===null)continue;if(canSee(M.a,q)){const p=Pd(gap(M.a,q),M.a.o);if(p){const r=fightOf(q.o.m,M.a.o.f,'b',arcOf(M.a,q).arc,800),v=p*r.bWin;if(!red||v>red.v)red={v,q,p,l:r.bWin}}}
+    if(canSee(q,stop)){const p=Pd(gap(q,stop),q.o),r=fightOf(q.o.m,M.a.o.f,'a',arcOf(q,stop).arc,800),v=p*r.aWin;if(!ctr||v>ctr.v)ctr={v,q,p,w:r.aWin}}}
+  M.red=red;M.ctr=ctr;M.rd=rd;
+  M.hold=M.p*(M.H.aWin*.75+(1-lost)*.25)+(1-M.p)*(.6+.15*(ctr?ctr.v:0));
+  M.flee=M.fl.safe*(M.fl.rally*.5+(1-M.fl.rally)*.2+.2*(ctr?ctr.v:0)-.2*rd*(red?red.v:0))-.12*pan.size*(1-E.P2D6(Math.min(10,dis)));
+  M.opt=[['hold',M.hold,'Hold!'],['flee',M.flee,'Flee!']];return true;
 }
 function moveSvg(){
-  const M=Mv,cx=(M.a.x+M.b.x)/2,cy=(M.a.y+M.b.y)/2,sp=Math.max(30,Math.hypot(M.a.x-M.b.x,M.a.y-M.b.y)+13),W=Math.min(72,sp*1.15),H=W*.78,X0=Math.max(-1,Math.min(73-W,cx-W/2)),Y0=Math.max(-1,Math.min(49-H,cy-H/2));
-  const u=(q,me)=>{const w=q.o.w,d=q.o.d;return`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})"><rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx=".4" fill="${me?'#1b3fd0':'#b8231b'}" stroke="#fff" stroke-width=".3"/><rect x="${-w/2+.3}" y="${-d/2+.3}" width="${w-.6}" height=".6" fill="#fff"/><path d="M0 ${-d/2-1.5}l.8 1.2h-1.6z" fill="#fff" stroke="#1b1220" stroke-width=".12"/>${!me&&M.st?[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>`<path d="M${a*w/2} ${b*d/2}l${a*9} ${b*9}" stroke="#1b1220" stroke-width=".18" stroke-dasharray=".7 .5"/>`).join(''):''}</g><text x="${q.x}" y="${q.y>=(me?M.b:M.a).y?q.y+Math.hypot(w,d)/2+2.6:q.y-Math.hypot(w,d)/2-1.4}" text-anchor="middle" class="${me?'lm':'lf'}">${q.o.b}</text>`};
-  return`<svg viewBox="${X0} ${Y0} ${W} ${H}" role="img" aria-label="${esc(M.a.o.b)} ve ${esc(M.b.o.b)}, ${M.d} inç" style="display:block;width:100%"><rect x="-2" y="-2" width="76" height="52" fill="#dcc995"/>${MAPS[M.mp].t.map(terSvg).join('')}<path d="M${M.a.x} ${M.a.y}L${M.b.x} ${M.b.y}" stroke="#1b1220" stroke-width=".2" stroke-dasharray=".8 .6"/>${u(M.b,false)}${u(M.a,true)}<g transform="translate(${cx} ${cy})"><rect x="-2.6" y="-1.35" width="5.2" height="2.7" rx=".8" fill="#fff"/><text y=".75" text-anchor="middle" style="font-size:2px;fill:#1b1220;stroke:none">${num(M.d)}″</text></g></svg>`;
+  const M=Mv,done=M.ans[M.kind==='me'?2:1]!==undefined,W=46,H=42,X0=Math.max(0,Math.min(72-W,(M.a.x+M.b.x)/2-W/2)),Y0=Math.max(0,Math.min(48-H,(M.a.y+M.b.y)/2-H/2+(M.kind==='me'?-3:3)));
+  const cone=(q,all,c)=>`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})">${(all?[[-1,-1],[1,-1],[-1,1],[1,1]]:[[-1,-1],[1,-1]]).map(([a,b])=>`<path d="M${a*q.o.w/2} ${b*q.o.d/2}l${a*14} ${b*14}" stroke="${c}" stroke-width=".26" stroke-dasharray=".9 .6"/>`).join('')}</g>`;
+  const u=q=>{const w=q.o.w,d=q.o.d,ac=q===M.a||q===M.b,s=M.info&&M.info.o===q.o;return`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})"${ac?'':' opacity=".88"'}><rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx=".4" fill="${q.s?ac?'#1b3fd0':'#5870c4':ac?'#b8231b':'#bd6a60'}" stroke="${s?'#ffcf3f':'#fff'}" stroke-width="${s?.7:.3}"/><rect x="${-w/2+.3}" y="${-d/2+.3}" width="${w-.6}" height=".6" fill="#fff"/><g transform="rotate(${-q.a}) translate(-1.15 -1.1) scale(.095)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${KIND[q.o.k]}</g></g>`};
+  const strip=(P,x,c,from)=>`<g transform="translate(${P.x} ${P.y}) rotate(${P.a})"><rect x="${-P.o.w/2}" y="${from-5}" width="${P.o.w}" height="5" fill="${c}" opacity=".5"/><rect x="${-P.o.w/2}" y="${from-10}" width="${P.o.w}" height="5" fill="${c}" opacity=".32"/><path d="M${-P.o.w/2} ${from-5}h${P.o.w}M${-P.o.w/2} ${from-10}h${P.o.w}" stroke="${c}" stroke-width=".25"/></g>`;
+  const run=M.kind==='me'?strip(M.c,0,'#5b2ca0',-M.c.o.d/2):done?strip({...M.b,a:M.fl.fa},0,'#0b2a9c',-M.b.o.d/2):'';
+  const bx=M.U.map(q=>{const r=q.a*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));return{q:{x:q.x,y:q.y,o:{b:q.o.b,w:q.o.w*c+q.o.d*s,d:q.o.w*s+q.o.d*c}},me:q.s}});
+  const mx=(M.a.x+M.b.x)/2,my=(M.a.y+M.b.y)/2;
+  return`<svg id="mvb" viewBox="${X0} ${Y0} ${W} ${H}" role="img" aria-label="${esc(M.a.o.b)}, ${esc(M.b.o.b)} birliğine ${M.d} inç" style="display:block;width:100%"><rect width="72" height="48" fill="#dcc995"/>${MAPS[M.mp].t.map(terSvg).join('')}${run}<path d="M.15 .15H71.85V47.85H.15Z" fill="none" stroke="#4a3b1c" stroke-width=".5"/>${cone(M.b,true,'#1b1220')}${cone(M.a,false,M.a.s?'#1b3fd0':'#b8231b')}<path d="M${M.a.x} ${M.a.y}L${M.b.x} ${M.b.y}" stroke="#1b1220" stroke-width=".25"/>${M.U.map(u).join('')}<g transform="translate(${mx} ${my})"><rect x="-2.6" y="-1.35" width="5.2" height="2.7" rx=".8" fill="#fff"/><text y=".75" text-anchor="middle" style="font-size:2px;fill:#1b1220;stroke:none">${num(M.d)}″</text></g>${labels(bx).map(l=>`<text x="${Math.max(X0+l.w*.42,Math.min(X0+W-l.w*.42,l.x))}" y="${l.y}" text-anchor="middle" class="${l.me?'lm':'lf'}" style="font-size:1.6px">${l.t}</text>`).join('')}</svg>`;
 }
-const ARC={front:'Ön',flank:'Flank',rear:'Arka'};
-const PO=[[1,'%100'],[.89,'%89'],[.83,'%83'],[.75,'%75'],[.67,'%67'],[.56,'%56'],[.5,'%50'],[.33,'%33'],[.31,'%31'],[.17,'%17'],[0,'%0']];
+const ARC={front:'önden',flank:'flank’tan',rear:'arkadan'};
+const PO=[[1,'%100'],[.97,'%97'],[.89,'%89'],[.83,'%83'],[.75,'%75'],[.67,'%67'],[.56,'%56'],[.5,'%50'],[.33,'%33'],[.31,'%31'],[.17,'%17'],[0,'%0']];
+const RUN={free:'Boş alana çıkar',edge:'Masa kenarında durur',block:'Engele takılır'};
+const mvOk=(M,k,v)=>{if(k===0)return+v===M.pc;if(M.kind==='me'&&k===1)return v===M.run.k2;const b=Math.max(...M.opt.map(o=>o[1]));return M.opt.find(o=>o[0]===v)[1]>=b-.04};
 function moveDraw(){
-  if(!Mv)newMove();const M=Mv,q=(t,o,k,ok)=>`<h2>${t}</h2><div class="chips">${o.map(([v,l])=>`<button type="button" data-mv="${k}|${v}"${M.ans[k]!==undefined?' disabled':''} aria-pressed="${M.ans[k]===String(v)}">${M.ans[k]!==undefined&&ok(v)?'✓ ':M.ans[k]===String(v)?'✗ ':''}${l}</button>`).join('')}</div>`;
+  if(!Mv)newMove();const M=Mv,me=M.kind==='me',last=me?2:1,done=M.ans[last]!==undefined,q=(t,o,k)=>`<h2>${t}</h2><div class="chips">${o.map(([v,l])=>`<button type="button" data-mv="${k}|${v}"${M.ans[k]!==undefined?' disabled':''} aria-pressed="${M.ans[k]===String(v)}">${M.ans[k]!==undefined&&mvOk(M,k,String(v))?'✓ ':M.ans[k]===String(v)?'✗ ':''}${l}</button>`).join('')}</div>`;
   if(!M.po){const c=PO.reduce((a,b)=>Math.abs(b[0]-M.p)<Math.abs(a[0]-M.p)?b:a);M.po=shuffle(PO.filter(x=>x!==c&&Math.abs(x[0]-c[0])>.12)).slice(0,3).concat([c]).sort((a,b)=>b[0]-a[0]);M.pc=c[0]}
-  const need=M.d-M.cA-4,dif=M.goV-M.wait,good=v=>v==='go'?dif>=-.05:dif<=.05;
-  let h=`<h2 style="margin-top:4px">${M.a.o.n.split(' + ')[0]} → ${esc(M.b.o.n)}</h2><p class="sub">${MAPS[M.mp].n}. Aradaki mesafe ${num(M.d)}″. Beyaz çizgi ve ok birliğin baktığı yön.</p><div class="board" style="touch-action:auto">${moveSvg()}</div><div class="tg"><span>Cha ${M.cA}″${M.s1?', Swiftstride':''}</span><span class="foe">Onun Cha ${M.cB}″${M.s2?', Swiftstride':''}</span></div>`;
-  h+=q('1. Charge tutarsa hangi tarafına girersin?',Object.entries(ARC),0,v=>v===M.arc);
-  if(M.ans[0]!==undefined)h+=`<div class="line">Ön kenarının ortası onun ${ARC[M.arc].toLowerCase()} arc’ında (kesikli çizgiler, köşelerden 45°). ${M.arc==='front'?'':'Yandan ve arkadan charge CR’a +2 verir.'}</div>`+q('2. Charge’ın tutma ihtimali?',M.po,1,v=>v===M.pc);
-  if(M.ans[1]!==undefined)h+=`<div class="line">Menzil: D6 + 4 + ${M.cA} = ${M.cA+5}–${M.cA+10}″. ${num(M.d)}″ için ${need<=1?'her zar yeter':need>6?'zar yetmez':`${Math.ceil(need)}+ lazım`}${M.s1&&need>1&&need<=6?' (Swiftstride: iki zarın iyisi)':''}: <b>%${pct(M.p)}</b>.</div>`+q('3. Charge eder misin?',[['go','Gir'],['wait','Bekle']],2,good);
-  if(M.ans[2]!==undefined)h+=`<div class="card"><h3>${good(M.ans[2])?'✓ İyi karar.':'✗ '+(dif>0?'Girmek daha iyiydi.':'Beklemek daha iyiydi.')}</h3><div class="mu"><span>Tutarsa ilk turu kazanma</span><b class="me">%${pct(M.W.aWin)}</b></div><div class="mu"><span>Beklersen onun sana girme ihtimali${M.arc==='front'?'':'<small>Sana dönmesi gerekir</small>'}</span><b class="foe">%${pct(M.pb)}</b></div><div class="mu"><span>O sana önden girerse kazanman</span><b>%${pct(M.L.aWin)}</b></div>${M.ter.length?`<div class="line" style="margin-top:8px"><b>Yol üstünde:</b> ${[...new Set(M.ter.map(t=>t.k))].map(k=>`${TER[k][0]}: ${TER[k][3]}`).join('<br>')}</div>`:''}<p class="k" style="margin:10px 0 0">Karar tek bu iki birliğe bakar: tutma ihtimali × kazanma, tutmazsa ve beklersen onun karşı charge’ı. Terrain, büyü ve diğer birlikler karara katılmadı.</p></div><button type="button" class="btn main" id="mvn">Sıradaki</button>`;
+  const cA=cBase(M.C),sw=swf(M.C),need=M.d-cA-4,mu=(t,v,c='',s='')=>`<div class="mu"><span>${t}${s?`<small>${s}</small>`:''}</span><b class="${c}">%${pct(v)}</b></div>`,nm=o=>esc(o.n.split(' + ')[0]);
+  let h=`<h2 style="margin-top:4px">${me?`${nm(M.C)} → ${nm(M.T)}`:`${nm(M.C)} sana charge diyor`}</h2><p class="sub">${me?`${MAPS[M.mp].n}. Hedefe ${ARC[M.arc]} girersin.`:`${MAPS[M.mp].n}. Hedefi ${nm(M.T)}, ${ARC[M.arc]} geliyor.`} Kesik çizgiler 45° açılar${me?', mor alan hedefin arkasındaki overrun (5–10″)':''}. Birliğe dokun, profili açılsın.</p><div class="board" style="touch-action:auto">${moveSvg()}</div>${depInfo(M.info||null)}<div class="tg"><span class="${me?'':'foe'}">${me?'Senin':'Onun'} Cha ${cA}″${sw?', Swiftstride':''}</span>${me?`<span class="foe">Onun Cha ${cBase(M.T)}″</span>`:`<span>Senin Dis ${M.fl.dis}</span>`}</div>`;
+  h+=q(me?'1. Charge’ın tutma ihtimali?':'1. Onun charge’ı hangi ihtimalle tutar?',M.po,0);
+  if(M.ans[0]!==undefined){h+=`<div class="line">Menzil: D6 + 4 + ${cA} = ${cA+5}–${cA+10}″. ${num(M.d)}″ için ${need<=1?'her zar yeter':need>6?'zar yetmez':`${Math.ceil(need)}+ lazım`}${sw&&need>1&&need<=6?' (Swiftstride: iki zarın iyisi)':''}: <b>%${pct(M.p)}</b>.</div>`;
+    if(me)h+=q('2. Hedef ölürse overrun nereye gider?',[...Object.entries(RUN).filter(([k])=>k==='free'||k===M.run.k2||M.run.k2==='free'||k==='edge'),...(M.run.k==='unit'&&!M.run.u.s?[['unit',`${M.run.u.o.b} birliğine charge olur`]]:[])],1);
+    else h+=q('2. Ne dersin?',M.opt.map(o=>[o[0],o[2]]),1)}
+  if(me&&M.ans[1]!==undefined){const R=M.run,k=R.k2;h+=`<div class="line">Overrun D6 + 4, hedefin durduğu yerden dümdüz ileri. ${k==='unit'?`${R.u.o.b} ${num(Math.ceil(R.s*2)/2)}″ ileride: %${pct(R.p)} ona girersin, Charge Reaction yapamaz.`:k==='free'?`${R.k==='unit'&&!R.u.s?`${R.u.o.b} ${num(Math.ceil(R.s*2)/2)}″ ileride, ancak %${pct(R.p)} ulaşırsın.`:'Yol açık.'} 5–10″ öne çıkarsın.`:k==='edge'?'Kenara değince durur ve Post-Combat Pivot yaparsın.':`${R.u?R.u.o.b:TER[R.t.k][0]} önünde durursun.`} Hedef kaçarsa pursuit de aynı yöne ve aynı zarla gider.</div>`+q('3. Ne yaparsın?',M.opt.map(o=>[o[0],o[2]]),2)}
+  if(done){const s=[...M.opt].sort((a,b)=>b[1]-a[1]),ok=mvOk(M,last,M.ans[last]),th=(t,w)=>t.p?mu(`${w}: ${t.f.o.b} sana girer`,t.p,'foe',`${ARC[t.arc]}, girerse %${pct(t.l)} o kazanır`):`<div class="mu"><span>${w}</span><b class="me">Tehdit yok</b></div>`;
+    h+=`<div class="card"><h3>${ok?'✓ İyi karar.':'✗ Daha iyisi: '+s[0][2]}</h3>${s[0][1]-s[1][1]<.04?'<div class="line">İki seçenek birbirine çok yakın.</div>':''}`;
+    if(me)h+=mu('Tutarsa ilk turu kazanma',M.W.aWin,'me')+mu('Tutarsa hedef hemen dağılır',M.brk)+(M.two?mu(`${M.two.e.o.b} ile birlikte kazanma`,M.two.w.aWin,'me',`${M.two.e.o.b} ${num(M.two.d)}″ uzakta, %${pct(M.two.p)} tutar. Hedef dağılır: %${pct(M.two.w.bGone[0])}`):'')+(M.nx?mu(`Overrun’da ${M.run.u.o.b} birliğini yenme`,M.nx.aWin,'me'):th(M.out,'Overrun sonrası'))+th(M.stay,'Combat sürerse')+mu('Beklersen o sana girer',M.pb,'foe',(M.turn?'Önce sana dönmesi gerekir. ':'')+`Önden girerse %${pct(M.L.aWin)} sen kazanırsın`);
+    else{const F=M.fl;h+=mu('Hold: ilk turu kazanma',M.H.aWin,'me',`Charge tutarsa. Kaçma ya da yok olma: %${pct(M.lost)}`)+mu('Flee: kurtulursun',F.safe,'me',`Sonra Rally Test gerekir: Dis ${F.dis} ile %${pct(F.rally)}`)+(F.dead>0?mu('Flee: yakalanırsın',F.dead,'foe','Birlik tamamen gider'):'')+(F.edge>0?mu('Flee: masadan çıkarsın',F.edge,'foe','Kenara değen kaçan birlik ölür'):'')+(M.red?mu(`Flee sonrası ${M.red.q.o.b} birliğine döner`,M.rd*M.red.p,'foe',`Redirect Test %${pct(M.rd)}, girerse %${pct(M.red.l)} kazanır`):'')+(M.ctr&&M.ctr.p&&M.p<1?mu(`Charge tutmazsa ${M.ctr.q.o.b} ona girer`,M.ctr.p,'me',`Failed Charge ile 4″ öne gelir. Girersen %${pct(M.ctr.w)} kazanırsın`):'')+(F.pan.length?`<div class="line" style="margin-top:8px"><b class="foe">!</b> Kaçarken ${F.pan.map(z=>z.o.b).join(' ve ')} içinden geçer: Panic Test atar.</div>`:'')+(F.rock?'<div class="line"><b class="foe">!</b> Impassable ya da düşman birliğinin içinden geçer: Dangerous (4+).</div>':'')+'<div class="line" style="margin-top:8px">Haritada mavi alan kaçış yönün (5–10″), ona tam ters.</div>'}
+    h+=`${M.ter.length?`<div class="line" style="margin-top:8px"><b>Yol üstünde:</b> ${[...new Set(M.ter.map(t=>t.k))].map(k=>`${TER[k][0]}: ${TER[k][3]}`).join('<br>')}</div>`:''}<p class="k" style="margin:10px 0 0">Karar, ihtimallerin ağırlıklı toplamıdır, kesin doğru değildir. Terrain, atış, büyü, görev puanları${me?' ve onun Flee demesi':''} katılmadı.</p></div><button type="button" class="btn main" id="mvn">Sıradaki</button>`}
   $('#movet').innerHTML=h;
 }
-$('#movet').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const M=Mv,y=scrollY;if(b.id==='mvn'){newMove();moveDraw();scrollTo(0,0);return}
-  if(b.dataset.mv){const[k,v]=b.dataset.mv.split('|');M.ans[+k]=v;M.st=1;const dif=M.goV-M.wait,g=[()=>v===M.arc,()=>+v===M.pc,()=>v==='go'?dif>=-.05:dif<=.05][+k]()?1:0;mark(['arc','reach','go'][+k],g);M.sc=(M.sc||0)+g;if(k==='2')logRun('move',M.sc/3)}
-  moveDraw();scrollTo(0,y);if(M.ans[2]!==undefined)$('#movet .card').scrollIntoView({block:'center',behavior:'smooth'})};
+$('#movet').onclick=e=>{const b=e.target.closest('button'),M=Mv,y=scrollY;
+  if(!b){const v=e.target.closest('#mvb');if(!v)return;const r=v.getBoundingClientRect(),[X,Y,W,H]=v.getAttribute('viewBox').split(' ').map(Number),x=X+(e.clientX-r.left)/r.width*W,z=Y+(e.clientY-r.top)/r.height*H,u=M.U.map(q=>[q,Math.hypot(q.x-x,q.y-z)]).sort((p,q)=>p[1]-q[1])[0],t=MAPS[M.mp].t.find(t=>inT(t,x,z,.4));
+    M.info=u[1]<3?(M.info&&M.info.o===u[0].o?null:{o:u[0].o}):t?{ter:t}:null;moveDraw();scrollTo(0,y);return}
+  if(b.disabled)return;if(b.id==='pix'){M.info=null;moveDraw();scrollTo(0,y);return}
+  if(b.id==='mvn'){newMove(M.kind==='me'?chance(.65)?'he':'me':chance(.65)?'me':'he');moveDraw();scrollTo(0,0);return}
+  if(b.dataset.mv){const[k,v]=b.dataset.mv.split('|'),me=M.kind==='me',last=me?2:1,g=mvOk(M,+k,v)?1:0;M.ans[+k]=v;mark(+k===0?'reach':me?(k==='1'?'run':'go'):'flee',g);M.sc=(M.sc||0)+g;M.info=null;if(+k===last)logRun('move',M.sc/(last+1))
+    moveDraw();scrollTo(0,y);if(+k===last)$('#movet .card').scrollIntoView({block:'center',behavior:'smooth'})}};
 
 /* ---------- navigation ---------- */
 const cur={tab:'learn',war:'melee',magic:'spells',game:'live',army:'books',learn:'scene'};
