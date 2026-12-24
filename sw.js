@@ -1,4 +1,4 @@
-const C="t9a-fdbe68d5a5",V="fdbe68d5a5",FILES=["manifest.webmanifest", "barlow-latin-400-normal.woff2", "barlow-latin-ext-400-normal.woff2", "barlow-latin-500-normal.woff2", "barlow-latin-ext-500-normal.woff2", "barlow-latin-600-normal.woff2", "barlow-latin-ext-600-normal.woff2", "barlow-condensed-latin-600-normal.woff2", "barlow-condensed-latin-ext-600-normal.woff2", "barlow-condensed-latin-700-normal.woff2", "barlow-condensed-latin-ext-700-normal.woff2", "icon-180.png", "icon-192.png", "icon-512.png"],PAGES=["./","klasik.html"];
+const C="t9a-22e9af7b73",V="22e9af7b73",FILES=["manifest.webmanifest", "barlow-latin-400-normal.woff2", "barlow-latin-ext-400-normal.woff2", "barlow-latin-500-normal.woff2", "barlow-latin-ext-500-normal.woff2", "barlow-latin-600-normal.woff2", "barlow-latin-ext-600-normal.woff2", "barlow-condensed-latin-600-normal.woff2", "barlow-condensed-latin-ext-600-normal.woff2", "barlow-condensed-latin-700-normal.woff2", "barlow-condensed-latin-ext-700-normal.woff2", "icon-180.png", "icon-192.png", "icon-512.png"],PAGES=["./"];
 const fresh=p=>fetch(p+"?v="+V+"-"+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r});
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>Promise.all([c.addAll(FILES),...PAGES.map(p=>fresh(p).then(r=>c.put(p,r)))])).then(()=>self.skipWaiting())));
 /* replacing an older version: reload open windows so the new page shows at once */
@@ -8,7 +8,7 @@ if(old.length)for(const w of await self.clients.matchAll({type:"window"}))w.navi
 /* page: newest from the network, saved copy when offline or slow; other files: saved copy first */
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
 if(r.mode!=="navigate"){e.respondWith(caches.match(r).then(m=>m||fetch(r)));return}
-const p=new URL(r.url).pathname.endsWith("klasik.html")?"klasik.html":"./";
+const p="./";
 const net=fresh(p).then(res=>{const k=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(p,k)));return res});
 const slow=new Promise((_,no)=>setTimeout(no,3000));
 e.respondWith(Promise.race([net,slow]).catch(()=>caches.open(C).then(c=>c.match(p)).then(m=>m||net)))});
