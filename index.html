@@ -340,7 +340,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='451697138d';
+<script>const APPV='923c17b08e';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -5654,10 +5654,18 @@ function aiCharges(s){
     pick.push(o);used.add(o.u.id)}
   return pick;
 }
+/* what comes after a charge that hits: the target is gone and the unit has run on, or it still fights there. Who can charge it then, and from which side? */
+function afterCh(o,u,z,F,W){
+  const t=o.to;if(!t)return 0;const R=F.filter(f=>f.v!==o.v&&!f.v.eng.some(e=>e.id===o.v.id)),q=bx(u,t),[dx,dy]=uv(t.a);let v=0;
+  if(W.en)v-=W.en*(1-z.brk)*(1-z.lost)*threat(u,q,R);
+  if(W.ov&&z.brk>.05){const e={x:t.x+dx*7,y:t.y+dy*7,a:t.a},p=bx(u,e),h=runInto({...q},R.filter(f=>!f.v.sh).map(f=>({...f.b,v:f.v})),TB());
+    if(h.k==='unit'&&h.s<=8){const w=worth(u,h.u.v,sim(u,h.u.v,'a','front',arcOf(q,h.u).arc));v+=W.ov*z.brk*(w>0?w*.6:0)}
+    else{const a=threat(u,q,R),b=inB(p)?threat(u,p,R):a;v-=W.ov*z.brk*(.7*b+.3*Math.min(a,b))}}
+  return v}
 /* charges: what the fight brings, what a failed roll costs, and that the one who charges is not charged himself */
 function aiCharges2(s){
   const F=foesOf(s),W=AW(s),D=new Map(),dn=u=>{if(!D.has(u.id)){const q=bx(u);D.set(u.id,{all:threat(u,q,F),by:v=>threat(u,q,F,v)})}return D.get(u.id)};
-  const val=(o,u)=>{const c=chv(o),t=dn(u);return{...o,...c,ev:o.p*(c.g*(o.v.eng.length?W.eg:1)+W.rel*t.by(o.v))-(1-o.p)*(ptsU(u)*W.ff+t.all*W.fail)}};
+  const val=(o,u)=>{const c=chv(o),t=dn(u);if(W.ov||W.en)c.g+=c.af=afterCh(o,u,c.z,F,W);return{...o,...c,ev:o.p*(c.g*(o.v.eng.length?W.eg:1)+W.rel*t.by(o.v))-(1-o.p)*(ptsU(u)*W.ff+t.all*W.fail)}};
   const solo=P.U.filter(c=>c.s===s&&!c.dead&&inn(c)&&!B_(c).gen&&!B_(c).wiz&&B_(c).x.p[0]>=3&&canLeave(c)).flatMap(c=>chargeOpts(outOf(c)).map(o=>({...o,...chv(o),out:c}))).filter(o=>o.p>=.7&&o.z.lost<.12&&o.g>90).map(o=>({...o,ev:o.p*o.g-60}));
   const all=alive(s).flatMap(u=>chargeOpts(u).map(o=>val(o,u))).concat(solo).sort((a,b)=>b.ev-a.ev),pick=[],used=new Set();if(!P.trial)CHALL=all;
   const both=(a,b)=>{/* two into the same enemy */const br=1-(1-a.z.brk)*(1-b.z.brk)*(1-.3*Math.min(1,a.z.w+b.z.w)),la=a.z.lost*.5,lb=b.z.lost*.5,V=ptsU(a.v),dm=Math.min(1,(a.z.db+b.z.db)/R_(a.v).max),own=(z,u)=>(z.da/R_(u).max)*ptsU(u)*.2;return a.p*b.p*(br*V+(1-br)*dm*.35*V-la*ptsU(a.u)-lb*ptsU(b.u)-own(a.z,a.u)-own(b.z,b.u)+(a.z.w+b.z.w-a.z.l-b.z.l)*15)+a.p*(1-b.p)*a.g+b.p*(1-a.p)*b.g-(1-a.p)*ptsU(a.u)*.06-(1-b.p)*ptsU(b.u)*.06};
@@ -5682,24 +5690,24 @@ function goal(u){
   return[u.x,Y(28)];
 }
 /* ---------- judgement ---------- */
-const AIW={dg:1,ch:.5,g1:2.2,g2:3.5,g3:5,near:2.2,ne2:.6,sup:.12,rel:.6,fail:.35,min:6,c2:.25,g0:1,b1:25,b2:70,b3:115,brk:150,s0:35,s1:.8,gdg:.2,ff:.06,eg:1.15,se:.55,sc:1.4};
+const AIW={dg:1,ch:.5,g1:2.2,g2:3.5,g3:5,near:2.2,ne2:.6,sup:.12,rel:.6,fail:.35,min:6,c2:.25,g0:1,b1:25,b2:70,b3:115,brk:150,s0:35,s1:.8,gdg:.2,ff:.06,eg:1.15,se:.55,sc:1.4,fl:0,br:0,ov:0,en:0,rk:0};/* rk: Battle Points a plan loses for each point at risk (riskP); fl: open flank or rear, br: a unit that would break stands in charge range, ov: where an Overrun ends, en: who can charge into the fight */
 /* the hard bot's own weights, found in training matches; the normal bot and the hints for the player stay with AIW */
-const AIH={...AIW};
+const AIH={...AIW,fl:.15,br:.3,ov:.6,en:.6,rk:.004};
 const hrd_=s=>P.trial||P.auto?!!(P.hw&&P.hw[s]):s===1&&HARD(),AW=s=>hrd_(s)?AIH:AIW;
 const oldA=s=>!!(window.OLDAI&&window.OLDAI[s]);
 /* what a charge of f into u at q costs u, in points: loss, and what f pays for it */
-function hitBy(u,q,f){const a=arcOf(f.b,q).arc,z=sim(u,f.v,'b',a,'front'),R=R_(u),F=R_(f.v),t=z.lost+(1-z.lost)*Math.min(1,z.da/R.max)*.5,b=z.brk+(1-z.brk)*Math.min(1,z.db/F.max)*.5;return{lost:z.lost,t,b,net:t*ptsU(u)-b*ptsU(f.v)+(z.l-z.w)*25}}
+function hitBy(u,q,f){const a=arcOf(f.b,q).arc,z=sim(u,f.v,'b',a,'front'),R=R_(u),F=R_(f.v),t=z.lost+(1-z.lost)*Math.min(1,z.da/R.max)*.5,b=z.brk+(1-z.brk)*Math.min(1,z.db/F.max)*.5;return{a,lost:z.lost,t,b,net:t*ptsU(u)-b*ptsU(f.v)+(z.l-z.w)*25}}
 /* the danger of standing at q when the enemy's Charge Phase comes: the worst charge, and two of them together */
-function threat(u,q,foes,only){const L=[];for(const f of foes){if(only&&f.v!==only||f.R.art||f.v.eng.length||f.v.sh||f.v.dead)continue;const t=f.b;if(Math.hypot(t.x-q.x,t.y-q.y)>34||!seeArc(t,q))continue;const d=rg(q,t),pr=Pch(d,f.v);if(pr<.03||opaque(t.x,t.y,q.x,q.y))continue;const h=hitBy(u,q,f);L.push({...h,pr,f})}
+function threat(u,q,foes,only,X){const L=[];for(const f of foes){if(only&&f.v!==only||f.R.art||f.v.eng.length||f.v.sh||f.v.dead)continue;const t=f.b;if(Math.hypot(t.x-q.x,t.y-q.y)>34||!seeArc(t,q))continue;const d=rg(q,t),pr=Pch(d,f.v);if(pr<.03||opaque(t.x,t.y,q.x,q.y))continue;const h=hitBy(u,q,f);L.push({...h,pr,f});if(X){if(h.a!=='front')X.fl=Math.max(X.fl||0,pr*(h.a==='rear'?1.4:1));X.br=Math.max(X.br||0,pr*h.lost)}}
   L.sort((a,b)=>b.pr*b.net-a.pr*a.net);let v=0;if(L[0])v=Math.max(0,L[0].pr*L[0].net);
   if(L[1]){const a=L[0],b=L[1],j=(1-(1-a.t)*(1-b.t)*.6)*ptsU(u)-.6*(a.b*ptsU(a.f.v)+b.b*ptsU(b.f.v));v+=a.pr*b.pr*Math.max(0,j-Math.max(0,a.net))}
   for(const z of L.slice(2))v+=.08*z.pr*Math.max(0,z.net);return v}
 const foesOf=s=>alive(1-s).map(v=>({v,b:bx(v),R:R_(v)}));
 function posScore2(u,p,k,ctx,out){/* out: the parts, for the report */
-  const R=R_(u),q=bx(u,p),W=AW(u.s);let ch=0,ch2=0,near=99;const dg=threat(u,q,ctx.foes);
+  const R=R_(u),q=bx(u,p),W=AW(u.s);let ch=0,ch2=0,near=99;const X=W.fl||W.br?{}:null,dg=threat(u,q,ctx.foes,undefined,X);
   for(const f of ctx.foes){const t=f.b,c=Math.hypot(t.x-q.x,t.y-q.y);near=Math.min(near,c);if(c>30||R.art||!seeArc(q,t))continue;const pr=Pch(rg(q,t),u);if(!pr||opaque(q.x,q.y,t.x,t.y))continue;const z=sim(u,f.v,'a','front',arcOf(q,t).arc),g=pr*Math.max(0,worth(u,f.v,z));if(g>ch){ch2=ch;ch=g;if(out){out.tv=f.v;out.tp=pr}}else ch2=Math.max(ch2,g)}
   if(out)Object.assign(out,{dg,ch,near,goal:ctx.goal?Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y):undefined});
-  let v=(ch+ch2*W.c2)*W.ch*(ctx.ch||1)-dg*W.dg*(ctx.dg||1);
+  let v=(ch+ch2*W.c2)*W.ch*(ctx.ch||1)-dg*W.dg*(ctx.dg||1);if(X)v-=ptsU(u)*(W.fl*(X.fl||0)+W.br*(X.br||0))*(ctx.dg||1);
   if(ctx.goal){const T=P.turn,D=Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y);v-=D*(P.prim===0?W.g0:T<2?W.g1:T<3?W.g2:W.g3);if([3,4,5].includes(P.prim)&&D<(P.prim===4?8:5))v+=T>=3?W.b3:T===2?W.b2:W.b1;if(P.prim===2&&T>=5&&crn(q).some(([x,y])=>zoneOf(1-u.s,x,y)))v+=W.brk}
   else v-=near*W.near;
   if(!R.gun.length)v-=near*W.ne2;
@@ -5911,7 +5919,7 @@ const withW=async(v,s,f)=>{const X=AW(s),W={...X},O=window.OLDAI;try{for(const k
 async function tryPlans(st,s,kind,VV,br){/* br: a breath for the screen between two plans; true when the match has been left meanwhile */
   const L=[],seen=new Set();let n=0;
   for(const v of VV||(kind==='ch'?CVAR:PVAR)){if(br&&await br())break;const p=await trial(st,1000+n++,()=>withW(v,s,async()=>{const A={s,t:P.turn};
-      if(kind==='ch')A.ch=v.none?[]:aiCharges(s).map(o=>({u:o.u.id,v:o.v.id,out:o.out?o.out.id:null,ev:o.ev}));
+      if(kind==='ch')A.ch=v.none?[]:aiCharges(s).map(o=>({u:o.u.id,v:o.v.id,out:o.out?o.out.id:null,ev:o.ev,af:o.p*(o.af||0)}));
       else{A.mv={};AIPLAN={s,t:P.turn,rec:A.mv,hold:v.hold};await actors[1].move(s)}return A}));
     const add=(q,k)=>{if(!seen.has(k)){seen.add(k);L.push(q)}};
     if(kind==='ch'){const key=c=>c.map(o=>`${o.u}>${o.v}${o.out??''}`).sort().join();add(p,key(p.ch));if(!n||n===1)for(let i=0;i<p.ch.length&&p.ch.length>1&&i<4;i++){const c=p.ch.filter((_,j)=>j!==i);add({...p,ch:c},key(c))}}
@@ -5931,12 +5939,14 @@ async function think(s,kind,ms,tick,stop){
 /* the hard bot: more plans, judged by what the training matches taught, and new ones mixed from the best while there is time */
 const PVH=[{},{dg:1.8,ch:.6},{dg:.5,ch:1.6},{g1:2,g2:2,g3:2,b1:2,b2:1.6,b3:1.5},{near:.1,ne2:.1,dg:1.5},{hold:1},{dg:3,ch:.4,near:.25,ne2:.2},{near:2,ne2:2,dg:.7}],CVH=[{},{min:-25,rel:1.2},{min:40},{none:1},{old:1}];
 const relW=v=>Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k in AIH&&k!=='min'?AIH[k]*x:x]));
+/* the points a plan leaves open: a flank or rear that can be charged, a unit that would break when charged, the place where a charge ends */
+const riskP=(st,s,p,ch)=>ch?-p.ch.reduce((a,o)=>a+Math.min(0,o.af||0),0):trial(st,3,()=>{for(const i in p.mv){const m=p.mv[i],u=U_(+i);if(m&&u)Object.assign(u,{x:m.x,y:m.y,a:m.a})}const F=foesOf(s);return alive(s).reduce((r,u)=>{if(u.eng.length||rm_(u))return r;const X={};threat(u,bx(u),F,undefined,X);return r+ptsU(u)*(.5*(X.fl||0)+(X.br||0))},0)});
 async function thinkH(s,kind,ms,tick,stop){
   const t0=performance.now(),g0=PU.gen,st=JSON.stringify({...P,hw:[1,1]}),lim=P.turn*2+P.half+2,cap=window.THN||1e9,ch=kind==='ch',J=JSON.stringify;
   const L0=await tryPlans(st,s,kind,ch?CVH:PVH.map(relW),tick&&(()=>new Promise(r=>setTimeout(()=>r(g0!==PU.gen),0)))),L=[...L0],seen=new Set(L.map(p=>J(ch?p.ch:p.mv)));let n=0;if(!L.length||g0!==PU.gen)return null;if(L.length<2&&ch)return L[0];
-  const one=async p=>{const k=p.n,v=await trial(st,k*7919+13,async()=>{FASTAI=1;AIPLAN=p;P.lim=lim;await playOn();return valNet(s)});p.v.push(v);p.n++;p.sum+=v;n++;if(tick){tick(Math.min(1,(performance.now()-t0)/ms));await new Promise(r=>setTimeout(r,0))}};
-  const live=()=>n<cap&&performance.now()-t0<ms&&!(stop&&stop())&&g0===PU.gen,init=p=>Object.assign(p,{n:0,sum:0,v:[]});L.forEach(init);
-  const KP=2.5;let av=0;const sc=p=>(p.sum+KP*(av+(p===L0[0]?.25:0)))/(p.n+KP),rank=()=>{av=L.reduce((a,p)=>a+p.sum,0)/Math.max(1,L.reduce((a,p)=>a+p.n,0));return[...L].sort((a,b)=>sc(b)-sc(a))};
+  const RK=AW(s).rk,one=async p=>{if(RK&&p.rk===undefined)p.rk=RK*await riskP(st,s,p,ch);const k=p.n,v=await trial(st,k*7919+13,async()=>{FASTAI=1;AIPLAN=p;P.lim=lim;await playOn();return valNet(s)});p.v.push(v);p.n++;p.sum+=v;n++;if(tick){tick(Math.min(1,(performance.now()-t0)/ms));await new Promise(r=>setTimeout(r,0))}};
+  const live=()=>n<cap&&performance.now()-t0<ms&&!(stop&&stop())&&g0===PU.gen,init=p=>Object.assign(p,{n:0,sum:0,v:[],rk:undefined});L.forEach(init);
+  const KP=2.5;let av=0;const sc=p=>(p.sum+KP*(av+(p===L0[0]?.25:0)))/(p.n+KP)-(p.rk||0),rank=()=>{av=L.reduce((a,p)=>a+p.sum,0)/Math.max(1,L.reduce((a,p)=>a+p.n,0));return[...L].sort((a,b)=>sc(b)-sc(a))};
   for(const p of L){if(n&&!live())break;await one(p)}
   for(const p of L){if(!live())break;await one(p)}
   /* the best gets more tries; now and then one unit of the best plan does what it does in another good plan */
@@ -7554,6 +7564,7 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+[74,26,'11:27',[['Zor bot plan seçerken flank ve rear’ının açık kalmasını, charge yiyince kırılacak birliğini ve charge’dan sonra nerede kalacağını da hesaba katıyor. Normal bot aynı.','When the hard bot picks a plan it now also weighs an open flank or rear, units that would break when charged, and where a charge leaves it. The normal bot is unchanged.']]],
 [73,26,'10:59',[['Charge sırasını artık sen seçiyorsun: birden çok charge ilan edince hangisinin önce gideceği sorulur, bir seçim başka bir charge’ın yolunu kapatıyorsa yanında yazar.','You now choose the order of your charges: after declaring more than one, the app asks which goes first and says when a choice closes the way of another.'],
  ['Öndeki birliğin charge ilan edince arkasındaki birlik de charge ilan edebiliyor.','Once the unit in front has declared a charge, the unit behind it can declare one too.'],
  ['Multiple charge: birlikler hedefi paylaşıyor. İlk varan bütün yeri kaplamıyor, en çok model temas edecek yeri birlikte buluyorlar. Bot için de geçerli.','Combined Charge: the units share the target. The first to arrive no longer takes all the room; together they find the place with the most models in contact. The same goes for the bot.']]],
@@ -7892,7 +7903,7 @@ ${S&&S.stage!=='end'?`${EN?"<div class=\"card cont\"><h3>You have an unfinished 
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'26 December 10:59':'26 Aralık 10:59',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'26 December 11:27':'26 Aralık 11:27',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
