@@ -340,7 +340,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='034e651b49';
+<script>const APPV='451697138d';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -3839,6 +3839,21 @@ function place(u,v,arc,from,all_){
   const proj=z=>(z.x-c.x)*ax[0]+(z.y-c.y)*ax[1],L=[...G.map(z=>[z,proj(z)]),[u,(src.x-c.x)*ax[0]+(src.y-c.y)*ax[1]]].sort((a,b)=>a[1]-b[1]),W=L.map(([z])=>bx(z).o.w+.05),tot=W.reduce((a,b)=>a+b,0);
   for(const sh of[0,.6,-.6,1.2,-1.2,2,-2]){let x=-tot/2+sh;const l=L.map(([z],i)=>{const o=x+W[i]/2;x+=W[i];return[z,o]});if(good(l))return mk_(l)}return null;
 }
+/* Combined Charge (RB 2.D): every way to stand for the friends that charged this target in this phase and u together, the most models in contact (both sides) first,
+   then the least sliding. All facings count: a friend on the front may slide so that its overhang leaves the flank free. dec: friends that have only declared, with their facing */
+function chgLay(u,v,arc,dec=[]){
+  const b=bx(v),M=[[u,arc],...v.eng.map(e=>[U_(e.id),e.f]).filter(([z])=>z&&z!==u&&z.id!==u.id&&z.nw),...dec].map(([z,f])=>{const q=bx(z);return{z,f,q,c:contactPos(q,b,f)}}).filter(m=>m.z===u||dec.some(d=>d[0]===m.z)||turn(m.z.a,m.c.a)<1),free=new Set([u.id,v.id,...M.map(m=>m.z.id)]),
+    still=alive().filter(w=>!free.has(w.id)).map(w=>bx(w)),BT=TB().filter(BLK),R=new Map(),cc=(x,y)=>x[0]<y[1]+.03&&x[1]>y[0]-.03;
+  for(const m of M){const k=Math.round(mod(m.c.a))%360;R.set(k,[...(R.get(k)||[]),m])}
+  const rows=[...R.values()].map(r=>{
+    const f=r[0].f,span=f==='flank'?b.o.d:b.o.w,vw=f==='flank'?B_(v).bd:B_(v).bw,gv=R_(v).skm?.49:0,T=B_(v).n0>1||v.jk?edg(Math.max(1,Math.round((span+gv)/(vw+gv))),vw,gv):[[-span/2,span/2]],ax=rot(1,0,r[0].c.a);
+    for(const m of r){const U=B_(m.z),g=R_(m.z).skm?.49:0,w=m.q.o.w;m.w=w;m.nat=(m.q.x-m.c.x)*ax[0]+(m.q.y-m.c.y)*ax[1];m.A=U.n0>1||m.z.jk?edg(Math.max(1,Math.round((w+g)/(U.bw+g))),U.bw,g):[[-w/2,w/2]]}
+    const pack=o=>{let x=-o.reduce((a,m)=>a+m.w+.05,0)/2;const at=o.map(m=>{const c=x+(m.w+.05)/2;x+=m.w+.05;return c}),lo=Math.max(...o.map((m,i)=>-(span+m.w)/2+.3-at[i])),hi=Math.min(...o.map((m,i)=>(span+m.w)/2-.3-at[i])),S=[];if(lo>hi+1e-6)return[];
+      for(let k=0,n=Math.ceil((hi-lo)/.2-1e-6);k<=n;k++)S.push(Math.min(hi,lo+k*.2));if(lo<0&&hi>0)S.push(0);
+      return S.map(sh=>{let n=0,mv=0;const hit=new Set(),l=o.map((m,i)=>{const p=at[i]+sh;mv+=Math.abs(p-m.nat);for(const a of m.A){let y=0;T.forEach((t,j)=>{if(cc([a[0]+p,a[1]+p],t)){hit.add(j);y=1}});n+=y}return[m.z,{x:m.c.x+ax[0]*p,y:m.c.y+ax[1]*p,a:mod(m.c.a)}]});return{l,sc:n+hit.size,mv,b:l.map(([z,p])=>bx(z,p))}}).filter(y=>y.b.every(k=>inB(k)&&!BT.some(t=>hits(k,t))&&!still.some(w=>ov(k,w,.02))))};
+    const o=[...r].sort((x,y)=>x.nat-y.nat);let L=pack(o);if(!L.length&&r.length>1&&r.includes(M[0])){const q=o.filter(m=>m!==M[0]);for(let i=0;i<=q.length;i++)L.push(...pack([...q.slice(0,i),M[0],...q.slice(i)]))}return L});
+  let C=[{l:[],b:[],sc:0,mv:0}];for(const L of rows){C=C.flatMap(c=>L.filter(y=>!y.b.some(k=>c.b.some(q=>ov(k,q,.02)))).map(y=>({l:[...c.l,...y.l],b:[...c.b,...y.b],sc:c.sc+y.sc,mv:c.mv+y.mv}))).sort((a,b)=>b.sc-a.sc||a.mv-b.mv).slice(0,200)}
+  return C.map(c=>({pl:c.l,sc:c.sc}))}
 /* Unaligned Charge (RB 2.C): no room to line up. The point where the charger first touches the target stays in contact: one corner of its front stands there,
    at the smallest angle that fits and never across the line of the facing. Then the target, unless it is engaged already, turns about that point towards the charger (Special Align Move) */
 function placeUn(u,v,arc){
@@ -3860,9 +3875,16 @@ function blockedArc(u,v,q,t,A0){
 }
 const ti=()=>P.turn*2+P.half,canAct=u=>!u.dead&&!u.sh&&!u.eng.length&&!u.failed;
 const chargeOpts=(u,light)=>memoT('co'+u.id+(u.in===null||u.in===undefined?'':'j')+(u.sk||'')+(u.ch?'c':'')+(light?'l':'')+u.x.toFixed(1)+u.y.toFixed(1)+Math.round(u.a)+(u.failed||'')+(u.noCh||'')+(u.sh?'s':'')+u.eff.map(e=>e[0]).join()+alive(u.s).filter(w=>w.ch).length,()=>chargeOpts_(u,light)).map(o=>({...o,u}));
+/* f, with the friends in L standing where their declared charges end */
+function gone_(L,f){const o=L.map(w=>[w,w.x,w.y,w.a]);try{for(const w of L)Object.assign(w,w.ch.to);return f()}finally{for(const[w,x,y,a]of o)Object.assign(w,{x,y,a});memoT('',()=>0)}}
 function chargeOpts_(u,light){
-  const R=R_(u);if(!canAct(u)||R.art||u.ch||u.noCh===ti()||rm_(u)||u.scout&&P.turn===1&&P.half===0)return[];const q=bx(u),out=[];
-  for(const v of alive(1-u.s)){const t=bx(v);if(!seeArc(q,t))continue;const d=rg(q,t),A0=arcOf(q,t).arc,pr=Pch(d,u,v,A0);if(!pr||!los(q,t))continue;let arc=A0,pl=place(u,v,A0),bl=0,un=0,way=light?null:chargeWay(u,v,{q,pl:pl||[]});if(light&&!pl)continue;if(!light&&!(pl&&way)){if(alive(u.s).some(w=>w!==u&&w.ch&&w.ch.id===v.id))continue;
+  const R=R_(u);if(!canAct(u)||R.art||u.ch||u.noCh===ti()||rm_(u)||u.scout&&P.turn===1&&P.half===0)return[];const q=bx(u),out=[],DC=light?[]:alive(u.s).filter(w=>w!==u&&w.id!==u.id&&w.ch&&w.ch.to&&!w.eng.length&&U_(w.ch.id).fledPh!==pk());
+  for(const v of alive(1-u.s)){const t=bx(v);if(!seeArc(q,t))continue;const d=rg(q,t),A0=arcOf(q,t).arc,pr=Pch(d,u,v,A0);if(!pr||!los(q,t))continue;let arc=A0,pl,bl=0,un=0,way=null;
+    /* 'take into account already declared Charges': the friends that go for the same target share the facing with this unit,
+       and a friend that has declared leaves its place: free when it stands clear either now or at the end of its own charge */
+    const D=light?[]:DC.filter(w=>w.ch.id===v.id).map(w=>[w,w.ch.arc]),fit=()=>{if(!D.length){pl=place(u,v,A0);way=light?null:chargeWay(u,v,{q,pl:pl||[]});return pl&&way}way=null;for(const l of chgLay(u,v,A0,D).slice(0,24))if(way=chargeWay(u,v,{q,pl:l.pl})){pl=l.pl;return 1}return 0};
+    if(!fit()&&!light&&DC.length){const k=[pl,way];if(!gone_(DC,fit))[pl,way]=k}if(!light&&D.length&&!(pl&&way))continue;
+    if(light&&!pl)continue;if(!light&&!(pl&&way)){if(alive(u.s).some(w=>w!==u&&w.ch&&w.ch.id===v.id))continue;
       if(way){pl=placeUn(u,v,A0);un=1}else{arc=blockedArc(u,v,q,t,A0);if(!arc)continue;bl=1;pl=place(u,v,arc);way=chargeWay(u,v,{q,arc,pl:pl||[]})}if(!pl||!way)continue}out.push({u,v,d,p:pr,arc,bl,un,way,to:pl.find(z=>z[0]===u)[1],need:Math.ceil(d-cha_(u)-4)})}
   return out;
 }
@@ -3884,7 +3906,7 @@ async function fleeUnit(u,h,by=[],why=''){
   for(const v of near.filter(v=>v.s===u.s&&!(R_(u).insig&&!R_(v).insig)))await panic(v,`${EN?"fled through ":""}${R_(u).b}${EN?"":" içinden kaçtı"}`);
 }
 async function declare(o,redir){
-  const{u,v}=o,U=R_(u),V=R_(v);u.ch={id:v.id,un:o.un,bl:o.bl,arc:o.arc,d:o.d,p:o.p,x:v.x,y:v.y,a0:u.a,way:o.way?{F:o.way.F,a:o.way.a,s:o.way.s}:null};u.did=1;recD('charge',u.id,v.id,r1(o.d),r1(o.p*100),o.arc,o.g===undefined?null:r1(o.g));
+  const{u,v}=o,U=R_(u),V=R_(v);u.ch={id:v.id,to:o.to&&{x:o.to.x,y:o.to.y,a:o.to.a},un:o.un,bl:o.bl,arc:o.arc,d:o.d,p:o.p,x:v.x,y:v.y,a0:u.a,way:o.way?{F:o.way.F,a:o.way.a,s:o.way.s}:null};u.did=1;recD('charge',u.id,v.id,r1(o.d),r1(o.p*100),o.arc,o.g===undefined?null:r1(o.g));
   lg(`${U.b} → ${V.b}: charge (${num(o.d)}″${eT(`${EN?", ":", %"}${pct(o.p)}${EN?"%":""}`)}${o.un?', Unaligned':''}${o.bl?', Blocked Path':''}).`,u.s?'foe':'me');if(o.un||o.bl)P.odd=(P.odd||0)+1;
   await say({t:'Charge!',x:`${nmU(u)}${EN?" declares a charge on ":", "}${nmU(v)}${EN?", ":" birliğine "}${ARC[o.arc]}${EN?": ":" charge diyor: "}${num(o.d)}″${eT(`${EN?", ":", %"}${pct(o.p)}${EN?"%":""}`,rm_(u)?'':`, ${o.need<=1?(EN?"any roll":'her zar yeter'):`${EN?"needs ":"zarda "}${Math.max(1,o.need)}${EN?"+ on the die":"+ gerek"}`}`)}.`,ids:[u.id,v.id],c:u.s?'foe':'me'},700);
   v.e0=v.eng.length;if(v.eng.length||V.art||v.fledPh===pk())return;
@@ -3898,37 +3920,71 @@ async function declare(o,redir){
   const t=tgA(u,'Mindless')?{ok:false,r:[6,6],d:0}:command(u);await say({t:'Redirect Test',x:`${nmU(u)}: ${t.r[0]+t.r[1]}${EN?", needed ":", gereken "}${t.d}. ${t.ok?(EN?"It turns to a new target.":'Yeni hedefe dönüyor.'):(EN?"Failed.":'Olmadı.')}`,d:t.r,ids:[u.id]},900);if(t.ok)await declare(c,true);
 }
 function engage(u,v,arc){const n=mod(u.a),m=mod(u.a+180);u.eng.push({id:v.id,f:'front',n});v.eng.push({id:u.id,f:arc,n:m});u.chg=1;u.fr=1;if(!v.ft&&v.eng.length===1)v.fr=1;u.nw=1}
-/* 'the Charging Unit's owner is free to choose how to perform the Align Move' */
-async function alignAsk(u,v,arc,p,tot,d){
-  const L=alignSet(u,v,arc);if(L.length<2)return;const o0={x:u.x,y:u.y,a:u.a};let i=L.reduce((b,z,k)=>Math.hypot(z.p.x-p.x,z.p.y-p.y)<Math.hypot(L[b].p.x-p.x,L[b].p.y-p.y)?k:b,0);
-  const scr=z=>PU.full&&PU.cam.r?[-z.y,z.x]:[z.x,z.y],[ax,ay]=scr(L[0].p),[bx_,by]=scr(L.at(-1).p),hz=Math.abs(bx_-ax)>=Math.abs(by-ay),up=hz?bx_>ax:by>ay,nm=hz?[(EN?"◀ Shift left":'◀ Sola kaydır'),(EN?"Shift right ▶":'Sağa kaydır ▶')]:[(EN?"▲ Shift up":'▲ Yukarı kaydır'),(EN?"Shift down ▼":'Aşağı kaydır ▼')];
-  for(;;){Object.assign(u,L[i].p);const q=await choose(0,'opt',{u,t:(EN?"The charge works: where do you line up?":'Charge tuttu: nereye yaslansın?'),x:`${nmU(u)}${EN?" reached ":", "}${nmU(v)}${EN?" with ":" birliğine "}${tot}${EN?"″ (distance ":"″ ile ulaştı (mesafe "}${num(d)}${EN?"″). Most models touch here; you can choose one of ":"″). Burada en çok model temas ediyor; yan yana "}${L.length}${EN?" places side by side. Now: ":" yerden birini seçebilirsin. Şimdiki yer: "}${up?i+1:L.length-i}/${L.length}.`,L:[['ok',(EN?"Stop here":'Burada dursun')],...((up?i>0:i<L.length-1)?[['l',nm[0]]]:[]),...((up?i<L.length-1:i>0)?[['r',nm[1]]]:[])]});if(q==='ok'||q===null||q===undefined)break;i+=(q==='r')===up?1:-1;i=Math.max(0,Math.min(L.length-1,i))}
-  Object.assign(p,L[i].p);Object.assign(u,o0)}
-/* the order of the moves: the one in which most of the charges get through (RB 2.D); the likelier ones first when it makes no difference */
+/* 'the Charging Unit's owner is free to choose how to perform the Align Move'. L: the equally good places from one end to the other, each a list of [unit, place]; i: the one it stands in now */
+async function layAsk(u,L,i,t,x){
+  if(L.length<2)return;const scr=z=>PU.full&&PU.cam.r?[-z.y,z.x]:[z.x,z.y],[ax,ay]=scr(L[0][0][1]),[bx_,by]=scr(L.at(-1)[0][1]),hz=Math.abs(bx_-ax)>=Math.abs(by-ay),up=hz?bx_>ax:by>ay,nm=hz?[(EN?"◀ Shift left":'◀ Sola kaydır'),(EN?"Shift right ▶":'Sağa kaydır ▶')]:[(EN?"▲ Shift up":'▲ Yukarı kaydır'),(EN?"Shift down ▼":'Aşağı kaydır ▼')];
+  for(;;){for(const[z,p]of L[i])Object.assign(z,p);const q=await choose(0,'opt',{u,t,x:`${x}${EN?" This puts the most models in contact; you can choose one of ":" Burada en çok model temas ediyor; yan yana "}${L.length}${EN?" places side by side. Now: ":" yerden birini seçebilirsin. Şimdiki yer: "}${up?i+1:L.length-i}/${L.length}.`,L:[['ok',(EN?"Stop here":'Burada dursun')],...((up?i>0:i<L.length-1)?[['l',nm[0]]]:[]),...((up?i<L.length-1:i>0)?[['r',nm[1]]]:[])]});if(q==='ok'||q===null||q===undefined)break;i+=(q==='r')===up?1:-1;i=Math.max(0,Math.min(L.length-1,i))}}
+const near_=(L,p)=>L.reduce((b,z,k)=>Math.hypot(z[0][1].x-p.x,z[0][1].y-p.y)<Math.hypot(L[b][0][1].x-p.x,L[b][0][1].y-p.y)?k:b,0);
+async function alignAsk(u,v,arc,p,tot,d){const L=alignSet(u,v,arc).map(z=>[[u,z.p]]);if(L.length<2)return;const o0={x:u.x,y:u.y,a:u.a};await layAsk(u,L,near_(L,p),(EN?"The charge works: where do you line up?":'Charge tuttu: nereye yaslansın?'),`${nmU(u)}${EN?" reached ":", "}${nmU(v)}${EN?" with ":" birliğine "}${tot}${EN?"″ (distance ":"″ ile ulaştı (mesafe "}${num(d)}″).`);Object.assign(p,{x:u.x,y:u.y,a:u.a});Object.assign(u,o0)}
+/* the same for a Combined Charge, once all of its units have arrived: the whole row slides */
+async function rowAsk(u,v,arc,sc){const L=chgLay(u,v,arc).filter(l=>l.sc===sc).map(l=>l.pl).sort((a,b)=>a[0][1].x-b[0][1].x||a[0][1].y-b[0][1].y).filter((l,i,A)=>!i||Math.hypot(l[0][1].x-A[i-1][0][1].x,l[0][1].y-A[i-1][0][1].y)>.12);await layAsk(u,L,near_(L,u),(EN?"Combined Charge: where should the line stand?":'Multiple charge: sıra nerede dursun?'),`${v.eng.filter(e=>U_(e.id).nw).map(e=>nmU(U_(e.id))).join(', ')}${EN?" are in contact with ":" birlikte "}${nmU(v)}${EN?" together.":" birliğine değiyor."}`)}
+/* ---------- the order of the charges ---------- */
+const perm_=l=>l.length<2?[l]:l.flatMap((z,i)=>perm_([...l.slice(0,i),...l.slice(i+1)]).map(p=>[z,...p])),
+  /* units that charge the same target roll and move together (RB 2.D) */
+  chgGrp=L=>{const m=new Map();for(const u of L)m.set(u.ch.id,[...(m.get(u.ch.id)||[]),u]);return[...m.values()]};
+/* how many of the charges get through when they move in this order; T: the ranges already rolled */
+function chgTry(O,T){
+  const old=P.U.map(u=>[u,u.x,u.y,u.a,u.eng,u.nw,u.chg,u.fr]);let k=0;
+  try{for(const u of P.U)u.eng=[...u.eng];for(const u of O){const v=U_(u.ch.id),c=u.ch,ok=v&&!v.dead&&(!T||T.get(u).tot>=rg(bx(u),bx(v))-1e-6),z=ok&&chgFit(u,v,v.fledPh===pk()?arcOf(bx(u),bx(v)).arc:c.arc);if(z&&z.pl){for(const[w,p]of z.pl)Object.assign(w,p);engage(u,v,z.arc);k++}else if(T)Object.assign(u,failMove(u,v&&!v.dead?v.x:c.x,v&&!v.dead?v.y:c.y))}}
+  finally{for(const[u,x,y,a,eng,nw,chg,fr]of old)Object.assign(u,{x,y,a,eng,nw,chg,fr})}return k}
+/* the order in which most of the charges get through (RB 2.D); the likelier ones first when it makes no difference */
 function chgOrder(L){
-  if(L.length<2||L.length>4)return L;const old=P.U.map(u=>[u,u.x,u.y,u.a,u.eng,u.nw,u.chg,u.fr]),back=()=>{for(const[u,x,y,a,eng,nw,chg,fr]of old)Object.assign(u,{x,y,a,eng,nw,chg,fr})},perm=l=>l.length<2?[l]:l.flatMap((z,i)=>perm([...l.slice(0,i),...l.slice(i+1)]).map(p=>[z,...p]));let best=L,n=-1;
-  try{for(const O of perm(L)){for(const u of P.U)u.eng=[...u.eng];let k=0;for(const u of O){const v=U_(u.ch.id),z=v&&!v.dead&&chgFit(u,v,v.fledPh===pk()?arcOf(bx(u),bx(v)).arc:u.ch.arc);if(!z||!z.pl)continue;for(const[w,p]of z.pl)Object.assign(w,p);engage(u,v,z.arc);k++}back();if(k>n){n=k;best=O}if(n===L.length)break}}finally{back()}
+  if(L.length<2)return L;
+  /* many: one after the other, each time the first that can go */
+  if(L.length>4){let G=chgGrp(L);const O=[];while(G.length){const g=G.find(g=>chgTry([...O,...g])===O.length+g.length)||G[0];O.push(...g);G=G.filter(z=>z!==g)}return O}
+  let best=L,n=-1;
+  for(const O of perm_(L)){if(chgGrp(O).flat().some((u,i)=>u!==O[i]))continue;const k=chgTry(O);if(k>n){n=k;best=O}if(n===L.length)break}
   return best}
+const rowN=g=>g.map(u=>B_(u).b).join(' + ');
+/* 'The Active Player chooses a unit that has Declared a Charge': which target next. Says so when a choice closes the way of another charge */
+async function chgNext(G){
+  const L=G.flat(),most=L.length<5?chgTry(L):0,cost=g=>{if(L.length>4)return 0;let n=0;for(const O of perm_(G.filter(z=>z!==g))){n=Math.max(n,chgTry([...g,...O.flat()]));if(n>=most)break}return most-n};
+  const k=await choose(0,'opt',{u:G[0][0],t:(EN?"Which charge goes next?":'Sıradaki charge hangisi?'),x:(EN?"You choose the order of the charges you declared: the one you pick rolls and moves, then I ask for the next.":'İlan ettiğin charge’ların sırasını sen seçersin: seçtiğinin zarı atılır ve hareketi yapılır, sonra sıradakini sorarım.'),L:[...G.map((g,i)=>{const c=cost(g);return[i,`${rowN(g)} → ${B_(U_(g[0].ch.id)).b}`,c?`${EN?"If it goes first, ":"Önce giderse "}${c}${EN?" of your charges will lose their way or their room.":" charge’ın yolu ya da yeri kapanır."}`:'']}),['auto',(EN?"Let the app choose the order":'Sırayı uygulama seçsin'),(EN?"The order in which most charges fit":'En çok charge’ın yer bulduğu sıra')]],val:i=>i===0?1:0});return k==='auto'||k===null||k===undefined?null:G[k]||G[0]}
+/* inside a Combined Charge: any order in which as many as possible get through */
+async function chgFirst(S,T){
+  const F=[...new Set(S.map(O=>O[0]))];if(F.length<2)return F[0];
+  const k=await choose(0,'opt',{u:F[0],t:(EN?"Combined Charge: which one first?":'Multiple charge: önce hangisi?'),x:`${EN?"Ranges: ":"Zarlar: "}${S[0].map(u=>`${nmU(u)} ${T.get(u).tot}″`).join(', ')}${EN?". Which one moves first? Once they have all arrived they stand side by side, where the most models are in contact.":". Önce hangisi hareket etsin? Hepsi varınca yan yana yerleşirler; en çok model temas edecek yeri birlikte bulurlar."}`,L:[...F.map((u,i)=>[i,B_(u).b,'']),['auto',(EN?"Let the app choose the order":'Sırayı uygulama seçsin'),'']],val:i=>i===0?1:0});return k==='auto'||k===null||k===undefined?null:F[k]||F[0]}
 /* where a charge ends as the table stands now, and its way there; without pl it does not get through, no: what is in the way.
    Combined charges are never unaligned; a lone one that has lost its room since the declaration may be */
 function chgFit(u,v,arc){
-  const co=alive(u.s).some(w=>w!==u&&w.nw&&w.eng.some(e=>e.id===v.id)),al=u.ch.un&&!co?null:place(u,v,arc),w=al&&chargeWay(u,v,{arc,pl:al});if(w)return{pl:al,way:w,arc};
-  const un=co?null:placeUn(u,v,arc),uw=un&&chargeWay(u,v,{arc});if(uw)return{pl:un,way:uw,arc};
-  if(u.ch.un&&!co){const p=place(u,v,arc),w=p&&chargeWay(u,v,{arc,pl:p});if(w)return{pl:p,way:w,arc}}
+  const co=alive(u.s).some(w=>w!==u&&w.nw&&w.eng.some(e=>e.id===v.id));if(co){const L=chgLay(u,v,arc);for(const l of L.slice(0,24)){const way=chargeWay(u,v,{arc,pl:l.pl});if(way)return{pl:l.pl,way,arc,sc:l.sc}}
+    if(!L.length)return{no:null,arc};const why=new Map();chargeWay(u,v,{arc,pl:L[0].pl,why});const z=[...why].sort((a,b)=>b[1]-a[1])[0];return{no:z?blkN(z[0]):'',arc}}
+  const al=u.ch.un?null:place(u,v,arc),w=al&&chargeWay(u,v,{arc,pl:al});if(w)return{pl:al,way:w,arc};
+  const un=placeUn(u,v,arc),uw=un&&chargeWay(u,v,{arc});if(uw)return{pl:un,way:uw,arc};
+  if(u.ch.un){const p=place(u,v,arc),w=p&&chargeWay(u,v,{arc,pl:p});if(w)return{pl:p,way:w,arc}}
   if(!al)return{no:null,arc};const why=new Map();chargeWay(u,v,{arc,pl:al,why});const z=[...why].sort((a,b)=>b[1]-a[1])[0];return{no:z?blkN(z[0]):'',arc}}
 async function moveCharges(s,cc){
-  const L=chgOrder(alive(s).filter(u=>u.ch).sort((a,b)=>b.ch.p-a.ch.p));
-  for(const u of L){if(u.dead)continue;const c=u.ch,v=U_(c.id),S_=w=>w?strips(w.F,w.a,W0,w.s):null,W0=bx(u).o.w,from={x:u.x,y:u.y},mx=v&&maxCh(u,v,c.arc),R=R_(u),ch=cha_(u);let r=D4(u,mx,v);if(v&&!v.dead&&packH(u,v)&&r.r+ch<rg(bx(u),bx(v)))r=D4(u,mx,v);if(v&&!v.dead&&r.r+ch<rg(bx(u),bx(v))){const z=[u,...jnd(u)].find(z=>(B_(z).once||[]).includes('crest')&&!(z.used||[]).includes('crest'));if(z){z.used=[...(z.used||[]),'crest'];lg((EN?"Castellan’s Crest: charge die rerolled.":'Castellan’s Crest: charge zarı tekrar.'),u.s?'foe':'me');r=D4(u,mx,v)}}const tot=r.r+ch;let ok=false,sas=null,way=null,no;
+  const me=!s&&!P.auto;let G=chgGrp(chgOrder(alive(s).filter(u=>u.ch).sort((a,b)=>b.ch.p-a.ch.p))),own=me;
+  while(G.length){let g=G[0];if(own&&G.length>1){g=await chgNext(G);if(!g){own=0;g=G[0]}}const left=G.filter(z=>z!==g).flat();await chgGroup(g.filter(u=>!u.dead&&u.ch),me);const L=left.filter(u=>!u.dead&&u.ch);G=chgGrp(own?chgOrder(L):L)}
+  if(!cc)await support(s);
+}
+function chgRoll(u){const c=u.ch,v=U_(c.id),mx=v&&maxCh(u,v,c.arc),ch=cha_(u);let r=D4(u,mx,v);if(v&&!v.dead&&packH(u,v)&&r.r+ch<rg(bx(u),bx(v)))r=D4(u,mx,v);if(v&&!v.dead&&r.r+ch<rg(bx(u),bx(v))){const z=[u,...jnd(u)].find(z=>(B_(z).once||[]).includes('crest')&&!(z.used||[]).includes('crest'));if(z){z.used=[...(z.used||[]),'crest'];lg((EN?"Castellan’s Crest: charge die rerolled.":'Castellan’s Crest: charge zarı tekrar.'),u.s?'foe':'me');r=D4(u,mx,v)}}return{r,ch,tot:r.r+ch}}
+/* all the charges against one target: every range first, then the moves one by one */
+async function chgGroup(g,me){
+  const T=new Map(g.map(u=>[u,chgRoll(u)]));let S=[g],n=g.length,hand=me,last=null;
+  if(n>1&&n<5){const A=[],can=g.filter(u=>{const v=U_(u.ch.id);return v&&!v.dead&&T.get(u).tot>=rg(bx(u),bx(v))-1e-6}).length;for(const O of perm_(g)){A.push([O,chgTry(O,T)]);if(!me&&A.at(-1)[1]===can)break}n=Math.max(...A.map(z=>z[1]));S=A.filter(z=>z[1]===n).map(z=>z[0])}
+  while(S[0].length){let u=S[0][0];if(hand&&n>1){const k=await chgFirst(S,T);if(k)u=k;else hand=0}S=S.filter(O=>O[0]===u).map(O=>O.slice(1));
+    if(u.dead||!u.ch)continue;const c=u.ch,v=U_(c.id),S_=w=>w?strips(w.F,w.a,W0,w.s):null,W0=bx(u).o.w,from={x:u.x,y:u.y},R=R_(u),{r,ch,tot}=T.get(u);let ok=false,sas=null,way=null,no;
     if(v&&!v.dead){const d=rg(bx(u),bx(v)),fit=chgFit(u,v,v.fledPh===pk()?arcOf(bx(u),bx(v)).arc:c.arc),{pl,arc}=fit;way=S_(fit.way);no=fit.no;ok=tot>=d-1e-6&&!!pl;
-      if(ok&&!u.s&&!P.auto&&!c.un&&pl.length===1)await alignAsk(u,v,arc,pl[0][1],tot,d);
-      if(ok){if(arc==='front'&&!v.e0&&d>ch&&!v.sh&&v.ssP!==pk()&&!tgA(u,'Banner of Roland')&&!tgA(u,'Song of Cenyrn'))sas=[v,d];for(const[z,p]of pl)Object.assign(z,p);engage(u,v,arc);u.tv=v.id;u.tvK=pk()}
+      if(ok&&me&&!c.un&&n<2&&pl.length===1)await alignAsk(u,v,arc,pl[0][1],tot,d);
+      if(ok){if(arc==='front'&&!v.e0&&d>ch&&!v.sh&&v.ssP!==pk()&&!tgA(u,'Banner of Roland')&&!tgA(u,'Song of Cenyrn'))sas=[v,d];for(const[z,p]of pl)Object.assign(z,p);engage(u,v,arc);u.tv=v.id;u.tvK=pk();last=fit.sc?[u,v,arc,fit.sc]:null}
       await say({t:ok?(EN?"The charge works":'Charge tuttu'):(EN?"The charge failed":'Charge tutmadı'),x:`${nmU(u)}: ${r.d.length>1?((_0,_1,_2)=>EN?`${_0}the ${_2} of ${_1} dice`:`${_0}${_1} zarın ${_2}`)(r.n>0&&R.swift?'Swiftstride, ':'',{2:(EN?"two":'iki'),3:(EN?"three":'üç'),4:(EN?"four":'dört')}[r.d.length]||r.d.length,r.n<0?`${EN?"lowest (":"küçüğü ("}${minWhy(u,v)})`:(EN?"best":'iyisi')):(EN?"dice":'zar')} ${r.r-4} + 4 + Cha ${ch} = <b>${tot}${EN?"″</b>, distance ":"″</b>, mesafe "}${num(d)}″.${!ok&&tot>=d?no?`${EN?" ":" Yolunu "}${no}${EN?" is in the way.":" kapatıyor."}`:no===''?(EN?" The way is blocked.":' Yolu kapalı.'):(EN?" There is no room left.":' Sığacak yer kalmadı.'):''}`,d:r.d,need:r.n>0?Math.max(...r.d):0,ids:[u.id,v.id],c:ok===!u.s?'me':'foe'},900)}
     if(!ok){const X=v&&!v.dead?v.x:c.x,Y=v&&!v.dead?v.y:c.y;Object.assign(u,failMove(u,X,Y));u.failed=1;lg(`${R.b}${EN?" failed its charge.":" charge’ı tutmadı."}`,u.s?'me':'foe')}
     else{const H0=TB().filter(t=>t.k==='H'),q0=bx(u,{...from,a:c.a0});u.hill=!stri(u,'H')&&H0.some(t=>hits(bx(u),t,.05)&&!hits(q0,t,.05))?1:0}
     u.sk=null;await danger(u,from,ok?way:null);u.ch=null;if(!u.dead)await fodCheck(u,ok?way:null);if(!u.dead)await trapAt(u,ok?'charge':'move',from);
     if(sas&&!u.dead){const[v,d]=sas;for(const g of guns_(v).filter(g=>g.sas)){const o=u.dead?null:shootOpt(v,g,u,null,d);if(o&&(!g.sasO||await choose(v.s,'ask',{u:v,t:'Dragon’s Brew',x:`${nmU(u)}${EN?" charged. Dragon’s Brew works once per game: 2D6 automatic hits, Str 4, AP 1, Flaming, Magical. Use it now?":" charge etti. Dragon’s Brew maçta bir kez kullanılır: 2D6 otomatik hit, Str 4, AP 1, Flaming, Magical. Şimdi kullanılsın mı?"}`,ai:()=>true}))){v.ssP=pk();await fire(o,1)}}}
   }
-  if(!cc)await support(s);
+  if(me&&last&&!last[0].dead&&!last[1].dead&&last[1].eng.length>1&&last[1].eng.some(e=>e.id===last[0].id))await rowAsk(...last);
 }
 /* ---------- movement ---------- */
 /* ---------- shooting ---------- */
@@ -7498,6 +7554,9 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+[73,26,'10:59',[['Charge sırasını artık sen seçiyorsun: birden çok charge ilan edince hangisinin önce gideceği sorulur, bir seçim başka bir charge’ın yolunu kapatıyorsa yanında yazar.','You now choose the order of your charges: after declaring more than one, the app asks which goes first and says when a choice closes the way of another.'],
+ ['Öndeki birliğin charge ilan edince arkasındaki birlik de charge ilan edebiliyor.','Once the unit in front has declared a charge, the unit behind it can declare one too.'],
+ ['Multiple charge: birlikler hedefi paylaşıyor. İlk varan bütün yeri kaplamıyor, en çok model temas edecek yeri birlikte buluyorlar. Bot için de geçerli.','Combined Charge: the units share the target. The first to arrive no longer takes all the room; together they find the place with the most models in contact. The same goes for the bot.']]],
 [72,26,'07:25',[['Başarımlar geldi: 33 başarım, sancak ve kalkan görünümünde. Maç sonunda ve profilinde görünür, en sevdiğin üçünü vitrinine koyabilirsin; arkadaşlarının profilinde onlarınkini de görürsün. Eski maçların da sayılır.','Achievements are here: 33 of them, shown as banners and shields. They appear after a match and in your profile, you can display your favourite three, and you can see your friends’ in their profiles. Your earlier matches count too.']]],
 [71,26,'03:56',[['Zor bot yeniden eğitildi: charge ve hareketten önce daha çok plan deniyor, masayı 2000 antrenman maçından öğrendiğiyle değerlendiriyor. Oyuncu listeleriyle oynanan deneme maçlarında normal botu daha sık yeniyor. Normal bot aynı.','The hard bot has been retrained: it tries more plans before charges and moves, and judges the table by what 2000 training matches taught it. In test matches with players’ lists it beats the normal bot more often than not. The normal bot is unchanged.'],
  ['Zor bot düşünürken ekran daha az takılıyor.','The screen freezes less while the hard bot is thinking.']]],
@@ -7833,7 +7892,7 @@ ${S&&S.stage!=='end'?`${EN?"<div class=\"card cont\"><h3>You have an unfinished 
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'26 December 07:25':'26 Aralık 07:25',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'26 December 10:59':'26 Aralık 10:59',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
