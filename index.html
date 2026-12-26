@@ -339,7 +339,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='de4cb1aec1';
+<script>const APPV='f02bc5ce9d';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -721,7 +721,9 @@ function charge(dist,cha,swift){
   for(let i=1;i<=6;i++)for(let j=1;j<=6;j++){t++;if((swift?Math.max(i,j):i)>=need)c++}
   return{need,p:c/t};
 }
+const DST=[],DCH=new Map();/* the same few dice are asked for thousands of times */
 function diceStats(n){
+  if(DST[n])return DST[n];
   const tot={},triple={},ones=[];let all=6**n;
   for(let x=0;x<all;x++){
     let v=x,s=0;const c=[0,0,0,0,0,0];
@@ -729,7 +731,7 @@ function diceStats(n){
     tot[s]=(tot[s]||0)+1/all;
     if(Math.max(...c)>=3)triple[s]=(triple[s]||0)+1/all;
   }
-  return{tot,triple};
+  return DST[n]={tot,triple};
 }
 const atLeast=(dist,t)=>Object.entries(dist).reduce((a,[s,p])=>a+(+s>=t?p:0),0);
 function cast(cv,n,dispel,resist){
@@ -745,7 +747,7 @@ function cast(cv,n,dispel,resist){
   }
   return{pCast,through,misc,buckets};
 }
-const dispelChance=(roll_,n)=>n?atLeast(diceStats(n).tot,roll_):0;
+const dispelChance=(roll_,n)=>{if(!n)return 0;const k=n*1000+roll_;let p=DCH.get(k);if(p===undefined)DCH.set(k,p=atLeast(diceStats(n).tot,roll_));return p};
 /* several rounds, and up to two of my units against one enemy */
 const later=s=>{const q={...s,late:true,extras:(s.extras||[]).map(later)};for(const k of s.fs||[])q[k]=false;return q};
 function war(As,B,ctxs,{rounds=5,iters=3000}={}){
@@ -3694,10 +3696,16 @@ const guns_=u=>{const e=eff_(u,'roar'),b=u.eff.find(z=>z[0]==='brew');return[...
 const deci=u=>u.hp<=B_(u).max*.25;
 /* ---------- geometry: x right, y down, angle 0 looks at the far edge ---------- */
 function bx(u,p){const R=B_(u);let w=R.w,d=R.d;if(R.n0>1||u.jk){const n=Math.max(1,mods(u)),z=u.jk?cel(u):null,N=n+(z?z.n:0),F=Math.max(1,Math.min((p&&p.fl)||u.fl||R.files,N)),k=Math.max(Math.ceil(N/F),z?z.cr:0),g=R.skm?.49:0;w=F*R.bw+(F-1)*g+(z?z.mw:0);d=Math.max(k*R.bd+(k-1)*g,z?z.md:0)}p=p||u;return{x:p.x,y:p.y,a:p.a,id:u.id,sk:u.sk,o:{w:Math.max(.78,w),d:Math.max(.78,d)}}}
-const crn=(q,g=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const[c,d]=rot(a*(q.o.w/2+g),b*(q.o.d/2+g),q.a);return[q.x+c,q.y+d]});
-function ov(p,q,pad=0){const dx=q.x-p.x,dy=q.y-p.y;for(const s of[p,q])for(const k of[0,90]){const[ax,ay]=rot(1,0,s.a+k),ex=t=>{const[wx,wy]=rot(1,0,t.a),[hx,hy]=rot(0,1,t.a);return Math.abs(wx*ax+wy*ay)*t.o.w/2+Math.abs(hx*ax+hy*ay)*t.o.d/2};if(Math.abs(dx*ax+dy*ay)>=ex(p)+ex(q)+pad)return false}return true}
+const crn=(q,g=0)=>{const r=q.a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),w=q.o.w/2+g,d=q.o.d/2+g,wc=w*c,ws=w*s,dc=d*c,ds=d*s;return[[q.x+(ds-wc),q.y+(-ws-dc)],[q.x+(wc+ds),q.y+(ws-dc)],[q.x+(wc-ds),q.y+(ws+dc)],[q.x+(-wc-ds),q.y+(dc-ws)]]};
+function ov(p,q,pad=0){
+  const dx=q.x-p.x,dy=q.y-p.y,K=Math.PI/180,pw=p.o.w/2,pd=p.o.d/2,qw=q.o.w/2,qd=q.o.d/2;
+  const pc=Math.cos(p.a*K),ps=Math.sin(p.a*K),qc=Math.cos(q.a*K),qs=Math.sin(q.a*K),c=Math.abs(pc*qc+ps*qs),s=Math.abs(pc*qs-ps*qc);
+  return Math.abs(dx*pc+dy*ps)<pw+c*qw+s*qd+pad&&Math.abs(dy*pc-dx*ps)<pd+s*qw+c*qd+pad&&Math.abs(dx*qc+dy*qs)<qw+c*pw+s*pd+pad&&Math.abs(dy*qc-dx*qs)<qd+s*pw+c*pd+pad}
 const psd=(x,y,[a,b],[c,d])=>{const vx=c-a,vy=d-b,t=Math.max(0,Math.min(1,((x-a)*vx+(y-b)*vy)/(vx*vx+vy*vy)));return Math.hypot(a+vx*t-x,b+vy*t-y)};
-function rg(p,q){if(ov(p,q))return 0;const A=crn(p),B=crn(q);let m=1e9;for(let i=0;i<4;i++)for(let j=0;j<4;j++)m=Math.min(m,psd(A[i][0],A[i][1],B[j],B[(j+1)%4]),psd(B[i][0],B[i][1],A[j],A[(j+1)%4]));return m}
+function rg(p,q){
+  if(ov(p,q))return 0;const A=crn(p),B=crn(q);let m=1e18;
+  for(let z=0;z<2;z++){const U=z?B:A,V=z?A:B;for(let j=0;j<4;j++){const a=V[j],b=V[(j+1)%4],vx=b[0]-a[0],vy=b[1]-a[1],l=vx*vx+vy*vy;for(let i=0;i<4;i++){const px=U[i][0]-a[0],py=U[i][1]-a[1];let t=(px*vx+py*vy)/l;t=t<0?0:t>1?1:t;const ex=vx*t-px,ey=vy*t-py,d=ex*ex+ey*ey;if(d<m)m=d}}}
+  return Math.sqrt(m)}
 const inB=q=>crn(q).every(([x,y])=>x>=0&&x<=72&&y>=0&&y<=48);
 const tb=t=>({x:t.x,y:t.y,a:t.a,o:{w:t.w,d:t.h}}),TB=()=>P.ter,hits=(q,t,g=0)=>ov(q,tb(t),g);
 const rough=(q,ks)=>TB().filter(t=>ks.includes(t.k)&&hits(q,t));
@@ -3724,7 +3732,7 @@ const SC_=new Map();
 const cp=s=>({...s,parts:s.parts.map(p=>p&&{...p}),extras:(s.extras||[]).map(cp)});
 function disOf(u){
   const R=R_(u);let d=R.x.d?R.x.d[4]:7;if(R.gen)d=Math.max(d,R.gen);for(const c of jnd(u))if(B_(c).x.d)d=Math.max(d,B_(c).x.d[4]);
-  for(const g of alive(u.s)){if(g.sh)continue;const G=R_(g),D=rg(bx(g),bx(u));if(G.gen&&(D<=12||R.capt&&R.mus))d=Math.max(d,G.gen);if((R.insig||/Commonfolk/.test(R.tx))&&D<=12)for(const c of[g,...jnd(g)]){const C=B_(c);if(C.cpi&&D<=C.cpi&&C.x.d)d=Math.max(d,C.x.d[4])}}
+  for(const g of alive(u.s)){if(g.sh)continue;const G=R_(g);if(!G.gen&&!(R.insig||/Commonfolk/.test(R.tx)))continue;const D=rg(bx(g),bx(u));if(G.gen&&(D<=12||R.capt&&R.mus))d=Math.max(d,G.gen);if((R.insig||/Commonfolk/.test(R.tx))&&D<=12)for(const c of[g,...jnd(g)]){const C=B_(c);if(C.cpi&&D<=C.cpi&&C.x.d)d=Math.max(d,C.x.d[4])}}
   if(eff_(u,'orD')||eff_(u,'orAll'))d=Math.max(9,d);if(u.eff.some(e=>/^light/.test(e[0])))d++;return Math.min(10,d)}
 const brave=u=>{const R=R_(u);return!!R.x.x.courageous||/(^|, )Courageous/.test(R.tx)||!!eff_(u,'lightB')||braveX(u)||alive(u.s).some(g=>R_(g).bsb&&!g.sh&&(rg(bx(g),bx(u))<=12||R.capt&&R.std))};
 /* Bodyguard helps the characters it names */
@@ -5488,14 +5496,14 @@ function aiCharges(s){
 }
 /* charges: what the fight brings, what a failed roll costs, and that the one who charges is not charged himself */
 function aiCharges2(s){
-  const F=foesOf(s),D=new Map(),dn=u=>{if(!D.has(u.id)){const q=bx(u);D.set(u.id,{all:threat(u,q,F),by:v=>threat(u,q,F,v)})}return D.get(u.id)};
-  const val=(o,u)=>{const c=chv(o),t=dn(u);return{...o,...c,ev:o.p*(c.g*(o.v.eng.length?1.15:1)+AIW.rel*t.by(o.v))-(1-o.p)*(ptsU(u)*.06+t.all*AIW.fail)}};
+  const F=foesOf(s),W=AW(s),D=new Map(),dn=u=>{if(!D.has(u.id)){const q=bx(u);D.set(u.id,{all:threat(u,q,F),by:v=>threat(u,q,F,v)})}return D.get(u.id)};
+  const val=(o,u)=>{const c=chv(o),t=dn(u);return{...o,...c,ev:o.p*(c.g*(o.v.eng.length?W.eg:1)+W.rel*t.by(o.v))-(1-o.p)*(ptsU(u)*W.ff+t.all*W.fail)}};
   const solo=P.U.filter(c=>c.s===s&&!c.dead&&inn(c)&&!B_(c).gen&&!B_(c).wiz&&B_(c).x.p[0]>=3&&canLeave(c)).flatMap(c=>chargeOpts(outOf(c)).map(o=>({...o,...chv(o),out:c}))).filter(o=>o.p>=.7&&o.z.lost<.12&&o.g>90).map(o=>({...o,ev:o.p*o.g-60}));
   const all=alive(s).flatMap(u=>chargeOpts(u).map(o=>val(o,u))).concat(solo).sort((a,b)=>b.ev-a.ev),pick=[],used=new Set();if(!P.trial)CHALL=all;
   const both=(a,b)=>{/* two into the same enemy */const br=1-(1-a.z.brk)*(1-b.z.brk)*(1-.3*Math.min(1,a.z.w+b.z.w)),la=a.z.lost*.5,lb=b.z.lost*.5,V=ptsU(a.v),dm=Math.min(1,(a.z.db+b.z.db)/R_(a.v).max),own=(z,u)=>(z.da/R_(u).max)*ptsU(u)*.2;return a.p*b.p*(br*V+(1-br)*dm*.35*V-la*ptsU(a.u)-lb*ptsU(b.u)-own(a.z,a.u)-own(b.z,b.u)+(a.z.w+b.z.w-a.z.l-b.z.l)*15)+a.p*(1-b.p)*a.g+b.p*(1-a.p)*b.g-(1-a.p)*ptsU(a.u)*.06-(1-b.p)*ptsU(b.u)*.06};
   for(const o of all){if(used.has(o.u.id))continue;const mate=pick.filter(p=>p.v===o.v);
     if(mate.length){if(mate.length>1||mate[0].z.brk*mate[0].p>.85||o.p<.3)continue;const g=both(mate[0],o)-mate[0].p*mate[0].g;if(g<15)continue;pick.push({...o,ev:g});used.add(o.u.id);continue}
-    if(o.ev<AIW.min){let b=null;for(const q of all){if(q===o||q.v!==o.v||q.u===o.u||used.has(q.u.id)||q.p<.45||o.p<.45||q.out||o.out)continue;const g=both(o,q);if(g>40&&(!b||g>b[1]))b=[q,g]}if(!b)continue;pick.push(o,b[0]);used.add(o.u.id);used.add(b[0].u.id);continue}
+    if(o.ev<W.min){let b=null;for(const q of all){if(q===o||q.v!==o.v||q.u===o.u||used.has(q.u.id)||q.p<.45||o.p<.45||q.out||o.out)continue;const g=both(o,q);if(g>40&&(!b||g>b[1]))b=[q,g]}if(!b)continue;pick.push(o,b[0]);used.add(o.u.id);used.add(b[0].u.id);continue}
     pick.push(o);used.add(o.u.id)}
   return pick;
 }
@@ -5514,7 +5522,10 @@ function goal(u){
   return[u.x,Y(28)];
 }
 /* ---------- judgement ---------- */
-const AIW={dg:1,ch:.5,g1:2.2,g2:3.5,g3:5,near:2.2,ne2:.6,sup:.12,rel:.6,fail:.35,min:6};
+const AIW={dg:1,ch:.5,g1:2.2,g2:3.5,g3:5,near:2.2,ne2:.6,sup:.12,rel:.6,fail:.35,min:6,c2:.25,g0:1,b1:25,b2:70,b3:115,brk:150,s0:35,s1:.8,gdg:.2,ff:.06,eg:1.15,se:.55,sc:1.4};
+/* the hard bot's own weights, found in training matches; the normal bot and the hints for the player stay with AIW */
+const AIH={...AIW};
+const hrd_=s=>P.trial||P.auto?!!(P.hw&&P.hw[s]):s===1&&HARD(),AW=s=>hrd_(s)?AIH:AIW;
 const oldA=s=>!!(window.OLDAI&&window.OLDAI[s]);
 /* what a charge of f into u at q costs u, in points: loss, and what f pays for it */
 function hitBy(u,q,f){const a=arcOf(f.b,q).arc,z=sim(u,f.v,'b',a,'front'),R=R_(u),F=R_(f.v),t=z.lost+(1-z.lost)*Math.min(1,z.da/R.max)*.5,b=z.brk+(1-z.brk)*Math.min(1,z.db/F.max)*.5;return{lost:z.lost,t,b,net:t*ptsU(u)-b*ptsU(f.v)+(z.l-z.w)*25}}
@@ -5525,18 +5536,18 @@ function threat(u,q,foes,only){const L=[];for(const f of foes){if(only&&f.v!==on
   for(const z of L.slice(2))v+=.08*z.pr*Math.max(0,z.net);return v}
 const foesOf=s=>alive(1-s).map(v=>({v,b:bx(v),R:R_(v)}));
 function posScore2(u,p,k,ctx,out){/* out: the parts, for the report */
-  const R=R_(u),q=bx(u,p),W=AIW;let ch=0,ch2=0,near=99;const dg=threat(u,q,ctx.foes);
+  const R=R_(u),q=bx(u,p),W=AW(u.s);let ch=0,ch2=0,near=99;const dg=threat(u,q,ctx.foes);
   for(const f of ctx.foes){const t=f.b,c=Math.hypot(t.x-q.x,t.y-q.y);near=Math.min(near,c);if(c>30||R.art||!seeArc(q,t))continue;const pr=Pch(rg(q,t),u);if(!pr||opaque(q.x,q.y,t.x,t.y))continue;const z=sim(u,f.v,'a','front',arcOf(q,t).arc),g=pr*Math.max(0,worth(u,f.v,z));if(g>ch){ch2=ch;ch=g;if(out){out.tv=f.v;out.tp=pr}}else ch2=Math.max(ch2,g)}
   if(out)Object.assign(out,{dg,ch,near,goal:ctx.goal?Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y):undefined});
-  let v=(ch+ch2*.25)*W.ch*(ctx.ch||1)-dg*W.dg*(ctx.dg||1);
-  if(ctx.goal){const T=P.turn,D=Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y);v-=D*(P.prim===0?1:T<2?W.g1:T<3?W.g2:W.g3);if([3,4,5].includes(P.prim)&&D<(P.prim===4?8:5))v+=T>=3?115:T===2?70:25;if(P.prim===2&&T>=5&&crn(q).some(([x,y])=>zoneOf(1-u.s,x,y)))v+=150}
+  let v=(ch+ch2*W.c2)*W.ch*(ctx.ch||1)-dg*W.dg*(ctx.dg||1);
+  if(ctx.goal){const T=P.turn,D=Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y);v-=D*(P.prim===0?W.g0:T<2?W.g1:T<3?W.g2:W.g3);if([3,4,5].includes(P.prim)&&D<(P.prim===4?8:5))v+=T>=3?W.b3:T===2?W.b2:W.b1;if(P.prim===2&&T>=5&&crn(q).some(([x,y])=>zoneOf(1-u.s,x,y)))v+=W.brk}
   else v-=near*W.near;
   if(!R.gun.length)v-=near*W.ne2;
-  for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const o=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean);if(o.length)v+=35+Math.max(...o.map(z=>shootEV(z)/R_(z.v).max*ptsU(z.v)))*.8}
+  for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const o=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean);if(o.length)v+=W.s0+Math.max(...o.map(z=>shootEV(z)/R_(z.v).max*ptsU(z.v)))*W.s1}
   if(out)for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const z=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean).sort((a,b)=>shootEV(b)-shootEV(a))[0];if(z&&!out.gv)out.gv=z.v}
   /* a friend close behind or beside makes the enemy pay for a charge */
   if(dg>20){const m=alive(u.s).filter(w=>w!==u&&!w.sh&&!w.eng.length&&!R_(w).art&&Math.hypot(w.x-p.x,w.y-p.y)<12).length;v+=dg*W.sup*Math.min(2,m)}
-  if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;if(R.gen&&near<8)v-=5;if(R.gen)v-=dg*.2;
+  if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;if(R.gen&&near<8)v-=5;if(R.gen)v-=dg*W.gdg;
   return v+Math.random()*2;
 }
 function posScore(u,p,k,ctx){
@@ -5581,15 +5592,17 @@ function bcast(cv,n,d){const k=cv*100+n*10+d;if(!BC.has(k)){let c=0;for(let i=0;
 /* three of a kind on n dice, by the total: [chance of any, 10+, 15+, 20+, 25+] */
 const MISP=(()=>{const T={};for(let n=2;n<=5;n++){const c=[0,0,0,0,0],N=6**n;for(let i=0;i<N;i++){const k=[0,0,0,0,0,0];let t=0;for(let j=0,z=i;j<n;j++,z=Math.floor(z/6)){k[z%6]++;t+=z%6+1}if(k.some(x=>x>2)){c[0]++;[10,15,20,25].forEach((m,j)=>t>=m&&c[j+1]++)}}T[n]=c.map(x=>x/N)}return T})();
 /* what a Miscast on n dice would cost on average, in points: hits on the own unit and its neighbours, the forgotten spell, the lost wizard */
+let MCC=null;/* within one decision nothing on the table changes: profiles and distances are looked up once */
 function misCost(o,n,g){
-  if(o.c.bound)return 0;const u=hostOf(o.u),m=P.mg.mis,p=i=>MISP[n][Math.max(0,i-m)],hv=v=>ptsU(v)/R_(v).max,hit=(v,h,str)=>{const{pr}=shotPr({str,ap:2,mw:'1'},v,2);return E.expect(h,pr).hp*hv(v)},w=U_(o.by)||o.u,left=Math.max(0,6-P.turn);
+  if(o.c.bound)return 0;const u=hostOf(o.u),m=P.mg.mis,p=i=>MISP[n][Math.max(0,i-m)],hv=v=>ptsU(v)/R_(v).max,C=MCC||new Map(),hit=(v,h,str)=>{const k=v.id+'|'+str;let pr=C.get(k);if(!pr)C.set(k,pr=shotPr({str,ap:2,mw:'1'},v,2).pr);return E.expect(h,pr).hp*hv(v)},w=U_(o.by)||o.u,left=Math.max(0,6-P.turn);
   let c=p(1)*Math.min(ptsU(u),hit(u,2*n*(/Power at Any Cost/.test(B_(w).tx)?2:1),3));
-  const L=alive().filter(v=>v!==u).map(v=>[v,rg(bx(u),bx(v))]).sort((a,b)=>a[1]-b[1]).slice(0,3);L.forEach(([v],i)=>c+=p(2)*[1,.67,.33][i]*(v.s===u.s?1:-1)*Math.min(ptsU(v),hit(v,n,n)));
+  let L=C.get('L'+u.id);if(!L)C.set('L'+u.id,L=alive().filter(v=>v!==u).map(v=>[v,rg(bx(u),bx(v))]).sort((a,b)=>a[1]-b[1]).slice(0,3));L.forEach(([v],i)=>c+=p(2)*[1,.67,.33][i]*(v.s===u.s?1:-1)*Math.min(ptsU(v),hit(v,n,n)));
   c+=p(3)*g*.45*left+p(4)*(B_(w).pts*1.2+40);return Math.max(p(0)*3,c)}
-function aiSpell(s){
-  const M=P.mg;if(M.pool<2)return null;let b=null;for(const o of spellOpts(s))for(const v of o.T){const g=spellVal(o,v);if(g<8)continue;const R=[];for(let n=2;n<=Math.min(5,M.pool);n++){const d=Math.min(M.dis,Math.ceil(M.dis*.6)),q=thr(o.cv+(o.c.bound?1:3)*o.same+(hostOf(v).s!==s?mr_(hostOf(v)):0),n,d,o.c.bound),c=misCost(o,n,g)*Math.min(1,q+.15),w=g*q;
+function aiSpell(s){MCC=new Map();try{return aiSpell_(s)}finally{MCC=null}}
+function aiSpell_(s){
+  const M=P.mg,W=AW(s);if(M.pool<2)return null;let b=null;for(const o of spellOpts(s))for(const v of o.T){const g=spellVal(o,v);if(g<8)continue;const R=[];for(let n=2;n<=Math.min(5,M.pool);n++){const d=Math.min(M.dis,Math.ceil(M.dis*.6)),q=thr(o.cv+(o.c.bound?1:3)*o.same+(hostOf(v).s!==s?mr_(hostOf(v)):0),n,d,o.c.bound),c=misCost(o,n,g)*Math.min(1,q+.15),w=g*q;
       /* one die more only when it brings clearly more than the risk it adds */
-      if(c*2>w||n>2&&R.length&&w-R.at(-1).w<1.8*(c-R.at(-1).c)){R.push({w,c});continue}R.push({w,c});const x=(w-c*1.4)/Math.pow(n,.55);if(!b||x>b.x)b={o,v,n,x,g,q,c}}}return b&&b.x>3?b:null;
+      if(c*2>w||n>2&&R.length&&w-R.at(-1).w<1.8*(c-R.at(-1).c)){R.push({w,c});continue}R.push({w,c});const x=(w-c*W.sc)/Math.pow(n,W.se);if(!b||x>b.x)b={o,v,n,x,g,q,c}}}return b&&b.x>3?b:null;
 }
 /* what the caster can still do with the dice left: [value x chance to cast, Casting Roll to beat] per spell, best first */
 function nextSpells(s){const n=P.mg.pool;if(n<1)return[];const L=[],k=Math.min(5,n);for(const o of spellOpts(s)){let b=0,cv=0;for(const v of o.T){const c=o.cv+(o.c.bound?1:3)*o.same+(hostOf(v).s!==s?mr_(hostOf(v)):0),p=thr(c,k,0,o.c.bound);if(p<.12)continue;const g=Math.max(.5,spellVal(o,v)*p);if(g>b){b=g;cv=c}}if(b)L.push([b,Math.max(cv,Math.round(3.5*Math.min(4,n)))])}return L.sort((a,b)=>b[0]-a[0])}
@@ -5713,17 +5726,31 @@ function tblVal(s){
     /* the way still to go to where the points are */
     for(const u of alive(s))if(R_(u).sc){const g=goal(u);if(g)x-=Math.min(20,Math.hypot(g[0]-u.x,g[1]-u.y))*.012*(1+T*.35)}}
   return x}
+/* the table in numbers, seen from side s: what training matches showed to matter for the final Battle Points */
+function feats(s){
+  const f=finalScore(),o=1-s,m=s?-1:1,cl=(x,a)=>Math.max(-a,Math.min(a,x)),d=(f.a-f.b)*m,pq=(f.p-f.q)*m,A=Math.abs(d),k=A<=200?0:A<=400?1:A<=800?2:A<=1200?3:A<=1600?4:A<=2000?5:6;let dm=0,sh=0,al=0,sc=0,gn=0,wz=0,en=0;const G=[0,0];
+  for(const u of P.U){if(u.dead||!u.dep&&!u.amb)continue;const B=B_(u),g=u.s===s?1:-1,h=u.hp/Math.max(1,B.max);al+=g*B.pts*h;dm-=g*B.pts*(1-h);if(hostOf(u).sh)sh-=g*B.pts;if(B.sc)sc+=g;if(B.gun.length)gn+=g*B.pts*h;if(B.wiz)wz+=g*B.pts}
+  for(const u of alive()){const g=u.s===s?1:-1;if(R_(u).sc&&!u.sh){const q=goal(u);if(q)G[u.s===s?0:1]+=Math.min(24,Math.hypot(q[0]-u.x,q[1]-u.y))}
+    if(g>0)for(const e of u.eng){const w=U_(e.id),z=w&&w.eng.find(z=>z.id===u.id);if(z)en+=cl(worth(u,w,sim(u,w,u.chg?'a':w.chg?'b':'none',e.f,z.f)),400)/u.eng.length}}
+  const E_=z=>aiCharges(z).reduce((a,c)=>a+Math.max(0,c.ev),0),mk=z=>(P.mk[z]||[]).reduce((a,id)=>{const u=U_(id);return a+(!u||P.sec[z]===5?0:u.dead?1:1-u.hp/Math.max(1,B_(u).max))},0)/Math.max(1,(P.mk[z]||[]).length),ss=(f.s[s]?1:0)-(f.s[o]?1:0);
+  return[d/1000,Math.sign(d)*k/3,dm/1000,sh/1000,Math.sign(pq),cl(pq,3)/3,ss,Math.min(3,E_(s)/300),Math.min(3,E_(o)/300),G[0]/50,G[1]/50,al/2000,en/400,mk(s)-mk(o),sc/3,gn/1000,wz/1000]}
+/* learned from training matches: what a table like this one was worth in the end, in Battle Points from -10 to 10. VNET: [means, spreads, layer 1, bias 1, layer 2, bias 2] */
+const VNET=[[-0.152,-0.143,0.002,-0.127,-0.035,-0.02,-0.058,1.055,1.565,1.043,1.058,-0.043,-0.03,-0.02,-0.038,-0.025,-0.02,0.62,1.0,-0.098,-0.091,-0.023,-0.014,0.568,0.601,0.182,0.135,0.158,0.163,0.196,0.167],[0.985,0.895,0.382,0.319,0.702,0.41,0.598,1.043,1.106,0.608,0.593,0.421,0.439,0.393,0.617,0.742,0.843,0.266,1.0,0.827,0.736,0.561,0.346,0.357,0.381,0.386,0.341,0.364,0.369,0.397,0.373],[[0.154,0.018,-0.005,0.029,-0.001,0.03,0.267,0.031,-0.124,-0.076,0.016,0.073,-0.06,0.03,-0.079,-0.054,-0.014,0.035,-0.0,-0.046,-0.171,0.136,0.063,0.084,0.005,-0.016,-0.098,0.041,0.058,-0.003,-0.06],[0.189,0.021,-0.1,-0.093,-0.039,-0.076,0.027,0.083,-0.056,-0.217,0.088,0.086,0.124,-0.023,-0.167,0.159,0.274,0.112,0.0,0.051,-0.131,0.049,0.018,0.018,0.104,-0.091,0.04,0.004,0.067,-0.024,-0.051],[-0.167,-0.081,0.006,0.011,0.08,-0.013,0.032,-0.003,-0.073,0.143,-0.017,-0.154,-0.002,-0.029,-0.272,0.362,-0.024,0.221,0.0,0.009,0.122,-0.068,-0.081,0.076,0.07,-0.287,-0.022,0.17,0.089,0.059,0.078],[-0.142,-0.017,0.005,0.043,-0.142,-0.114,0.095,-0.035,0.089,-0.04,-0.028,-0.082,-0.102,0.018,-0.108,-0.121,0.035,-0.013,-0.0,0.034,0.111,-0.199,-0.129,-0.033,0.066,0.041,0.066,0.219,0.067,-0.002,-0.353],[0.154,0.029,-0.01,0.054,-0.081,-0.035,-0.006,0.078,-0.002,0.1,-0.073,0.087,0.278,-0.01,-0.094,0.166,-0.258,0.023,0.0,0.058,-0.025,-0.092,-0.04,0.143,-0.066,-0.07,-0.057,0.005,0.049,0.144,-0.083],[0.046,0.024,-0.005,-0.02,0.002,0.03,0.053,0.01,-0.015,0.014,0.017,0.042,-0.014,0.02,-0.002,0.006,-0.018,0.011,0.0,0.01,-0.017,0.023,0.029,0.007,-0.01,-0.021,0.015,0.01,0.035,-0.003,-0.038],[0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.001,-0.0,0.001,0.0,0.0,-0.0,-0.0,0.0,0.001,-0.0,-0.001,0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.001,0.001,0.0,-0.001,0.0],[0.106,0.034,0.004,-0.071,-0.081,-0.024,0.066,0.081,0.096,0.101,0.237,0.108,0.046,0.022,-0.094,0.209,0.144,-0.114,-0.0,0.036,-0.015,-0.049,-0.008,0.081,0.053,0.025,0.003,0.031,-0.104,-0.018,0.1],[-0.091,-0.049,-0.016,-0.029,0.003,-0.034,-0.051,-0.002,0.02,0.01,-0.038,-0.037,-0.015,-0.006,-0.004,0.036,-0.013,0.027,0.0,-0.013,0.016,-0.051,-0.001,-0.001,0.015,0.016,-0.052,0.017,-0.049,-0.02,0.016],[-0.112,-0.03,-0.095,-0.077,-0.076,-0.179,0.12,-0.026,0.004,0.043,0.033,-0.145,-0.049,0.002,-0.186,0.174,-0.011,0.036,-0.0,-0.018,0.102,-0.142,-0.168,0.003,-0.058,0.059,-0.002,-0.321,0.066,0.075,0.091],[-0.157,-0.044,0.035,-0.075,0.042,0.01,-0.15,-0.021,0.04,0.028,-0.006,-0.095,0.01,0.046,0.055,0.065,-0.002,-0.032,0.0,0.009,0.114,-0.071,-0.006,-0.073,0.036,0.039,0.015,-0.027,-0.055,-0.055,0.009],[0.263,0.102,-0.021,-0.048,-0.076,-0.047,-0.051,0.141,-0.122,-0.032,0.045,0.188,-0.139,-0.001,-0.01,0.051,-0.395,0.011,-0.0,0.152,0.048,-0.144,-0.117,0.034,-0.096,0.001,0.047,-0.01,-0.018,-0.051,0.027]],[-0.093,-0.026,-0.101,-0.1,0.192,-0.029,-0.003,0.087,0.065,-0.163,0.059,-0.044],[0.263,0.348,-0.368,-0.27,0.238,0.039,-0.0,0.169,-0.078,-0.311,-0.185,0.27],-0.057];
+const vIn=(s,x)=>{const T=Math.min(6,P.turn)/6;return[...x,T,P.act===s?1:-1,...x.slice(0,2).map(v=>v*T),x[4]*T,x[5]*T,x[9]*T,x[10]*T,...[0,1,2,3,4,5].map(k=>P.prim===k?1:0)]};
+function valNet(s){
+  if(P.over)return(finalScore().bp-10)*(s?-1:1);if(!VNET)return tblVal(s);
+  const[M,D,A,a,B,b]=VNET,x=vIn(s,feats(s)).map((v,i)=>(v-M[i])/D[i]);let y=b;for(let j=0;j<A.length;j++){let z=a[j];const r=A[j];for(let i=0;i<x.length;i++)z+=r[i]*x[i];y+=B[j]*Math.tanh(z)}return 10*Math.tanh(y)}
 /* one trial: f plays on a copy of the match; everything global is put back afterwards, before anybody else gets a turn */
 async function trial(st,seed,f){
   const o={P,ROS,REC,say,choose,pause,AIPLAN,FASTAI,rnd:Math.random,err:console.error},L0=ROS;
   try{P=JSON.parse(st);P.auto=1;P.trial=1;ROS=[L0[0].slice(),L0[1].slice()];ROS.army=L0.army;ROS.has={...L0.has};ROS.aur=null;REC=null;say=async()=>{};choose=aiChoose;pause=async()=>{};Math.random=rng_(seed);RC.clear();SMC.clear();CEL.clear();return await f()}
   finally{const ch=[0,1].some(s=>ROS[s].length!==L0[s].length||ROS[s].some((r,i)=>r!==L0[s][i]));({P,ROS,REC,say,choose,pause,AIPLAN,FASTAI}=o);Math.random=o.rnd;RC.clear();SMC.clear();CEL.clear();if(ch){SC_.clear();SIM.clear()}}
 }
-const withW=async(v,s,f)=>{const W={...AIW},O=window.OLDAI;try{for(const k in v)if(k in AIW)AIW[k]=v[k];if(v.old)window.OLDAI=[s===0,s===1];return await f()}finally{Object.assign(AIW,W);window.OLDAI=O}};
+const withW=async(v,s,f)=>{const X=AW(s),W={...X},O=window.OLDAI;try{for(const k in v)if(k in X)X[k]=v[k];if(v.old)window.OLDAI=[s===0,s===1];return await f()}finally{Object.assign(X,W);window.OLDAI=O}};
 /* the plans for this phase, no two alike */
-async function tryPlans(st,s,kind){
+async function tryPlans(st,s,kind,VV,br){/* br: a breath for the screen between two plans; true when the match has been left meanwhile */
   const L=[],seen=new Set();let n=0;
-  for(const v of kind==='ch'?CVAR:PVAR){const p=await trial(st,1000+n++,()=>withW(v,s,async()=>{const A={s,t:P.turn};
+  for(const v of VV||(kind==='ch'?CVAR:PVAR)){if(br&&await br())break;const p=await trial(st,1000+n++,()=>withW(v,s,async()=>{const A={s,t:P.turn};
       if(kind==='ch')A.ch=v.none?[]:aiCharges(s).map(o=>({u:o.u.id,v:o.v.id,out:o.out?o.out.id:null,ev:o.ev}));
       else{A.mv={};AIPLAN={s,t:P.turn,rec:A.mv,hold:v.hold};await actors[1].move(s)}return A}));
     const add=(q,k)=>{if(!seen.has(k)){seen.add(k);L.push(q)}};
@@ -5732,6 +5759,7 @@ async function tryPlans(st,s,kind){
   return L}
 /* try them out: everybody a few times, then only the best ones again and again */
 async function think(s,kind,ms,tick,stop){
+  if(hrd_(s))return thinkH(s,kind,ms,tick,stop);
   const t0=performance.now(),g0=PU.gen,st=JSON.stringify(P),lim=P.turn*2+P.half+2,hr=P.half;const L0=await tryPlans(st,s,kind),L=[...L0];let n=0;if(L.length<2)return L[0]||null;
   for(const p of L){p.n=0;p.sum=0}
   const one=async(p,k)=>{const v=await trial(st,k*7919+13,async()=>{FASTAI=1;AIPLAN=p;P.lim=lim;await playOn();return tblVal(s)});p.n++;p.sum+=v;n++};
@@ -5740,6 +5768,23 @@ async function think(s,kind,ms,tick,stop){
     if(k===1||k===3||k===6||k===10){A=[...A].sort((a,b)=>b.sum/b.n-a.sum/a.n).slice(0,Math.max(2,Math.ceil(A.length*.6)))}}
   /* few trials say little: every plan is pulled towards the average, and the usual plan (the first one) wins a tie */
   const av=L.reduce((a,p)=>a+p.sum,0)/L.reduce((a,p)=>a+p.n,0),sc=p=>(p.sum+4*(av+(p===L0[0]?.35:0)))/(p.n+4),b=[...L].sort((a,b)=>sc(b)-sc(a))[0];b.tries=n;b.L=L;return b}
+/* the hard bot: more plans, judged by what the training matches taught, and new ones mixed from the best while there is time */
+const PVH=[{},{dg:1.8,ch:.6},{dg:.5,ch:1.6},{g1:2,g2:2,g3:2,b1:2,b2:1.6,b3:1.5},{near:.1,ne2:.1,dg:1.5},{hold:1},{dg:3,ch:.4,near:.25,ne2:.2},{near:2,ne2:2,dg:.7}],CVH=[{},{min:-25,rel:1.2},{min:40},{none:1},{old:1}];
+const relW=v=>Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k in AIH&&k!=='min'?AIH[k]*x:x]));
+async function thinkH(s,kind,ms,tick,stop){
+  const t0=performance.now(),g0=PU.gen,st=JSON.stringify({...P,hw:[1,1]}),lim=P.turn*2+P.half+2,cap=window.THN||1e9,ch=kind==='ch',J=JSON.stringify;
+  const L0=await tryPlans(st,s,kind,ch?CVH:PVH.map(relW),tick&&(()=>new Promise(r=>setTimeout(()=>r(g0!==PU.gen),0)))),L=[...L0],seen=new Set(L.map(p=>J(ch?p.ch:p.mv)));let n=0;if(!L.length||g0!==PU.gen)return null;if(L.length<2&&ch)return L[0];
+  const one=async p=>{const k=p.n,v=await trial(st,k*7919+13,async()=>{FASTAI=1;AIPLAN=p;P.lim=lim;await playOn();return valNet(s)});p.v.push(v);p.n++;p.sum+=v;n++;if(tick){tick(Math.min(1,(performance.now()-t0)/ms));await new Promise(r=>setTimeout(r,0))}};
+  const live=()=>n<cap&&performance.now()-t0<ms&&!(stop&&stop())&&g0===PU.gen,init=p=>Object.assign(p,{n:0,sum:0,v:[]});L.forEach(init);
+  const KP=2.5;let av=0;const sc=p=>(p.sum+KP*(av+(p===L0[0]?.25:0)))/(p.n+KP),rank=()=>{av=L.reduce((a,p)=>a+p.sum,0)/Math.max(1,L.reduce((a,p)=>a+p.n,0));return[...L].sort((a,b)=>sc(b)-sc(a))};
+  for(const p of L){if(n&&!live())break;await one(p)}
+  for(const p of L){if(!live())break;await one(p)}
+  /* the best gets more tries; now and then one unit of the best plan does what it does in another good plan */
+  for(let r=0;live();r++){const R=rank(),b=R[0];
+    if(!ch&&r%3===0&&R.length>1&&L.length<40){const q=R[1+r/3%Math.min(4,R.length-1)|0],D=Object.keys(b.mv).filter(i=>i in q.mv&&J(b.mv[i])!==J(q.mv[i]));if(D.length){const rg_=rng_(r*31+7),k=D.length>3&&rg_()<.5?Math.ceil(D.length/2):1,mv={...b.mv};for(let i=0;i<k;i++){const d=D.splice(rg_()*D.length|0,1)[0];mv[d]=q.mv[d]}const c=J(mv);if(!seen.has(c)){seen.add(c);const p=init({...b,mv,mix:1});L.push(p);for(let i=0;i<2&&live();i++)await one(p);continue}}}
+    /* upper bound: good so far, or not yet tried enough */
+    const N=Math.log(n+1),u=[...L].filter(p=>p.n<60).sort((a,b)=>sc(b)+2.2*Math.sqrt(N/(b.n+1))-sc(a)-2.2*Math.sqrt(N/(a.n+1)))[0];if(!u)break;await one(u)}
+  const b=rank()[0];b.tries=n;b.L=L;return b}
 /* a planned step, when it can still be done */
 function planMv(u){const A=AIPLAN;if(A.rec){const b=A.hold?null:aiMoveOne(u);A.rec[u.id]=b&&b.k!=='none'?{x:b.p.x,y:b.p.y,a:b.p.a,fl:b.p.fl,k:b.k}:null;return b}
   if(!A.mv||!(u.id in A.mv))return aiMoveOne(u);const p=A.mv[u.id];if(!p)return null;const m=reach(u,p);return m&&m.k!=='none'?{p,k:m.k,c:m.c,m,v:0,top:[]}:aiMoveOne(u)}
@@ -7349,6 +7394,8 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+[71,26,'03:56',[['Zor bot yeniden eğitildi: charge ve hareketten önce daha çok plan deniyor, masayı 2000 antrenman maçından öğrendiğiyle değerlendiriyor. Oyuncu listeleriyle oynanan deneme maçlarında normal botu daha sık yeniyor. Normal bot aynı.','The hard bot has been retrained: it tries more plans before charges and moves, and judges the table by what 2000 training matches taught it. In test matches with players’ lists it beats the normal bot more often than not. The normal bot is unchanged.'],
+ ['Zor bot düşünürken ekran daha az takılıyor.','The screen freezes less while the hard bot is thinking.']]],
 [70,26,'02:19',[['Spear of Infinity: aynı fazda daha önce tutan her büyü (hangi büyü olursa olsun, dispel edilse de) +1 Str ve +1 AP veriyor. Eskiden yalnız önceki Spear of Infinity’ler sayılıyordu. Kartta kaç büyünün sayıldığı yazıyor.','Spear of Infinity: every spell cast successfully before it in the same phase, whichever it is and even if dispelled, gives +1 Str and +1 AP. Only earlier Spears of Infinity were counted before. The card shows how many spells were counted.'],
  ['Bot bütün ordusunu bir seferde dizerse ilk turu kendisi alıyor. Eskiden bazen sana bırakıyordu.','When the bot deploys its whole army at once, it takes the first turn itself. Before, it sometimes left it to you.']]],
 [69,26,'00:38',[['Secondary seçerken ve diğer hazırlık adımlarında “Rakibin listesi” düğmesi var: iki ordunun listesine ve birliklerin değerlerine bakıp seçimine dönebilirsin.','While you pick your secondary, and in the other steps before the match, there is an “Opponent’s list” button: look at both army lists and the unit profiles, then go back to your choice.'],
@@ -7681,7 +7728,7 @@ ${S&&S.stage!=='end'?`${EN?"<div class=\"card cont\"><h3>You have an unfinished 
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'26 December 02:18':'26 Aralık 02:18',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'26 December 03:56':'26 Aralık 03:56',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
