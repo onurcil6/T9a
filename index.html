@@ -340,7 +340,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='9adc5d74ae';
+<script>const APPV='0c53fb0447';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -3785,12 +3785,12 @@ const cnd=q=>[q,...jnd(q)].map(z=>(z.wp||'')+(z.akaan?'a':'')+(z.drunk?'d':'')+(
 /* expected fight of u against v; fu/fv = facing that is touched */
 /* fought from the side only one joined model stands at the corner, from behind none unless the unit is that shallow */
 function trimC(s,u,f){if(f==='front'||!u.jk)return;const l=lay(u),J=jnd(u),X=J.map((c,i)=>[s.extras[s.nx+i],l.of(c)]).filter(x=>x[0]&&x[1]);if(f==='rear'){for(const[e,z]of X)if(!z.m&&l.K>z.r)e.mute=true;return}const b=X.filter(([e])=>!e.mute).sort((a,b)=>b[0].parts[0].att*b[0].parts[0].off-a[0].parts[0].att*a[0].parts[0].off)[0];for(const x of X)if(x!==b)x[0].mute=true}
-const SIM=new Map(),cap_=t=>t[0].toUpperCase()+t.slice(1);
+const SIMN=80,SIM=new Map(),cap_=t=>t[0].toUpperCase()+t.slice(1);
 function sim(u,v,who,fu='front',fv='front',xu,xv){
-  if(SIM.size>5000)SIM.clear();const ek=q=>[uk(q),mods(q),q.eff.map(e=>e[0]),...(q.jn||[]).map(i=>U_(i).eff.map(e=>e[0]).join()),auK(q),cnd(q)],key=[...ek(u),xu||'',...ek(v),xv||'',who,fu,fv].join('|');let r=SIM.get(key);if(r)return r;
+  if(SIM.size>(FASTAI===2?20000:5000))SIM.clear();const ek=q=>[uk(q),mods(q),q.eff.map(e=>e[0]),...(q.jn||[]).map(i=>U_(i).eff.map(e=>e[0]).join()),auK(q),cnd(q)],key=[...ek(u),xu||'',...ek(v),xv||'',who,fu,fv].join('|');let r=SIM.get(key)||FASTAI===2&&SIM.get(key+'~');if(r)return r;
   const A=sideU(u),B=sideU(v);trimC(A,u,fu);trimC(B,v,fv);if(xu)effOn(A,xu);if(xv)effOn(B,xv);afflict(A,v);afflict(B,u);if(A.ring)B.weakFlame=true;if(B.ring)A.weakFlame=true;
-  const z=E.simulate(A,B,{charger:who,contact:fv!=='front'?'b'+cap_(fv):fu!=='front'?'a'+cap_(fu):'front'},350);
-  r={w:z.aWin,l:z.bWin,brk:Math.min(1,z.bBreak+z.bWiped+z.bCrumble/v.hp*.6),lost:Math.min(1,z.aBreak+z.aWiped+z.aCrumble/u.hp*.6),da:z.aLost,db:z.bLost};SIM.set(key,r);return r;
+  const z=E.simulate(A,B,{charger:who,contact:fv!=='front'?'b'+cap_(fv):fu!=='front'?'a'+cap_(fu):'front'},FASTAI===2?SIMN:350);
+  r={w:z.aWin,l:z.bWin,brk:Math.min(1,z.bBreak+z.bWiped+z.bCrumble/v.hp*.6),lost:Math.min(1,z.aBreak+z.aWiped+z.aCrumble/u.hp*.6),da:z.aLost,db:z.bLost};SIM.set(FASTAI===2?key+'~':key,r);return r;
 }
 /* ---------- events ---------- */
 const lg=(t,c='')=>{P.log.push([P.turn,P.act,t,c,P.ph]);if(P.log.length>900)P.log.shift()};
@@ -4065,7 +4065,7 @@ function volley_(o,dry,ds){
   const own=miss&&eff_(u,'fog')?E.resolve(miss,shotPr(typeof g.str==='number'?g:{...g,str:5},u,2).pr,true):0;if(!dry)l=L.hp+D_.hp;
   return{n,h,l:Math.min(v.hp,l),own,R,L,D:dir?D_:null,pr,dir,sc};
 }
-const shootEV=o=>{const k='s'+[uk(o.u),o.g.n,o.g.ap,o.hit,o.shots,o.cnt,o.arc,uk(o.v),mods(o.v),hostOf(o.v).eff.map(e=>e[0]+(e[3]||''))].join('|');if(!SIM.has(k)){let a=0;for(let i=0;i<150;i++)a+=volley(o,1).l;SIM.set(k,a/150)}return SIM.get(k)*(o.cal?.5:1)};
+const shootEV=o=>{const k='s'+[uk(o.u),o.g.n,o.g.ap,o.hit,o.shots,o.cnt,o.arc,uk(o.v),mods(o.v),hostOf(o.v).eff.map(e=>e[0]+(e[3]||''))].join('|');const f=FASTAI===2&&!SIM.has(k),K=f?k+'~':k,N=f?50:150;if(!SIM.has(K)){let a=0;for(let i=0;i<N;i++)a+=volley(o,1).l;SIM.set(K,a/N)}return SIM.get(K)*(o.cal?.5:1)};
 async function rangedHit(v,l,by){
   if(!l||v.dead)return;l=await wardIt(v,l);if(!l)return;if(by&&by.s!==undefined&&by.s!==v.s&&ROS.has&&ROS.has.tila)await tila(v,by);const H=hostOf(v),h0=H.hp+jnd(H).reduce((a,c)=>a+c.hp,0);hurt(v,l,'shot');if(H.dead){for(const id of H.left||[]){const c=U_(id);if(c&&!c.dead)await panic(c,(EN?"was destroyed":'birliği yok oldu'))}return}
   const c=v===H&&R_(H).x.x.lifeCheap?Math.max(0,l-(H.lcP===pk()?0:2)):l;if(v===H&&R_(H).x.x.lifeCheap)H.lcP=pk();if(H.phPk!==pk()){H.phPk=pk();H.phL=0;H.ph0=h0}H.phL+=c;if(HOLD)return;if(H.phL>=3&&H.phL>=H.ph0*.25){if(by&&by.shT&&P.ph===3&&by.s===P.act&&shT(by)===H.id&&!H.sh&&H.pOK!==pk()&&!fear_(H)){await restFire(by,H);if(H.dead)return}await panic(H,`${H.phL}${EN?" HP lost":" HP kayıp"}`)}
@@ -5639,7 +5639,16 @@ const tokUI=(q,B)=>preG(q).map((g,i)=>`<div class="lab">${g.l}${g.n>1?` (${(q.se
 /* the Shapeshifter may change once, at the start of its own Magic Phase */
 Object.assign(ITX,{shift:{n:'Shapeshifting',x:(EN?"Drop the current form and take another one. Once per match.":'Şimdiki formunu bırakıp başka bir form al. Maçta bir kez.'),at:'magic0',ok:(z,u)=>!u.eng.length,ai:()=>P.turn>2&&Math.random()<.15,go:async(z,u)=>{const n=((P.pt||{})[z.id]||{}).shape||['Elk'],k=await choose(u.s,'opt',{u,t:'Shapeshifting',x:(EN?"Which form?":'Hangi form?'),L:SHPS.filter(o=>o[0]!==n[0]),val:()=>Math.random()});if(!k)return;P.pt=P.pt||{};(P.pt[z.id]=P.pt[z.id]||{}).shape=[k];ptAll();lg(`${B_(z).b}: ${k}.`,u.s?'foe':'me')}}});
 /* ================= the bot; the same code gives you hints ================= */
-const ptsU=u=>R_(u).pts+(R_(u).sc?60:0);
+let DM=null;/* the side that is deciding; its weights say what a unit is worth beyond its points */
+const asS=(s,f)=>{const o=DM;DM=s;try{return f()}finally{DM=o}};
+const ptsU=u=>R_(u).pts+(R_(u).sc?60:0)+(DM===null?0:objV(u));
+/* what losing u means for the objectives, in points: 1 Battle Point is about sm points. Marked units (Secondary) count until the objective is done or can no longer be done; Scoring units count more when the Primary is about them */
+function objV(u){
+  const W=AW(DM),sw=u.s===DM?W.sg:W.sm;/* sg: own units the opponent has to take; sm: the units marked for the bot */if(!sw&&!W.pm)return 0;const G=u.jn&&u.jn.length?[u,...jnd(u)]:[u];let v=0;
+  if(sw){const m=P.mk[1-u.s]||[],k=P.sec[1-u.s];if(k<5&&m.length){const n=G.filter(z=>m.includes(z.id)&&!bad(z.id)).length;if(n){const c=m.filter(bad).length,need=k===0?2:k===4?3:1,l=need-c;if(l>0)v+=sw*Math.min(1,n/l)*(l>1?.8:1)}}
+    /* Prove your Worth: the unit that has to do the deed, as long as it has not */
+    if(P.sec[u.s]===5&&(P.mk[u.s]||[]).some(i=>G.some(z=>z.id===i)&&!(P.prove||[]).includes(i)))v+=sw*.4}
+  if(W.pm&&(P.prim===0||P.prim===2)&&(R_(u).sc||P.prim===0&&(P.bmk||[]).includes(u.id)))v+=W.pm;return v}
 /* worth of one round of u against v, in points */
 const worth=(u,v,z)=>z.brk*ptsU(v)+(z.db/R_(v).max)*ptsU(v)*.35+(z.w-z.l)*30-z.lost*ptsU(u)-(z.da/R_(u).max)*ptsU(u)*.35;
 const chv=o=>{const z=sim(o.u,o.v,'a','front',o.arc);return{z,g:worth(o.u,o.v,z)}};
@@ -5664,11 +5673,12 @@ function afterCh(o,u,z,F,W){
     else{const a=threat(u,q,R),b=inB(p)?threat(u,p,R):a;v-=W.ov*z.brk*(.7*b+.3*Math.min(a,b))}}
   return v}
 /* charges: what the fight brings, what a failed roll costs, and that the one who charges is not charged himself */
-function aiCharges2(s){
+function aiCharges2(s){return asS(s,()=>aiCharges3(s))}
+function aiCharges3(s){
   const F=foesOf(s),W=AW(s),D=new Map(),dn=u=>{if(!D.has(u.id)){const q=bx(u);D.set(u.id,{all:threat(u,q,F),by:v=>threat(u,q,F,v)})}return D.get(u.id)};
   const val=(o,u)=>{const c=chv(o),t=dn(u);if(W.ov||W.en)c.g+=c.af=afterCh(o,u,c.z,F,W);return{...o,...c,ev:o.p*(c.g*(o.v.eng.length?W.eg:1)+W.rel*t.by(o.v))-(1-o.p)*(ptsU(u)*W.ff+t.all*W.fail)}};
   const solo=P.U.filter(c=>c.s===s&&!c.dead&&inn(c)&&!B_(c).gen&&!B_(c).wiz&&B_(c).x.p[0]>=3&&canLeave(c)).flatMap(c=>chargeOpts(outOf(c)).map(o=>({...o,...chv(o),out:c}))).filter(o=>o.p>=.7&&o.z.lost<.12&&o.g>90).map(o=>({...o,ev:o.p*o.g-60}));
-  const all=alive(s).flatMap(u=>chargeOpts(u).map(o=>val(o,u))).concat(solo).sort((a,b)=>b.ev-a.ev),pick=[],used=new Set();if(!P.trial)CHALL=all;
+  const all=alive(s).flatMap(u=>chargeOpts(u).map(o=>val(o,u))).concat(solo).sort((a,b)=>b.ev-a.ev),pick=[],used=new Set();if(!P.trial)CHALL=all;if(CHT)CHT.push(...all);
   const both=(a,b)=>{/* two into the same enemy */const br=1-(1-a.z.brk)*(1-b.z.brk)*(1-.3*Math.min(1,a.z.w+b.z.w)),la=a.z.lost*.5,lb=b.z.lost*.5,V=ptsU(a.v),dm=Math.min(1,(a.z.db+b.z.db)/R_(a.v).max),own=(z,u)=>(z.da/R_(u).max)*ptsU(u)*.2;return a.p*b.p*(br*V+(1-br)*dm*.35*V-la*ptsU(a.u)-lb*ptsU(b.u)-own(a.z,a.u)-own(b.z,b.u)+(a.z.w+b.z.w-a.z.l-b.z.l)*15)+a.p*(1-b.p)*a.g+b.p*(1-a.p)*b.g-(1-a.p)*ptsU(a.u)*.06-(1-b.p)*ptsU(b.u)*.06};
   for(const o of all){if(used.has(o.u.id))continue;const mate=pick.filter(p=>p.v===o.v);
     if(mate.length){if(mate.length>1||mate[0].z.brk*mate[0].p>.85||o.p<.3)continue;const g=both(mate[0],o)-mate[0].p*mate[0].g;if(g<15)continue;pick.push({...o,ev:g});used.add(o.u.id);continue}
@@ -5693,17 +5703,31 @@ function fleeV(u,v,h){
   return val/6-T*re}
 /* where a scoring unit wants to stand */
 function goal(u){
-  const s=u.s,T=P.turn,sc=R_(u).sc;if(!sc)return null;const mates=(u.dep?alive(s):P.U.filter(q=>q.s===s&&!q.dead&&!inn(q))).filter(q=>R_(q).sc).sort((a,b)=>u.dep?a.x-b.x:a.r-b.r),i=mates.indexOf(u),n=mates.length,Y=y=>s?48-y:y;
+  if(AW(u.s).pg)return goal2(u);const s=u.s,T=P.turn,sc=R_(u).sc;if(!sc)return null;const mates=(u.dep?alive(s):P.U.filter(q=>q.s===s&&!q.dead&&!inn(q))).filter(q=>R_(q).sc).sort((a,b)=>u.dep?a.x-b.x:a.r-b.r),i=mates.indexOf(u),n=mates.length,Y=y=>s?48-y:y;
   if(P.prim===1)return[[14,Y(34)],[58,Y(34)],[16,Y(14)],[56,Y(14)],[24,Y(30)]][n<3?i:i===0?(T>1?2:0):i===n-1?(T>1?3:1):i%2]||[36,Y(34)];
   if(P.prim===2)return T>=3?[u.x,Y(8)]:[u.x,Y(26)];
   if(P.prim===3)return i<n/2?MARK[0]:MARK[2];if(P.prim===4)return MARK[1];
   if(P.prim===5){if(P.skull)return P.skull;const c=P.clue.filter(t=>t.by===undefined).map(t=>TB()[t.i]).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));return c.length?[c[Math.min(i%2,c.length-1)].x,c[Math.min(i%2,c.length-1)].y]:MARK[1]}
   return[u.x,Y(28)];
 }
+/* the hard bot shares the work out: one unit for each place that counts, the nearest first; whoever is left over goes where the enemy disputes a place, or is free to fight */
+function goal2(u){
+  const s=u.s,T=P.turn;if(!R_(u).sc)return null;const M=(u.dep?alive(s):P.U.filter(q=>q.s===s&&!q.dead&&!inn(q))).filter(q=>R_(q).sc);
+  const dep=!u.dep,X=q=>q.dep?q.x:36,Y=q=>q.dep?q.y:s?12:36,ds=(q,p)=>Math.hypot(p[0]-X(q),p[1]-Y(q));
+  /* pairs of unit and place, nearest first, each once */
+  const share=(U,Q,at)=>{const L=[],r=new Map();U.forEach(q=>Q.forEach((p,i)=>{const t=at?at(q,p):p;L.push([ds(q,t)/Math.max(4,R_(q).cha||4),q.id,i,t])}));L.sort((a,b)=>a[0]-b[0]);const g=new Set();for(const[,id,i,t]of L)if(!r.has(id)&&!g.has(i)){r.set(id,t);g.add(i)}return r};
+  if(dep)return null;
+  if(P.prim===1){/* the nearest point of the quarter, clear of its borders and of the centre */
+    const at=(q,[a,b])=>{let x=a?Math.max(38,X(q)):Math.min(34,X(q)),y=b?Math.max(26,Y(q)):Math.min(22,Y(q));const d=Math.hypot(x-36,y-24);if(d<10.5){const k=10.5/Math.max(.1,d);x=36+(x-36)*k;y=24+(y-24)*k}return[x,y]};
+    return share(M,[[0,0],[1,0],[0,1],[1,1]],at).get(u.id)||null}
+  if(P.prim===3){const Q=[MARK[0],MARK[2]],r=share(M,Q),g=r.get(u.id);if(g)return g;const F=alive(1-s).filter(scoring),f=Q.map(p=>F.filter(v=>Math.hypot(v.x-p[0],v.y-p[1])<14).length);return Q.map((p,i)=>[p,ds(u,p)-(f[i]?8:0)]).sort((a,b)=>a[1]-b[1])[0][0]}
+  if(P.prim===4)return MARK[1];
+  if(P.prim===5){if(P.skull)return P.skull;const c=P.clue.filter(t=>t.by===undefined).map(t=>TB()[t.i]).filter(Boolean).map(t=>[t.x,t.y]);return share(M,c).get(u.id)||MARK[1]}
+  const y=v=>s?48-v:v;if(P.prim===2)return T>=3?[u.x,y(8)]:[u.x,y(26)];return[u.x,y(28)]}
 /* ---------- judgement ---------- */
-const AIW={dg:1,ch:.5,g1:2.2,g2:3.5,g3:5,near:2.2,ne2:.6,sup:.12,rel:.6,fail:.35,min:6,c2:.25,g0:1,b1:25,b2:70,b3:115,brk:150,s0:35,s1:.8,gdg:.2,ff:.06,eg:1.15,se:.55,sc:1.4,fl:0,br:0,ov:0,en:0,rk:0,fe:0};/* fe: looks at who else can catch a unit that flees, and at the Redirect; rk: Battle Points a plan loses for each point at risk (riskP); fl: open flank or rear, br: a unit that would break stands in charge range, ov: where an Overrun ends, en: who can charge into the fight */
+const AIW={dg:1,ch:.5,g1:2.2,g2:3.5,g3:5,near:2.2,ne2:.6,sup:.12,rel:.6,fail:.35,min:6,c2:.25,g0:1,b1:25,b2:70,b3:115,brk:150,s0:35,s1:.8,gdg:.2,ff:.06,eg:1.15,se:.55,sc:1.4,fl:0,br:0,ov:0,en:0,rk:0,fe:0,pg:0,hv:0,cp:0,ee:0,pb:0,mu:0,sm:0,sg:0,pm:0,fa:0,kp:0};/* fe: looks at who else can catch a unit that flees, and at the Redirect; rk: Battle Points a plan loses for each point at risk (riskP); fl: open flank or rear, br: a unit that would break stands in charge range, ov: where an Overrun ends, en: who can charge into the fight */
 /* the hard bot's own weights, found in training matches; the normal bot and the hints for the player stay with AIW */
-const AIH={...AIW,fl:.15,br:.3,ov:.6,en:.6,rk:.004,fe:1};
+const AIH={...AIW,fl:.15,br:.3,ov:.6,en:.6,rk:.004,fe:1,pg:1,pb:1,sg:200,fa:1};/* pg: Scoring units share the places of the Primary, pb: counts the real reach of a place, sg: points for own units the opponent needs for the Secondary, fa: quicker estimates inside trial games */
 const hrd_=s=>P.trial||P.auto?!!(P.hw&&P.hw[s]):s===1&&HARD(),AW=s=>hrd_(s)?AIH:AIW;
 const oldA=s=>!!(window.OLDAI&&window.OLDAI[s]);
 /* what a charge of f into u at q costs u, in points: loss, and what f pays for it */
@@ -5719,10 +5743,11 @@ function posScore2(u,p,k,ctx,out){/* out: the parts, for the report */
   for(const f of ctx.foes){const t=f.b,c=Math.hypot(t.x-q.x,t.y-q.y);near=Math.min(near,c);if(c>30||R.art||!seeArc(q,t))continue;const pr=Pch(rg(q,t),u);if(!pr||opaque(q.x,q.y,t.x,t.y))continue;const z=sim(u,f.v,'a','front',arcOf(q,t).arc),g=pr*Math.max(0,worth(u,f.v,z));if(g>ch){ch2=ch;ch=g;if(out){out.tv=f.v;out.tp=pr}}else ch2=Math.max(ch2,g)}
   if(out)Object.assign(out,{dg,ch,near,goal:ctx.goal?Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y):undefined});
   let v=(ch+ch2*W.c2)*W.ch*(ctx.ch||1)-dg*W.dg*(ctx.dg||1);if(X)v-=ptsU(u)*(W.fl*(X.fl||0)+W.br*(X.br||0))*(ctx.dg||1);
-  if(ctx.goal){const T=P.turn,D=Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y);v-=D*(P.prim===0?W.g0:T<2?W.g1:T<3?W.g2:W.g3);if([3,4,5].includes(P.prim)&&D<(P.prim===4?8:5))v+=T>=3?W.b3:T===2?W.b2:W.b1;if(P.prim===2&&T>=5&&crn(q).some(([x,y])=>zoneOf(1-u.s,x,y)))v+=W.brk}
+  if(ctx.goal){const T=P.turn,D=Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y);v-=D*(P.prim===0?W.g0:T<2?W.g1:T<3?W.g2:W.g3);if(W.pb&&[1,3,4,5].includes(P.prim)?P.prim===1?D<1:nearPt({...u,x:p.x,y:p.y,a:p.a},ctx.goal,P.prim===4?8.8:5.8):[3,4,5].includes(P.prim)&&D<(P.prim===4?8:5))v+=T>=3?W.b3:T===2?W.b2:W.b1;if(P.prim===2&&T>=5&&crn(q).some(([x,y])=>zoneOf(1-u.s,x,y)))v+=W.brk}
   else v-=near*W.near;
   if(!R.gun.length)v-=near*W.ne2;
-  for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const o=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean);if(o.length)v+=W.s0+Math.max(...o.map(z=>shootEV(z)/R_(z.v).max*ptsU(z.v)))*W.s1}
+  const GF=FASTAI===2&&ctx.foes.length>3?(ctx.gf=ctx.gf||[...ctx.foes].sort((a,b)=>Math.hypot(a.b.x-u.x,a.b.y-u.y)-Math.hypot(b.b.x-u.x,b.b.y-u.y)).slice(0,3)):ctx.foes;
+  for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const o=GF.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean);if(o.length)v+=W.s0+Math.max(...o.map(z=>shootEV(z)/R_(z.v).max*ptsU(z.v)))*W.s1}
   if(out)for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const z=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean).sort((a,b)=>shootEV(b)-shootEV(a))[0];if(z&&!out.gv)out.gv=z.v}
   /* a friend close behind or beside makes the enemy pay for a charge */
   if(dg>20){const m=alive(u.s).filter(w=>w!==u&&!w.sh&&!w.eng.length&&!R_(w).art&&Math.hypot(w.x-p.x,w.y-p.y)<12).length;v+=dg*W.sup*Math.min(2,m)}
@@ -5743,17 +5768,20 @@ function posScore(u,p,k,ctx){
   if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;if(R.gen&&near<8)v-=5;
   return v+Math.random()*3;
 }
-function aiMoveOne(u,lim,van){
+/* the next best places that are really different ones, for the plans of the hard bot */
+const altOf=(L,b)=>{const r=[b];for(const z of L){if(r.length>4||z.v<b.v-140)break;if(r.every(q=>Math.hypot(q.p.x-z.p.x,q.p.y-z.p.y)>2.5||turn(q.p.a,z.p.a)>40))r.push(z)}return r.slice(1).map(z=>({x:z.p.x,y:z.p.y,a:z.p.a,k:z.k}))};
+function aiMoveOne(u,lim,van){return asS(u.s,()=>aiMoveOne_(u,lim,van))}
+function aiMoveOne_(u,lim,van){
   const R=R_(u),ctx={foes:alive(1-u.s).map(v=>({v,b:bx(v),R:R_(v)})),goal:goal(u)};if(!ctx.foes.length)return null;if(van){const me=P.first===u.s;ctx.dg=me?.4:1.2;ctx.ch=me&&!u.scout?1.2:.4}
   const e=[...ctx.foes].sort((a,b)=>Math.hypot(a.v.x-u.x,a.v.y-u.y)-Math.hypot(b.v.x-u.x,b.v.y-u.y)),cand=[{x:u.x,y:u.y,a:u.a}],obs=obsOf(u),mo=lim||mob_(u);
   for(const f of e.slice(0,3))cand.push({x:u.x,y:u.y,a:hdg(f.v.x-u.x,f.v.y-u.y)});
-  if(!R.art)for(let h=0;h<360;h+=FASTAI?40:20)for(const m of FASTAI?[1,1.98]:[.5,1,1.5,1.98]){const D=van?Math.min(VCAP,mo*m):mo*m,p={x:u.x+uv(h)[0]*D*.985,y:u.y+uv(h)[1]*D*.985};if(p.x<1||p.x>71||p.y<1||p.y>47||m>1&&turn(h,u.a)>95)continue;const n=[...ctx.foes].sort((a,b)=>Math.hypot(a.v.x-p.x,a.v.y-p.y)-Math.hypot(b.v.x-p.x,b.v.y-p.y))[0],nh=hdg(n.v.x-p.x,n.v.y-p.y);if(m<=1){cand.push({...p,a:h},{...p,a:nh})}else{const d=nrm(h-u.a),k=Math.max(-90,Math.min(90,nrm(nh-u.a)));cand.push({...p,a:mod(u.a+Math.max(-90,Math.min(90,d)))},{...p,a:mod(u.a+k)},{...p,a:u.a})}}
+  if(!R.art)for(let h=0;h<360;h+=FASTAI===2?60:FASTAI?40:20)for(const m of FASTAI?[1,1.98]:[.5,1,1.5,1.98]){const D=van?Math.min(VCAP,mo*m):mo*m,p={x:u.x+uv(h)[0]*D*.985,y:u.y+uv(h)[1]*D*.985};if(p.x<1||p.x>71||p.y<1||p.y>47||m>1&&turn(h,u.a)>95)continue;const n=[...ctx.foes].sort((a,b)=>Math.hypot(a.v.x-p.x,a.v.y-p.y)-Math.hypot(b.v.x-p.x,b.v.y-p.y))[0],nh=hdg(n.v.x-p.x,n.v.y-p.y);if(m<=1){cand.push({...p,a:h},{...p,a:nh})}else{const d=nrm(h-u.a),k=Math.max(-90,Math.min(90,nrm(nh-u.a)));cand.push({...p,a:mod(u.a+Math.max(-90,Math.min(90,d)))},{...p,a:mod(u.a+k)});if(FASTAI!==2)cand.push({...p,a:u.a})}}
   if(!R.art&&!(lim&&lim<3))for(const m of[1,1.5,2]){const D=van?Math.min(VCAP,mo*m):mo*m;cand.push({x:u.x+uv(u.a)[0]*D*.995,y:u.y+uv(u.a)[1]*D*.995,a:u.a})}
   const L=[];for(const c of cand){const m=reach(u,c,{lim,obs,noClear:1,fast:1});if(m&&van&&m.k!=='none'&&ctx.foes.some(f=>rg(bx(u,c),f.b)<6))continue;if(m)L.push({p:c,k:m.k,v:posScore(u,c,m.k,ctx)})}
-  L.sort((a,b)=>b.v-a.v);for(const z of L.slice(0,30)){const m=reach(u,z.p,{lim,obs});if(m)return{p:z.p,k:m.k,c:m.c,m,v:z.v,v0:(L.find(q=>q.k==='none')||{v:-1e9}).v,top:L.slice(0,4)}}return null;
+  L.sort((a,b)=>b.v-a.v);for(const z of L.slice(0,30)){const m=reach(u,z.p,{lim,obs});if(m)return{...(AIPLAN&&AIPLAN.alt&&AIPLAN.s===u.s?{alt:altOf(L,z)}:{}),p:z.p,k:m.k,c:m.c,m,v:z.v,v0:(L.find(q=>q.k==='none')||{v:-1e9}).v,top:L.slice(0,4)}}return null;
 }
 /* value of a spell on a target, in points */
-function dmgVal(S,v){const k='m'+[S.n,uk(v),mods(v),v.hp,hostOf(v).eff.map(e=>e[0])].join('|');if(!SIM.has(k)){let a=0;for(let i=0;i<60;i++)a+=dmgSpell(S,v,{dry:1});SIM.set(k,a/60)}return SIM.get(k)/B_(v).max*(B_(v).pts+(B_(v).sc?60:0))*1.1}
+function dmgVal(S,v){const k='m'+[S.n,uk(v),mods(v),v.hp,hostOf(v).eff.map(e=>e[0])].join('|');const f=FASTAI===2&&!SIM.has(k),K=f?k+'~':k,N=f?25:60;if(!SIM.has(K)){let a=0;for(let i=0;i<N;i++)a+=dmgSpell(S,v,{dry:1});SIM.set(K,a/N)}return SIM.get(K)/B_(v).max*(B_(v).pts+(B_(v).sc?60:0)+(DM===null?0:objV(v)))*1.1}
 function spellVal(o,v){
   const S=o.S,s=o.u.s,H=hostOf(v),free=!H.eng.length;if(S.t==='dmg'){let g=dmgVal(S,v);if(S.n0==='Rain of Fire')for(const z of alive().filter(z=>z!==H&&rg(bx(z),bx(H))<=3))g+=(z.s===s?-.3:.3)*dmgVal(S,z);return g}
   if(S.t==='aura')return unitsIn(bx(o.u),S.r).filter(z=>z!==o.u).reduce((a,z)=>{let l=0;for(let i=0;i<20;i++)l+=blast(z,3,5,2,{},1);return a+(z.s===s?-1:1)*l/20/R_(z).max*ptsU(z)},0);
@@ -5777,7 +5805,7 @@ function misCost(o,n,g){
   let c=p(1)*Math.min(ptsU(u),hit(u,2*n*(/Power at Any Cost/.test(B_(w).tx)?2:1),3));
   let L=C.get('L'+u.id);if(!L)C.set('L'+u.id,L=alive().filter(v=>v!==u).map(v=>[v,rg(bx(u),bx(v))]).sort((a,b)=>a[1]-b[1]).slice(0,3));L.forEach(([v],i)=>c+=p(2)*[1,.67,.33][i]*(v.s===u.s?1:-1)*Math.min(ptsU(v),hit(v,n,n)));
   c+=p(3)*g*.45*left+p(4)*(B_(w).pts*1.2+40);return Math.max(p(0)*3,c)}
-function aiSpell(s){MCC=new Map();try{return aiSpell_(s)}finally{MCC=null}}
+function aiSpell(s){MCC=new Map();try{return asS(s,()=>aiSpell_(s))}finally{MCC=null}}
 function aiSpell_(s){
   const M=P.mg,W=AW(s);if(M.pool<2)return null;let b=null;for(const o of spellOpts(s))for(const v of o.T){const g=spellVal(o,v);if(g<8)continue;const R=[];for(let n=2;n<=Math.min(5,M.pool);n++){const d=Math.min(M.dis,Math.ceil(M.dis*.6)),q=thr(o.cv+(o.c.bound?1:3)*o.same+(hostOf(v).s!==s?mr_(hostOf(v)):0),n,d,o.c.bound),c=misCost(o,n,g)*Math.min(1,q+.15),w=g*q;
       /* one die more only when it brings clearly more than the risk it adds */
@@ -5808,7 +5836,8 @@ function aiDispel({o,v,tot,tri}){
   let V=Array(D+1).fill(0);for(const[w,t]of F.slice(0,Math.ceil(P.mg.pool/3)))V=V.map((_,d)=>{let b=0;for(let k=0;k<=d;k++)b=Math.max(b,V[d-k]+(k?w*(window.DV||.25)*E.dispelChance(t,k):0));return b});
   let n=0,b=V[D];for(let k=1;k<=D;k++){const x=g*ok(k)+V[D-k];if(ok(k)>=.12&&x>b+.5){b=x;n=k}}return n;
 }
-function aiShots(s){const T=picks(1-s);return alive(s).flatMap(u=>guns_(u).flatMap(g=>T.map(v=>shootOpt(u,g,v)).filter(Boolean))).map(o=>({...o,ev:shootEV(o)/B_(o.v).max*(B_(o.v).pts+(B_(o.v).sc?60:0))+shootEV(o)*2})).map((o,i,A)=>{const m={};for(const z of A)if(z.u===o.u&&hostOf(z.v)===hostOf(o.v))m[z.g.n]=Math.max(m[z.g.n]||0,z.ev);return{...o,tot:Object.values(m).reduce((a,b)=>a+b,0)}}).sort((a,b)=>b.tot-a.tot||b.ev-a.ev)}
+function aiShots(s){return asS(s,()=>aiShots_(s))}
+function aiShots_(s){const T=picks(1-s);return alive(s).flatMap(u=>guns_(u).flatMap(g=>T.map(v=>shootOpt(u,g,v)).filter(Boolean))).map(o=>({...o,ev:shootEV(o)/B_(o.v).max*(B_(o.v).pts+(B_(o.v).sc?60:0)+objV(o.v))+shootEV(o)*2})).map((o,i,A)=>{const m={};for(const z of A)if(z.u===o.u&&hostOf(z.v)===hostOf(o.v))m[z.g.n]=Math.max(m[z.g.n]||0,z.ev);return{...o,tot:Object.values(m).reduce((a,b)=>a+b,0)}}).sort((a,b)=>b.tot-a.tot||b.ev-a.ev)}
 function runVal(u,h){/* is running on a good idea? */
   const q=bx(u,{x:u.x,y:u.y,a:h}),[dx,dy]=uv(h),hit=runInto({...q},alive(1-u.s).filter(v=>!v.sh&&!u.eng.some(e=>e.id===v.id)).map(v=>({...bx(v),v})),TB());
   if(hit.k==='unit'&&hit.s<=8){const z=sim(u,hit.u.v,'a','front',arcOf(q,hit.u).arc);return worth(u,hit.u.v,z)>0}
@@ -5823,7 +5852,8 @@ function aiAims(d){const{u,v,L,A,M,S,T}=d,W=(x,c)=>E.expect(1,E.profile(x,{...x.
   for(const[c,k]of M||[]){const x=S.extras[(S.nx||0)+k];if(!x)continue;let b=[null,W(x,T)/Math.max(1,v.hp)*B_(v).pts*1.1];T.chars.forEach((t,i)=>{if(t.behind||d.ok&&!(d.ok[c.id]||[]).includes(t.id))return;const g=Math.min(1,W(x,t.s)/t.hp)*B_(A[i]).pts*(rf===A[i].id?1.25:1);if(g>b[1])b=[A[i].id,g]});ch[c.id]=b[0]}return{rf,ch}}
 /* a character on foot costs a fast unit its Swiftstride and speed: look elsewhere first */
 const sitOn=(s,L)=>L.map(h=>[h,ptsU(h)-(R_(h).swift||R_(h).cha>4?1e4:0)]).sort((a,b)=>b[1]-a[1]).map(z=>z[0])[0];
-async function aiChoose(s,k,d){
+async function aiChoose(s,k,d){return asS(s,()=>aiChoose_(s,k,d))}
+function aiChoose_(s,k,d){
   if(k==='react')return aiReact(d);
   if(k==='redirect'){const b=d.alt.map(o=>({o,g:o.p*chv(o).g})).sort((a,b)=>b.g-a.g)[0];return b.g>10?b.o:null}
   if(k==='dispel')return aiDispel(d);
@@ -5915,10 +5945,16 @@ function feats(s){
   return[d/1000,Math.sign(d)*k/3,dm/1000,sh/1000,Math.sign(pq),cl(pq,3)/3,ss,Math.min(3,E_(s)/300),Math.min(3,E_(o)/300),G[0]/50,G[1]/50,al/2000,en/400,mk(s)-mk(o),sc/3,gn/1000,wz/1000]}
 /* learned from training matches: what a table like this one was worth in the end, in Battle Points from -10 to 10. VNET: [means, spreads, layer 1, bias 1, layer 2, bias 2] */
 const VNET=[[-0.152,-0.143,0.002,-0.127,-0.035,-0.02,-0.058,1.055,1.565,1.043,1.058,-0.043,-0.03,-0.02,-0.038,-0.025,-0.02,0.62,1.0,-0.098,-0.091,-0.023,-0.014,0.568,0.601,0.182,0.135,0.158,0.163,0.196,0.167],[0.985,0.895,0.382,0.319,0.702,0.41,0.598,1.043,1.106,0.608,0.593,0.421,0.439,0.393,0.617,0.742,0.843,0.266,1.0,0.827,0.736,0.561,0.346,0.357,0.381,0.386,0.341,0.364,0.369,0.397,0.373],[[0.154,0.018,-0.005,0.029,-0.001,0.03,0.267,0.031,-0.124,-0.076,0.016,0.073,-0.06,0.03,-0.079,-0.054,-0.014,0.035,-0.0,-0.046,-0.171,0.136,0.063,0.084,0.005,-0.016,-0.098,0.041,0.058,-0.003,-0.06],[0.189,0.021,-0.1,-0.093,-0.039,-0.076,0.027,0.083,-0.056,-0.217,0.088,0.086,0.124,-0.023,-0.167,0.159,0.274,0.112,0.0,0.051,-0.131,0.049,0.018,0.018,0.104,-0.091,0.04,0.004,0.067,-0.024,-0.051],[-0.167,-0.081,0.006,0.011,0.08,-0.013,0.032,-0.003,-0.073,0.143,-0.017,-0.154,-0.002,-0.029,-0.272,0.362,-0.024,0.221,0.0,0.009,0.122,-0.068,-0.081,0.076,0.07,-0.287,-0.022,0.17,0.089,0.059,0.078],[-0.142,-0.017,0.005,0.043,-0.142,-0.114,0.095,-0.035,0.089,-0.04,-0.028,-0.082,-0.102,0.018,-0.108,-0.121,0.035,-0.013,-0.0,0.034,0.111,-0.199,-0.129,-0.033,0.066,0.041,0.066,0.219,0.067,-0.002,-0.353],[0.154,0.029,-0.01,0.054,-0.081,-0.035,-0.006,0.078,-0.002,0.1,-0.073,0.087,0.278,-0.01,-0.094,0.166,-0.258,0.023,0.0,0.058,-0.025,-0.092,-0.04,0.143,-0.066,-0.07,-0.057,0.005,0.049,0.144,-0.083],[0.046,0.024,-0.005,-0.02,0.002,0.03,0.053,0.01,-0.015,0.014,0.017,0.042,-0.014,0.02,-0.002,0.006,-0.018,0.011,0.0,0.01,-0.017,0.023,0.029,0.007,-0.01,-0.021,0.015,0.01,0.035,-0.003,-0.038],[0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.001,-0.0,0.001,0.0,0.0,-0.0,-0.0,0.0,0.001,-0.0,-0.001,0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.001,0.001,0.0,-0.001,0.0],[0.106,0.034,0.004,-0.071,-0.081,-0.024,0.066,0.081,0.096,0.101,0.237,0.108,0.046,0.022,-0.094,0.209,0.144,-0.114,-0.0,0.036,-0.015,-0.049,-0.008,0.081,0.053,0.025,0.003,0.031,-0.104,-0.018,0.1],[-0.091,-0.049,-0.016,-0.029,0.003,-0.034,-0.051,-0.002,0.02,0.01,-0.038,-0.037,-0.015,-0.006,-0.004,0.036,-0.013,0.027,0.0,-0.013,0.016,-0.051,-0.001,-0.001,0.015,0.016,-0.052,0.017,-0.049,-0.02,0.016],[-0.112,-0.03,-0.095,-0.077,-0.076,-0.179,0.12,-0.026,0.004,0.043,0.033,-0.145,-0.049,0.002,-0.186,0.174,-0.011,0.036,-0.0,-0.018,0.102,-0.142,-0.168,0.003,-0.058,0.059,-0.002,-0.321,0.066,0.075,0.091],[-0.157,-0.044,0.035,-0.075,0.042,0.01,-0.15,-0.021,0.04,0.028,-0.006,-0.095,0.01,0.046,0.055,0.065,-0.002,-0.032,0.0,0.009,0.114,-0.071,-0.006,-0.073,0.036,0.039,0.015,-0.027,-0.055,-0.055,0.009],[0.263,0.102,-0.021,-0.048,-0.076,-0.047,-0.051,0.141,-0.122,-0.032,0.045,0.188,-0.139,-0.001,-0.01,0.051,-0.395,0.011,-0.0,0.152,0.048,-0.144,-0.117,0.034,-0.096,0.001,0.047,-0.01,-0.018,-0.051,0.027]],[-0.093,-0.026,-0.101,-0.1,0.192,-0.029,-0.003,0.087,0.065,-0.163,0.059,-0.044],[0.263,0.348,-0.368,-0.27,0.238,0.039,-0.0,0.169,-0.078,-0.311,-0.185,0.27],-0.057];
+/* the Primary as it will stand at the end when nobody moves any more: the rounds still to come go to whoever holds the places now */
+function holdV(s){
+  if(![1,3,4,5].includes(P.prim)||P.over)return 0;const h=holdNow(),[a,b]=P.cnt,g=x=>3*Math.tanh(x/1.1);let c=(a-b),d=c;
+  if(P.prim===5){if(!P.skull||!h)return 0;d=h[0]-h[1];return(s?-1:1)*g(d)*.0}
+  if(!h||h[0]===h[1])return 0;const left=6-Math.max(3,P.turn)+1;d+=Math.sign(h[0]-h[1])*Math.min(left,3)*.45;return(s?-1:1)*(g(d)-g(c))}
+let CHT=null;/* every charge weighed in a trial, for the plans of the hard bot */
 const vIn=(s,x)=>{const T=Math.min(6,P.turn)/6;return[...x,T,P.act===s?1:-1,...x.slice(0,2).map(v=>v*T),x[4]*T,x[5]*T,x[9]*T,x[10]*T,...[0,1,2,3,4,5].map(k=>P.prim===k?1:0)]};
 function valNet(s){
   if(P.over)return(finalScore().bp-10)*(s?-1:1);if(!VNET)return tblVal(s);
-  const[M,D,A,a,B,b]=VNET,x=vIn(s,feats(s)).map((v,i)=>(v-M[i])/D[i]);let y=b;for(let j=0;j<A.length;j++){let z=a[j];const r=A[j];for(let i=0;i<x.length;i++)z+=r[i]*x[i];y+=B[j]*Math.tanh(z)}return 10*Math.tanh(y)}
+  const[M,D,A,a,B,b]=VNET,x=vIn(s,feats(s)).map((v,i)=>(v-M[i])/D[i]);let y=b;for(let j=0;j<A.length;j++){let z=a[j];const r=A[j];for(let i=0;i<x.length;i++)z+=r[i]*x[i];y+=B[j]*Math.tanh(z)}const hv=AW(s).hv;return 10*Math.tanh(y)+(hv?hv*holdV(s):0)}
 /* one trial: f plays on a copy of the match; everything global is put back afterwards, before anybody else gets a turn */
 async function trial(st,seed,f){
   const o={P,ROS,REC,say,choose,pause,AIPLAN,FASTAI,rnd:Math.random,err:console.error},L0=ROS;
@@ -5931,7 +5967,7 @@ async function tryPlans(st,s,kind,VV,br){/* br: a breath for the screen between 
   const L=[],seen=new Set();let n=0;
   for(const v of VV||(kind==='ch'?CVAR:PVAR)){if(br&&await br())break;const p=await trial(st,1000+n++,()=>withW(v,s,async()=>{const A={s,t:P.turn};
       if(kind==='ch')A.ch=v.none?[]:aiCharges(s).map(o=>({u:o.u.id,v:o.v.id,out:o.out?o.out.id:null,ev:o.ev,af:o.p*(o.af||0)}));
-      else{A.mv={};AIPLAN={s,t:P.turn,rec:A.mv,hold:v.hold};await actors[1].move(s)}return A}));
+      else{A.mv={};AIPLAN={s,t:P.turn,rec:A.mv,hold:v.hold};if(AW(s).mu&&!L.length)A.alt=AIPLAN.alt={};await actors[1].move(s)}return A}));
     const add=(q,k)=>{if(!seen.has(k)){seen.add(k);L.push(q)}};
     if(kind==='ch'){const key=c=>c.map(o=>`${o.u}>${o.v}${o.out??''}`).sort().join();add(p,key(p.ch));if(!n||n===1)for(let i=0;i<p.ch.length&&p.ch.length>1&&i<4;i++){const c=p.ch.filter((_,j)=>j!==i);add({...p,ch:c},key(c))}}
     else add(p,Object.entries(p.mv).map(([i,m])=>i+(m?`:${Math.round(m.x)},${Math.round(m.y)},${Math.round(m.a/15)}`:'')).join('|'))}
@@ -5952,22 +5988,54 @@ const PVH=[{},{dg:1.8,ch:.6},{dg:.5,ch:1.6},{g1:2,g2:2,g3:2,b1:2,b2:1.6,b3:1.5},
 const relW=v=>Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k in AIH&&k!=='min'?AIH[k]*x:x]));
 /* the points a plan leaves open: a flank or rear that can be charged, a unit that would break when charged, the place where a charge ends */
 const riskP=(st,s,p,ch)=>ch?-p.ch.reduce((a,o)=>a+Math.min(0,o.af||0),0):trial(st,3,()=>{for(const i in p.mv){const m=p.mv[i],u=U_(+i);if(m&&u)Object.assign(u,{x:m.x,y:m.y,a:m.a})}const F=foesOf(s);return alive(s).reduce((r,u)=>{if(u.eng.length||rm_(u))return r;const X={};threat(u,bx(u),F,undefined,X);return r+ptsU(u)*(.5*(X.fl||0)+(X.br||0))},0)});
+/* ---------- helpers: the trial games also run beside the page, on the other cores of the phone. Each helper loads this page's own code with an empty screen; where that is not possible everything runs here as before ---------- */
+let WKS=null;
+const WK0=`const NOP_=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:typeof k==='symbol'?undefined:k==='length'?0:k==='then'?undefined:/^(value|textContent|innerHTML|className|id|tagName|data)$/.test(k)?'':NOP_,set:()=>true,apply:()=>NOP_,construct:()=>NOP_,has:()=>true,deleteProperty:()=>true});
+self.window=self;self.document=NOP_;self.localStorage={getItem:()=>null,setItem(){},removeItem(){}};self.matchMedia=()=>NOP_;self.IS_WK=1;for(const k of['MutationObserver','ResizeObserver','IntersectionObserver','Image','Audio','AudioContext','HTMLElement','Element'])if(!(k in self))self[k]=NOP_;
+self.innerWidth=400;self.innerHeight=800;self.scrollY=0;self.scrollTo=self.scrollBy=self.dispatchEvent=()=>{};const sT_=self.setTimeout,sI_=self.setInterval,aE_=self.addEventListener;self.setTimeout=()=>0;self.setInterval=()=>0;self.addEventListener=()=>{};self.fetch=()=>new Promise(()=>{});self.requestAnimationFrame=()=>0;\n`,
+WK1=`\n;self.setTimeout=sT_;self.setInterval=sI_;let wkS=null,wkQ=Promise.resolve();self.onmessage=e=>{const m=e.data;if(m.st){wkS=m;return}wkQ=wkQ.then(async()=>{let v=null,er=null;if(wkS&&wkS.id===m.id)try{ROS=[wkS.R[0],wkS.R[1]];ROS.army=wkS.ra;ROS.has=wkS.rh;ROS.aur=null;P=JSON.parse(wkS.st);if(wkS.fr){wkS.fr=0;SC_.clear();SIM.clear();RC.clear();SMC.clear();CEL.clear()}v=await trialV(wkS.st,wkS.s,m.p,m.k,wkS.lim)}catch(x){er=String(x&&x.stack||x).slice(0,300)}postMessage({id:m.id,j:m.j,v,er})})};postMessage({ok:1});`;
+function wkOpen(){
+  if(WKS||window.IS_WK||window.NOWK)return;WKS=[];try{const n=Math.min(navigator.deviceMemory&&navigator.deviceMemory<=4?2:3,(navigator.hardwareConcurrency||2)-1);if(n<1||!window.Worker)return;
+    const u=URL.createObjectURL(new Blob([WK0,[...document.scripts].filter(x=>!x.src&&(!x.type||x.type==='text/javascript')).map(x=>x.textContent).join('\n;\n'),WK1],{type:'text/javascript'}));let up=0;
+    for(let i=0;i<n;i++){const w=new Worker(u);w.onerror=e=>{w.dead=1;WKS=WKS.filter(z=>z!==w);if(w.fail)w.fail();console.warn('helper',e.message,e.lineno,e.colno);e.preventDefault&&e.preventDefault()};w.onmessage=e=>{if(e.data.ok){w.ok=1;if(++up===n)URL.revokeObjectURL(u);return}if(w.done)w.done(e.data)};WKS.push(w)}}catch(e){WKS=[]}}
+/* nobody has thought for a while: give the memory back; the next time they load again */
+let WKT=0;function wkShut(){if(!WKS)return;for(const w of WKS)if(w.done){clearTimeout(WKT);WKT=setTimeout(wkShut,6e4);return}for(const w of WKS)w.terminate();if(WKS.length)WKS=null}
+/* what one trial of plan p is worth for side s */
+const trialV=(st,s,p,k,lim)=>trial(st,k*7919+13,async()=>{FASTAI=AW(s).fa?2:1;AIPLAN=p;P.lim=lim;await playOn();return valNet(s)});
 async function thinkH(s,kind,ms,tick,stop){
   const t0=performance.now(),g0=PU.gen,st=JSON.stringify({...P,hw:[1,1]}),lim=P.turn*2+P.half+2,cap=window.THN||1e9,ch=kind==='ch',J=JSON.stringify;
-  const L0=await tryPlans(st,s,kind,ch?CVH:PVH.map(relW),tick&&(()=>new Promise(r=>setTimeout(()=>r(g0!==PU.gen),0)))),L=[...L0],seen=new Set(L.map(p=>J(ch?p.ch:p.mv)));let n=0;if(!L.length||g0!==PU.gen)return null;if(L.length<2&&ch)return L[0];
-  const RK=AW(s).rk,one=async p=>{if(RK&&p.rk===undefined)p.rk=RK*await riskP(st,s,p,ch);const k=p.n,v=await trial(st,k*7919+13,async()=>{FASTAI=1;AIPLAN=p;P.lim=lim;await playOn();return valNet(s)});p.v.push(v);p.n++;p.sum+=v;n++;if(tick){tick(Math.min(1,(performance.now()-t0)/ms));await new Promise(r=>setTimeout(r,0))}};
+  const L0=await tryPlans(st,s,kind,ch?CVH:PVH.map(relW),tick&&(()=>new Promise(r=>setTimeout(()=>r(g0!==PU.gen),0)))),L=[...L0],seen=new Set(L.map(p=>J(ch?p.ch:p.mv)));let n=0;if(!L.length||g0!==PU.gen)return null;if(L.length<2&&ch&&!AW(s).cp)return L[0];
+  if(ch&&AW(s).cp){/* the usual plan with one more charge, or with another target */
+    const b=L0[0],all=[];await trial(st,1000,async()=>{CHT=all;try{aiCharges(s)}finally{CHT=null}});const id=o=>({u:o.u.id,v:o.v.id,out:o.out?o.out.id:null,ev:o.ev,af:o.p*(o.af||0)}),n1=new Map();let k=0;
+    for(const o of all){if(k>=8)break;const q=id(o),m=n1.get(q.u)||0;if(o.p<.25||m>1||b.ch.some(c=>c.u===q.u&&c.v===q.v)||b.ch.filter(c=>c.v===q.v&&c.u!==q.u).length>1)continue;const c=[...b.ch.filter(c=>c.u!==q.u),q],j=J(c);if(seen.has(j))continue;seen.add(j);n1.set(q.u,m+1);k++;L.push({...b,ch:c})}
+    if(L.length<2)return L[0]}
+  const LIM=AW(s).ee&&P.turn>=AW(s).ee?99:lim,RK=AW(s).rk,one=async p=>{if(RK&&p.rk===undefined)p.rk=RK*await riskP(st,s,p,ch);const k=p.n,v=await trialV(st,s,p,k,LIM);p.v.push(v);p.n++;p.sum+=v;n++;if(tick){tick(Math.min(1,(performance.now()-t0)/ms));await new Promise(r=>setTimeout(r,0))}};
   const live=()=>n<cap&&performance.now()-t0<ms&&!(stop&&stop())&&g0===PU.gen,init=p=>Object.assign(p,{n:0,sum:0,v:[],rk:undefined});L.forEach(init);
-  const KP=2.5;let av=0;const sc=p=>(p.sum+KP*(av+(p===L0[0]?.25:0)))/(p.n+KP)-(p.rk||0),rank=()=>{av=L.reduce((a,p)=>a+p.sum,0)/Math.max(1,L.reduce((a,p)=>a+p.n,0));return[...L].sort((a,b)=>sc(b)-sc(a))};
+  const KP=AW(s).kp?ch?5:20:2.5;/* how many average tries every plan starts with: one trial swings by about 2.3 Battle Points, good and bad plans differ by about 1 (charges) or 0.4 (moves) */let av=0;const sc=p=>(p.sum+KP*(av+(p===L0[0]?.25:0)))/(p.n+KP)-(p.rk||0),rank=()=>{av=L.reduce((a,p)=>a+p.sum,0)/Math.max(1,L.reduce((a,p)=>a+p.n,0));return[...L].sort((a,b)=>sc(b)-sc(a))};
+  /* with helpers: every free helper gets the plan that deserves the next try; tries that are still running count as average ones */
+  const WS=tick&&WKS?WKS.filter(w=>w.ok):[];
+  if(WS.length){const id=Math.random();let job=0,ok=0;const mix=r=>{if(ch)return null;const R=rank().filter(p=>p.n),b=R[0];if(!b||R.length<2||L.length>=60)return null;const q=R[1+r%Math.min(4,R.length-1)],D=Object.keys(b.mv).filter(i=>i in q.mv&&J(b.mv[i])!==J(q.mv[i]));if(!D.length)return null;const rg_=rng_(r*31+7),k=D.length>3&&rg_()<.5?Math.ceil(D.length/2):1,mv={...b.mv};for(let i=0;i<k;i++){const d=D.splice(rg_()*D.length|0,1)[0];mv[d]=q.mv[d]}const c=J(mv);if(seen.has(c))return null;seen.add(c);const p=init({...b,mv,mix:1,L:undefined});L.push(p);return p};
+    let r=0;L.forEach(p=>p.w=0);const next=()=>{const m=Math.min(...L.map(p=>p.n+p.w));if(m<2)return L.find(p=>p.n+p.w===m);if(++r%6===0){const p=mix(r/6);if(p){p.w=0;return p}}rank();const N=Math.log(n+1);let b=null,x=-1e9;for(const p of L){const t=p.n+p.w;if(t>=200)continue;const v=sc(p)+2.2*Math.sqrt(N/(t+1));if(v>x){x=v;b=p}}return b};
+    if(RK)for(const p of L)p.rk=RK*await riskP(st,s,p,ch);
+    const R={id,st,s,lim:LIM,R:[ROS[0].slice(),ROS[1].slice()],ra:ROS.army,rh:ROS.has,fr:1};
+    await Promise.all(WS.map(w=>new Promise(res=>{let F=new Map();const end=()=>{w.done=w.fail=null;clearTimeout(tm);for(const p of F.values())p.w--;F.clear();res()},tm=setTimeout(end,Math.max(0,ms-(performance.now()-t0))+1500),
+      push=()=>{while(F.size<2&&live()){const p=next();if(!p)break;p.w++;const j=++job,k=p.n+p.w-1;F.set(j,p);w.postMessage({id,j,k,p:{s:p.s,t:p.t,ch:p.ch,mv:p.mv,hold:p.hold}})}if(!F.size)end()};
+      w.fail=end;w.done=d=>{if(d.id!==id||!F.has(d.j))return;const p=F.get(d.j);F.delete(d.j);p.w--;if(d.er||typeof d.v!=='number'){w.ok=0;console.warn('helper',d.er);return end()}p.v.push(d.v);p.n++;p.sum+=d.v;n++;ok++;tick(Math.min(1,(performance.now()-t0)/ms));if(!live())return end();push()};
+      try{w.postMessage(R);push()}catch(e){w.ok=0;end()}})));
+    if(RK)for(const p of L)if(p.mix&&p.rk===undefined&&p.n)p.rk=RK*await riskP(st,s,p,ch);
+    if(ok>=L0.length){const b=rank().filter(p=>p.n)[0];b.tries=n;b.wk=WS.length;b.L=L;return b}}
   for(const p of L){if(n&&!live())break;await one(p)}
   for(const p of L){if(!live())break;await one(p)}
   /* the best gets more tries; now and then one unit of the best plan does what it does in another good plan */
   for(let r=0;live();r++){const R=rank(),b=R[0];
     if(!ch&&r%3===0&&R.length>1&&L.length<40){const q=R[1+r/3%Math.min(4,R.length-1)|0],D=Object.keys(b.mv).filter(i=>i in q.mv&&J(b.mv[i])!==J(q.mv[i]));if(D.length){const rg_=rng_(r*31+7),k=D.length>3&&rg_()<.5?Math.ceil(D.length/2):1,mv={...b.mv};for(let i=0;i<k;i++){const d=D.splice(rg_()*D.length|0,1)[0];mv[d]=q.mv[d]}const c=J(mv);if(!seen.has(c)){seen.add(c);const p=init({...b,mv,mix:1});L.push(p);for(let i=0;i<2&&live();i++)await one(p);continue}}}
+    /* or one unit goes to another good place of its own */
+    if(!ch&&AW(s).mu&&r%3===1&&L.length<60&&L0[0].alt){const rg_=rng_(r*17+3),I=Object.keys(L0[0].alt).filter(i=>L0[0].alt[i].length&&i in b.mv);if(I.length){const i=I[rg_()*I.length|0],A_=L0[0].alt[i],mv={...b.mv,[i]:A_[rg_()*A_.length|0]},c=J(mv);if(!seen.has(c)){seen.add(c);const p=init({...b,mv,mix:1});L.push(p);for(let i=0;i<2&&live();i++)await one(p);continue}}}
     /* upper bound: good so far, or not yet tried enough */
     const N=Math.log(n+1),u=[...L].filter(p=>p.n<60).sort((a,b)=>sc(b)+2.2*Math.sqrt(N/(b.n+1))-sc(a)-2.2*Math.sqrt(N/(a.n+1)))[0];if(!u)break;await one(u)}
   const b=rank()[0];b.tries=n;b.L=L;return b}
 /* a planned step, when it can still be done */
-function planMv(u){const A=AIPLAN;if(A.rec){const b=A.hold?null:aiMoveOne(u);A.rec[u.id]=b&&b.k!=='none'?{x:b.p.x,y:b.p.y,a:b.p.a,fl:b.p.fl,k:b.k}:null;return b}
+function planMv(u){const A=AIPLAN;if(A.rec){const b=A.hold?null:aiMoveOne(u);if(A.alt&&b&&b.alt)A.alt[u.id]=b.alt;A.rec[u.id]=b&&b.k!=='none'?{x:b.p.x,y:b.p.y,a:b.p.a,fl:b.p.fl,k:b.k}:null;return b}
   if(!A.mv||!(u.id in A.mv))return aiMoveOne(u);const p=A.mv[u.id];if(!p)return null;const m=reach(u,p);return m&&m.k!=='none'?{p,k:m.k,c:m.c,m,v:0,top:[]}:aiMoveOne(u)}
 const planOn=(s,k)=>AIPLAN&&AIPLAN.s===s&&AIPLAN.t===P.turn&&(k==='ch'?AIPLAN.ch:AIPLAN.mv||AIPLAN.rec);
 /* charges by plan, with today's numbers */
@@ -5977,7 +6045,11 @@ const BOTL=[(EN?"Let the bot declare charges":'Charge’ları bot ilan etsin'),(
 /* the opponent thinks as well when the hard bot is on */
 const HARD=()=>!!store.get('t9a-hard',0);
 async function thinkUI(kind,ms,s=0){
+  if(hrd_(s))wkOpen();clearTimeout(WKT);WKT=setTimeout(wkShut,24e4);
   const g=PU.gen,bar=p=>{const e=document.getElementById('thk');if(e)e.style.width=Math.round(p*100)+'%'};PU.thx=0;if(s&&PU.skp===pk())ms=Math.min(ms,1500);PU.ev={t:(EN?"The bot is thinking":'Bot düşünüyor'),x:`${s?(EN?"The opponent plays its plans through in trial games, with your answer, and picks the best one.":'Rakibin planlarını senin cevabınla birlikte deneme maçlarında oynuyor; en iyisini seçecek.'):(EN?"It plays a few plans through in trial games, with the opponent’s answer, and picks the best one.":'Birkaç planı, rakibin cevabıyla birlikte deneme maçlarında oynuyor; en iyisini seçecek.')}<div class="mvb" style="margin:12px 0"><i id="thk" style="width:2%"></i></div>${B('thx',(EN?"Do not wait, play":'Bekleme, oyna'))}`,ids:[],brk:1,c:s?'foe':'me'};playDraw();await new Promise(r=>setTimeout(r,40));
+  /* the first time the helpers need a moment to load */
+  if(hrd_(s))for(let i=0;i<30&&WKS&&WKS.length&&!WKS.some(w=>w.ok)&&g===PU.gen&&!PU.thx;i++)await new Promise(r=>setTimeout(r,50));
+  if(g!==PU.gen)return never();
   let A=null;try{A=await think(s,kind,ms,bar,()=>PU.thx||g!==PU.gen)}catch(e){console.error(e)}if(g!==PU.gen)return never();PU.ev=null;if(s)P.hard=1;return A}
 /* what side s has in mind for this phase: in the test bench, or as the hard opponent */
 async function thinkOn(s,kind,ms){if(P.trial)return;if(s===1)AIPLAN=null;/* never the plan of an earlier match */if(window.THINK&&THINK[s])AIPLAN=await think(s,kind,THINK[s]);else if(s===1&&!P.auto&&HARD())AIPLAN=await thinkUI(kind,ms,1)}
@@ -6769,6 +6841,7 @@ async function act(f){if(PU.busy)return;PU.busy=true;const g=PU.gen;try{await f(
 function runGame(){if(PU.run||!P||PU.hm||P.stage!=='play'||P.over)return;PU.run=true;const g=PU.gen;playOn().then(()=>{if(g!==PU.gen)return;PU.run=false;P.stage='end';PU.ev=null;PU.top=1;psave();playDraw();scrollTo(0,0)}).catch(e=>{console.error(e);PU.err=e.message;PU.run=false;playDraw()})}
 /* ---------- before the first turn ---------- */
 function newPlay(){
+  if(HARD())setTimeout(()=>{if(P&&!P.auto)wkOpen()},800);
   const la=myRaw(),lb=foeRaw();buildRoster([],la,lb);const h=PU.home,pick=(v,n)=>v<0?rnd(0,n-1):v,m=pick(h.m,16);
   P={ver:3,la,lb,lid:(actL()||{}).id,sum:[],opp:oppId,on:sel_name(),stage:'setup',m,dz:[h.t<0,h.p<0],t:pick(h.t,6),prim:pick(h.p,6),s3:shuffle([0,1,2,3,4,5]).slice(0,3).sort(),flip:0,v:rnd(0,1),sp:[0,2],ter:mkTer(m,0),U:ROS.flatMap((l,s)=>l.map((_,r)=>newU(s,r))),turn:1,half:0,ph:0,first:0,act:0,sec:[-1,-1],mk:[[],[]],prove:[],log:[],led:[],flux:[[...FLUX],[...FLUX]],store:[0,0],cnt:[0,0],fx:[],clue:[],lost:[],dcn:[[0,0,0,0,0,0],[0,0,0,0,0,0]],save:psave};
   seatAll();offBoard();asgAll();P.U.filter(u=>u.s&&!inn(u)).forEach(aiSeats);hideAll(1);pickGrudge();P.clue=P.ter.map((t,i)=>({i,k:t.k})).filter(t=>!'BK'.includes(t.k)).map(t=>({i:t.i}));PU.mm=PU.rul=null;PU.gen++;PU.run=PU.busy=false;PU.ev=PU.pr=PU.sel=PU.gh=PU.info=null;PU.ls='';psave();
@@ -7637,6 +7710,7 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+[81,27,'07:14',[['Zor bot düşünürken ekran artık takılmıyor; aynı sürede daha çok plan deniyor.','The screen stays smooth while the hard bot thinks, and it tries more plans in the same time.'],['Zor bot Primary yerlerini birlikleri arasında paylaşıyor ve Secondary hedefin olan birliklerini korumaya çalışıyor. Normal bot aynı.','The hard bot shares out the places of the Primary among its units and tries to protect the units you need for your Secondary. The normal bot is unchanged.']]],
 [80,27,'00:33',[['Birlikler arası mesafe çizgisindeki sayılar daha küçük ve ince.','The numbers on the distance lines between units are smaller and thinner.'],['Seçili birliğin önündeki Front, 6″, 12″ ve 18″ yazıları kalktı; halkalar duruyor.','The Front, 6″, 12″ and 18″ labels ahead of the chosen unit are gone; the rings stay.']]],
 [79,26,'23:42',[['Neler değişti? sayfasında 78. sürümün eksik iki satırı artık görünüyor.','What changed? now shows the two missing lines of version 78.']]],
 [78,26,'20:36',[['Ark, inç ve mesafe çizgileri artık yarı yarıya daha soluk. Ne kadar görüneceklerini ☰ menüsündeki Çizgi opaklığı ayarından seçebilirsin.','The arc, inch and distance lines are now half as strong. Set how clearly they show with Line opacity in the ☰ menu.'],['Arklar yeni görünümde: Front, Flank ve Rear alanları hafif boyalı, inç halkaları gri, her 6″ yazılı. Birlikler arası mesafe çizginin üstünde, çizgiyle aynı yönde yazıyor.','The arcs have a new look: Front, Flank and Rear are lightly shaded, the inch rings are grey and every 6″ is numbered. The distance between units is written along its line.'],['Rakiplere giden çizgilerin üstündeki mesafe artık kutusuz: çizginin renginde ve çizgiyle aynı yönde yazılıyor.','The distance on the lines to enemies has lost its box: it is written along the line, in its colour.']]],
@@ -7984,7 +8058,7 @@ ${S&&S.stage!=='end'?`${EN?"<div class=\"card cont\"><h3>You have an unfinished 
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'27 December 00:36':'27 Aralık 00:36',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'27 December 07:10':'27 Aralık 07:10',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
