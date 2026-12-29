@@ -352,7 +352,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='6374eb5e66';
+<script>const APPV='2d8117c135';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -8432,10 +8432,12 @@ function anDraw(box,cam,now){
 addEventListener('pointerdown',e=>{if(AN.run.size&&e.target.closest&&e.target.closest('#pbox'))anEnd()},true);
 /* ================= what a spell, a volley and a round of combat look like. Only pictures: the dice are thrown by the match, these are drawn on a canvas above the table (#pfx) =================
    Everything is drawn in inches with the top of the screen up, also when the table is turned. A picture is a function that draws one moment; K runs from 0 to 1. The match waits until the hit (a part of the time), a touch ends it at once. */
-const{FXC,SPA,GNA,fxOn,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0}=(()=>{
+const{FXC,SPA,GNA,fxOn,fxSnd,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0}=(()=>{
 const FXC={L:[],cv:null,raf:0,sp:new Map(),pc:new Map()};
 let g_,K,A_,T_,Z,t_,N_,px_,O_;/* canvas, moment, from, to, size of a symbol, seconds, how much detail, pixels per inch, options */
-const fxOn=()=>!!(anV()&&P&&P.stage==='play'&&!P.auto&&!P.trial&&PU.full&&!PU.hm&&PU.skp!==pk()&&!document.hidden&&$('#pbd'));
+/* fxOk: somebody is watching this match; fxOn: and wants to see the pictures. The sound (fxsnd.js) goes with fxOk alone, so it is there with the pictures off as well */
+const fxOk=()=>!!(P&&P.stage==='play'&&!P.auto&&!P.trial&&PU.full&&!PU.hm&&PU.skp!==pk()&&!document.hidden&&$('#pbd')),fxOn=()=>!!(anV()&&fxOk()),fxQ=()=>(anV()===1?.65:1)*(PU.fast===1?.6:1);
+const fxSnd=(k,n,o={})=>{try{if(fxOk())SND.fx(k,n,(o.ms||1500)*fxQ(),o.hit||.5,o)}catch(e){console.error('fxsnd',e)}};
 /* a place in the upright picture */
 function fxAt(p){const c=cR()*RAD,C=Math.cos(c),S=Math.sin(c),w=p.o?p.o.w:p.w||1.4,d=p.o?p.o.d:p.d||1.4,a=((p.a||0)+cR())*RAD,ca=Math.cos(a),sa=Math.sin(a);return{x:p.x*C-p.y*S,y:p.x*S+p.y*C,w,d,ca,sa,hx:(Math.abs(ca)*w+Math.abs(sa)*d)/2,hy:(Math.abs(sa)*w+Math.abs(ca)*d)/2,R:Math.max(1.6,Math.min(6.5,Math.hypot(w,d)/2))}}
 function fxGo(fn,A,T,o={}){if(!fxOn())return Promise.resolve();const q=(anV()===1?.65:1)*(PU.fast===1?.6:1),e={fn,A:fxAt(A),T:fxAt(T),o,ms:(o.ms||1500)*q,t0:performance.now(),n:anV()===1?.45:1};FXC.L.push(e);if(!FXC.raf)FXC.raf=requestAnimationFrame(fxTick);
@@ -8446,7 +8448,7 @@ function fxDraw(now){const box=$('#pbox'),sv=$('#pbd');let c=FXC.cv;if(!c){c=FXC
   const R=sv.getBoundingClientRect(),D=Math.min(2,devicePixelRatio||1),W=Math.round(R.width*D),H=Math.round(R.height*D);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
   const g=g_=c.getContext('2d'),M=$('#pcam').getScreenCTM();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);if(!M)return;px_=Math.hypot(M.a,M.b);
   for(const e of FXC.L){K=Math.max(0,Math.min(1,(now-e.t0)/e.ms));A_=e.A;T_=e.T;O_=e.o;N_=e.n;t_=(now-e.t0)/1000;Z=Math.max(1.5,Math.min(5,Math.max(T_.R*.62,17/px_)));g.setTransform(M.a*D,M.b*D,M.c*D,M.d*D,(M.e-R.left)*D,(M.f-R.top)*D);g.rotate(-cR()*RAD);g.lineCap=g.lineJoin='round';g.globalAlpha=1;g.globalCompositeOperation='source-over';e.fn()}}
-addEventListener('pointerdown',()=>{if(FXC.L.length)fxEnd()},true);
+addEventListener('pointerdown',()=>{if(FXC.L.length){fxEnd();SND.cut()}},true);
 /* ---- tools ---- */
 const rn=i=>{const q=Math.sin(i*127.1+11.7)*43758.5453;return q-Math.floor(q)},c1=v=>v<0?0:v>1?1:v,ph=(a,b)=>c1((K-a)/(b-a)),eo=k=>1-(1-k)*(1-k),ei=k=>k*k,mx=(a,b,k)=>a+(b-a)*k,env=(a,b)=>c1(Math.min(K/a,(1-K)/b)),TAU=Math.PI*2,cn=n=>Math.max(1,Math.round(n*N_)),
   back=k=>{const q=k-1;return Math.max(0,1+2.7*q*q*q+1.7*q*q)};
@@ -8666,14 +8668,14 @@ const GNA=[
 [/./,()=>shots(O_.n,{h:3.6,sp:.26,d:.34},(x,y,a)=>{if(O_.fire)fl(x,y+.15,.3,1,1);if(/Aspis/.test(O_.g))gl(x,y,.8,'#7ae03c',.5);stick(1.35,O_.mag?'#cfe8ff':'#a87a42',.13)(x,y,a)},puff()),1300,.46]];
 /* ---- when the match calls ---- */
 const fxCam=(a,b)=>{if(PU.cam.z>1){PU.foc=null;PU.cam.x=(a.x+b.x)/2;PU.cam.y=(a.y+b.y)/2;playDraw()}},fxBx=u=>{const h=hostOf(u);if(h!==u)try{const z=slot(u,h),C=B_(u);if(z&&z.x>0)return{...z,o:{w:C.w,d:C.d}}}catch(e){}return bx(h)};
-const fxName=(n,A,T,o={})=>{const s=SPA[n];return s?fxGo(s[0],A,T,{ms:s[1],hit:s[2],...o}):Promise.resolve()};
+const fxName=(n,A,T,o={})=>{const s=SPA[n];if(s)fxSnd('sp',n,{ms:s[1],hit:s[2],...o});return s?fxGo(s[0],A,T,{ms:s[1],hit:s[2],...o}):Promise.resolve()};
 /* o: the cast, v: whom it strikes; from: where it jumps over from */
-async function fxSp(o,v,from){try{if(!fxOn())return;const S=o.S,n=S.n0||S.n,s=SPA[n]||spA0(o),me=U_(o.by)||o.u,A=from||fxBx(me.dead?o.u:me),H=hostOf(v),T=S.t==='self'||S.t==='aura'?bx(o.u):S.t==='dmg'&&inn(v)&&S.mdl?fxBx(v):bx(H);if(S.t==='ground')return;let all=[];if(n==='Rain of Fire'&&!from)all=alive().filter(z=>z.id!==H.id&&rg(bx(z),bx(H))<=3).map(z=>fxAt(bx(z)));if(S.t==='aura')all=alive().filter(z=>z.id!==o.u.id&&rg(bx(o.u),bx(z))<=S.r).map(z=>fxAt(bx(z)));
+async function fxSp(o,v,from){try{if(!fxOk()||o.S.t==='ground')return;const S=o.S,n=S.n0||S.n,s=SPA[n]||spA0(o);fxSnd('sp',SPA[n]?n:S.t==='dmg'?'!':S.t==='hex'?'-':'+',{ms:s[1],hit:s[2]||.42,v:S.v||S.n,n:S.h==='flux'&&P.mg?P.mg.f:+S.h||0,hx:S.t==='hex',from:!!from});if(!fxOn())return;const me=U_(o.by)||o.u,A=from||fxBx(me.dead?o.u:me),H=hostOf(v),T=S.t==='self'||S.t==='aura'?bx(o.u):S.t==='dmg'&&inn(v)&&S.mdl?fxBx(v):bx(H);if(S.t==='ground')return;let all=[];if(n==='Rain of Fire'&&!from)all=alive().filter(z=>z.id!==H.id&&rg(bx(z),bx(H))<=3).map(z=>fxAt(bx(z)));if(S.t==='aura')all=alive().filter(z=>z.id!==o.u.id&&rg(bx(o.u),bx(z))<=S.r).map(z=>fxAt(bx(z)));
   if(!from&&S.t!=='self')fxCam(A,T);await fxGo(s[0],S.t==='aura'?bx(o.u):A,T,{ms:s[1],hit:s[2]||.42,v:S.v||S.n,n:S.h==='flux'&&P.mg?P.mg.f:+S.h||0,all,from:!!from,u:H})}catch(e){console.error('fx',e)}}
-async function fxAll(n,L,o){try{if(fxOn())await Promise.all(L.map(u=>fxName(n,u.o?u:u.x!==undefined&&u.id===undefined?u:bx(hostOf(u)),u.id===undefined?u:bx(hostOf(u)),o)))}catch(e){console.error('fx',e)}}
-async function fxShot(o){try{if(!fxOn())return;const{u,g,v}=o,A=o.fq||(g.by!==undefined&&U_(g.by)?fxBx(U_(g.by)):bx(u)),T=bx(hostOf(v)),z=GNA.find(z=>z[0].test(g.n))||GNA.at(-1),n=Math.max(1,Math.round((o.cnt||1)*Math.min(6,typeof o.shots==='string'&&!/^\d+$/.test(o.shots)?avgR_(o.shots):+o.shots||1)));fxCam(A,T);await fxGo(z[1],A,T,{ms:z[2],hit:z[3],n:Math.min(60,n),g:g.n,fire:g.flame,mag:g.magic,tox:/Toxic|Poison/.test(g.at||'')})}catch(e){console.error('fx',e)}}
+async function fxAll(n,L,o){try{if(!fxOn()){const s=SPA[n];if(s&&L.length)fxSnd('sp',n,{ms:s[1],hit:s[2]})}else await Promise.all(L.map(u=>fxName(n,u.o?u:u.x!==undefined&&u.id===undefined?u:bx(hostOf(u)),u.id===undefined?u:bx(hostOf(u)),o)))}catch(e){console.error('fx',e)}}
+async function fxShot(o){try{if(!fxOk())return;const{u,g,v}=o,A=o.fq||(g.by!==undefined&&U_(g.by)?fxBx(U_(g.by)):bx(u)),T=bx(hostOf(v)),z=GNA.find(z=>z[0].test(g.n))||GNA.at(-1),n=Math.max(1,Math.round((o.cnt||1)*Math.min(6,typeof o.shots==='string'&&!/^\d+$/.test(o.shots)?avgR_(o.shots):+o.shots||1)));fxSnd('gn',g.n,{ms:z[2],hit:z[3],n:Math.min(60,n),fire:g.flame});if(!fxOn())return;fxCam(A,T);await fxGo(z[1],A,T,{ms:z[2],hit:z[3],n:Math.min(60,n),g:g.n,fire:g.flame,mag:g.magic,tox:/Toxic|Poison/.test(g.at||'')})}catch(e){console.error('fx',e)}}
 /* a round of combat: the front ranks lunge (anim.js draws them), blades cross where the units touch */
-async function fxMelee(C){try{if(!fxOn())return;const now=performance.now(),lv=anV(),q=(lv===1?.65:1)*(PU.fast===1?.6:1),ms=1500*q,E=[],L=C.filter(u=>!u.dead&&u.eng.length);let kd=0;
+async function fxMelee(C){try{if(!fxOk())return;if(C.some(u=>!u.dead&&u.eng.length))fxSnd('ml','',{w:SND.mw||2,ms:1500,hit:.72,ch:C.some(u=>u.chg&&u.fr),big:C.some(u=>!u.dead&&B_(u).h>3)});if(!fxOn())return;const now=performance.now(),lv=anV(),q=(lv===1?.65:1)*(PU.fast===1?.6:1),ms=1500*q,E=[],L=C.filter(u=>!u.dead&&u.eng.length);let kd=0;
   for(const u of L){const D=[];for(const e of u.eng){const v=U_(e.id);if(!v||v.dead)continue;const a=bx(u),b=bx(v),h=e.n===undefined?hdg(v.x-u.x,v.y-u.y):e.n,[dx,dy]=uv(h);D.push([dx,dy]);if(u.id>v.id&&L.includes(v))continue;const[sx,sy]=[-dy,dx],r=Math.max(a.o.w,a.o.d)/2+.5,pt=[];for(let s=-r;s<=r;s+=.45){for(let t=0;t<14;t+=.25){const x=a.x+sx*s+dx*t,y=a.y+sy*s+dy*t,p={x,y,a:0,o:{w:.05,d:.05}};if(rg(p,b)<.12){if(rg(p,a)<.7)pt.push([x-dx*.1,y-dy*.1]);break}}}if(!pt.length)pt.push([(a.x+b.x)/2,(a.y+b.y)/2]);E.push({p:pt.map(([x,y])=>fxAt({x,y})),u,v,h});if(B_(u).h>3||B_(v).h>3)kd=1}
     AN.at.set(u.id,{x:u.x,y:u.y,a:u.a});AN.run.set(u.id,{u,pts:[[u.x,u.y,u.a],[u.x,u.y,u.a]],S:[0,.01],len:.01,ms,t0:now,fast:false,lv,mk:0,ft:D})}
   if(!E.length)return;const c=C[0];if(PU.cam.z>1){fxCam(bx(L[0]),bx(L.at(-1)))}else brdUp();const at=fxAt({x:c.x,y:c.y});await fxGo(fxClash,at,at,{ms:ms/q,hit:.72,E,ch:C.some(u=>u.chg&&u.fr),big:kd})}catch(e){console.error('fx',e)}}
@@ -8683,7 +8685,223 @@ function fxClash(){const f=c1((1-K)/.2);for(const[j,e]of O_.E.entries()){const n
       g_.save();g_.translate(x,y);g_.rotate(a);g_.globalAlpha=f*(1-v*v);const h=mx(-1.5,1.3,eo(v))*d;for(const[c,wd]of[['#17120c',.34],['#dfe9f2',.22],['#ffffff',.08]]){g_.strokeStyle=c;g_.lineWidth=wd*b*(1-v*.6);g_.beginPath();g_.arc(0,0,r,h-1.1*d*(1-v*.4),h,d<0);g_.stroke()}g_.restore();
       if(i%3!==1){gl(x,y,1*b*(1-v),'#ffd76a',.9*(1-v));for(let z=0;z<5;z++){const w=rn(i*5+z)*TAU,l=b*(.4+v*1.5)*(.6+rn(z+i)*.6);ln([[x+Math.cos(w)*l*.6,y+Math.sin(w)*l*.6],[x+Math.cos(w)*l,y+Math.sin(w)*l]],z%2?'#ffe27a':'#ffffff',.09*b,1-v)}}}
     const g=ph(.1,.4),x=e.p[n>>1].x,y=e.p[n>>1].y,s=Math.max(1.1,Math.min(2.2,20/px_));const cl=ei(ph(.02,.2)),o=1-ph(.3,.5);for(const d of[-1,1])ic('sword',x+d*s*(1.3-cl*.95),y,s*.85,'#eef4fa',o*c1(K*9),d*mx(-1.2,-.62,cl));if(g>0&&g<1)gl(x,y-s*.4,s*2*(1-g),'#fff6d0',1-g)}}
-return{FXC,SPA,GNA,fxOn,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0}})();
+return{FXC,SPA,GNA,fxOn,fxSnd,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0}})();
+/* ================= what a spell, a volley and a round of combat sound like =================
+   Made on the spot with Web Audio, no files. A recipe gets t = start, h = the moment of the hit, d = the whole length (seconds) and o = the cast; it goes with the picture of the same name in fxan.js.
+   mkFs is used by the game and by the test that renders every sound. */
+const mkFs=(C,O)=>{
+  const R=Math.random,sr=C.sampleRate,TA=Math.PI*2,mkN=(s,f)=>{const b=C.createBuffer(1,sr*s|0,sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=f(i/d.length,i);return b},NB=mkN(2,()=>R()*2-1);
+  /* the room: a short tail that makes a spell bigger than a click */
+  const ir=mkN(1.5,k=>(R()*2-1)*Math.pow(1-k,3.2)),rv=C.createConvolver(),rl=C.createBiquadFilter();rv.buffer=ir;rl.type='lowpass';rl.frequency.value=3800;rv.connect(rl).connect(O);
+  let U=O;/* where the running recipe plays to */
+  const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,p),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)},
+    /* swells and stays, then goes */
+    hold=(g,t,a,p,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.setValueAtTime(p,t+Math.max(a,d*.6));g.gain.linearRampToValueAtTime(0,t+d)};
+  const N=(t,d,p,ty,f,q=1,f2,a=.002)=>{const s=C.createBufferSource(),b=C.createBiquadFilter(),g=C.createGain();s.buffer=NB;s.loop=true;b.type=ty;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+a+d);b.Q.value=q;env(g,t,a,p,d);s.connect(b).connect(g).connect(U);s.start(t,R()*1.8);s.stop(t+a+d+.03)},
+    S=(t,d,p,f,f2,ty='sine',a=.004)=>{const o=C.createOscillator(),g=C.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(g,t,a,p,d);o.connect(g).connect(U);o.start(t);o.stop(t+a+d+.03)},
+    /* horn */
+    H=(t,d,p,f,f2,br=5)=>{const l=C.createBiquadFilter(),g=C.createGain();l.type='lowpass';l.frequency.setValueAtTime(f*1.4,t);l.frequency.linearRampToValueAtTime(f*br,t+.1);l.frequency.linearRampToValueAtTime(f*2,t+d);hold(g,t,.05,p,d);for(const c of[-6,5]){const o=C.createOscillator();o.type='sawtooth';o.detune.value=c;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);o.connect(l);o.start(t);o.stop(t+d+.03)}l.connect(g).connect(U)},
+    /* bell: partials of a cast bell */
+    B=(t,p,f,d=1.2)=>{for(const[r,v,k]of[[.5,.5,1.1],[1,.8,1],[1.19,.5,.8],[1.5,.35,.7],[2,.6,.55],[2.74,.28,.35],[3.76,.16,.22]])S(t,d*k,p*v,f*r,0,'sine',.002);N(t,.03,p*.5,'bandpass',f*4,1)},
+    /* voices: a buzz through a throat. w = how open the mouth is */
+    VW={a:[[730,1],[1090,.6],[2440,.2]],o:[[480,1],[820,.5],[2400,.08]],u:[[320,1],[700,.3],[2200,.04]],e:[[530,1],[1840,.45],[2480,.25]],i:[[300,1],[2250,.35],[2900,.2]]},
+    V=(t,d,p,f,f2,w='a',a=.12,dt=[-9,0,8])=>{const g=C.createGain();hold(g,t,Math.min(a,d*.5),p,d);for(const c of dt){const o=C.createOscillator(),lf=C.createOscillator(),lg=C.createGain();o.type='sawtooth';o.detune.value=c;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);lf.frequency.value=4.6+R();lg.gain.value=f*.008;lf.connect(lg).connect(o.frequency);for(const[F,v]of VW[w]){const b=C.createBiquadFilter(),h=C.createGain();b.type='bandpass';b.frequency.value=F;b.Q.value=6;h.gain.value=v;o.connect(b).connect(h).connect(g)}o.start(t);lf.start(t);o.stop(t+d+.03);lf.stop(t+d+.03)}g.connect(U)},
+    /* a throat that rattles: beasts and ghosts */
+    G=(t,d,p,f,f2,rt=28,lo=900,a=.08)=>{const o=C.createOscillator(),m=C.createOscillator(),mg=C.createGain(),am=C.createGain(),l=C.createBiquadFilter(),g=C.createGain(),o2=C.createOscillator();o.type='sawtooth';o2.type='square';for(const[q,k]of[[o,1],[o2,.503]]){q.frequency.setValueAtTime(f*k,t);q.frequency.exponentialRampToValueAtTime((f2||f)*k,t+d)}m.frequency.value=rt;mg.gain.value=.5;am.gain.value=.55;m.connect(mg).connect(am.gain);l.type='lowpass';l.Q.value=2;l.frequency.setValueAtTime(lo*.4,t);l.frequency.linearRampToValueAtTime(lo,t+d*.35);l.frequency.linearRampToValueAtTime(lo*.35,t+d);hold(g,t,a,p,d);o.connect(l);o2.connect(l);l.connect(am).connect(g).connect(U);N(t,d*.75,p*.55,'bandpass',lo*.9,.8,lo*.5,d*.25);for(const q of[o,o2,m]){q.start(t);q.stop(t+d+.03)}},
+    /* many small things: crackle, pebbles, thorns */
+    K=(t,d,n,p,lo,hi,q=3,len=.014)=>{for(let i=0;i<n;i++){const s=t+R()*d;N(s,len*(.6+R()),p*(.35+R()*.65),'bandpass',lo+(hi-lo)*R(),q)}},
+    /* small lights */
+    Z=(t,d,n,p,lo=1800,hi=4200)=>{for(let i=0;i<n;i++)S(t+d*(i+R()*.7)/n,.22+R()*.2,p*(.5+R()*.5),lo+(hi-lo)*R(),0,'sine',.004)},
+    /* whispers: breath in syllables */
+    W=(t,d,p,k=0)=>{for(let q=t;q<t+d;){const l=.07+R()*.09;N(q,l,p*(.5+R()*.5),'bandpass',k+1500+R()*2600,2.5,0,l*.4);N(q,l,p*.5,'bandpass',k+700+R()*500,4,0,l*.4);q+=l*1.35+R()*.03}},
+    /* struck things */
+    D=(t,p,f=92)=>{S(t,.32,p,f,f*.5);S(t,.12,p*.55,f*3.1,f*2.1,'triangle');N(t,.05,p*.7,'bandpass',620,.8)},
+    M=(t,p,k=1,d=.3)=>{for(const[r,v]of[[1,1],[1.71,.7],[2.43,.55],[3.17,.4],[4.32,.25]])S(t,d/(.6+r*.35),p*v,980*k*r,0,'triangle',.001);N(t,.05,p*1.5,'highpass',3200,.7)},
+    /* a blade drawn or swung */
+    Y=(t,p,d=.4,up=1)=>{N(t,d*.5,p,'bandpass',up?1800:5200,2.5,up?6200:1600,.03);for(const f of[2310,3420,5130])S(t+.05,d,p*.18,f*(up?1:.9),0,'triangle',.03)},
+    /* explosion, thunder, fire, water, stone, wind */
+    X=(t,p=1,f=96)=>{S(t,.75,p*.6,f,30);S(t,.25,p*.35,f*2.6,f,'triangle');N(t,.9,p*.6,'lowpass',2600,.6,120,.002);N(t,.14,p*.3,'bandpass',1500,.7,500);K(t+.1,.6,10,p*.13,500,2200,2,.03)},
+    T=(t,p=1)=>{for(let i=0;i<4;i++)N(t+i*.035+R()*.02,.07,p*(.8-i*.12),'highpass',1500+R()*1500,.6);N(t,.35,p*.7,'lowpass',4200,.6,300);N(t+.1,1.1,p*.5,'lowpass',420,.7,90,.05);S(t+.03,.8,p*.4,72,34);for(let i=0;i<3;i++)N(t+.35+i*.22+R()*.1,.3,p*.26,'lowpass',330,.8,110,.06)},
+    F=(t,d,p=1)=>{N(t,d*.8,p*.34,'bandpass',420,.7,1000,d*.2);N(t,d*.7,p*.13,'highpass',2600,.6,0,d*.15);S(t,d*.8,p*.14,74,52,'triangle',d*.2);K(t,d*.95,Math.round(d*22),p*.24,900,3600,3)},
+    A=(t,L,st,p,d=.6,ty='sine')=>L.forEach((f,i)=>{S(t+i*st,d,p,f,0,ty,.01);S(t+i*st,d*.6,p*.22,f*2,0,'triangle',.01)}),
+    Pd=(t,d,p,L,a=.3)=>{for(const f of L)for(const c of[-4,4]){const o=C.createOscillator(),g=C.createGain(),l=C.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;l.type='lowpass';l.frequency.value=f*2.6;hold(g,t,Math.min(a,d*.5),p/L.length,d);o.connect(l).connect(g).connect(U);o.start(t);o.stop(t+d+.03)}},
+    Q=(t,d,n,p,lo=280,hi=900)=>{for(let i=0;i<n;i++){const f=lo+(hi-lo)*R(),s=t+d*R();S(s,.05+R()*.05,p*(.4+R()*.6),f,f*(1.5+R()*.6),'sine',.006)}},
+    J=(t,p=1,n=6)=>{for(let i=0;i<n;i++){const s=t+i*.05+R()*.04,v=p*(1-.5*i/n);N(s,.09,.4*v,'lowpass',900+R()*500,.9,260);S(s,.1,.3*v,150+R()*60,70)}K(t,.4,8,p*.2,1100,2600,2)},
+    E=(t,d,p,f=500,f2=1400,q=1.2)=>N(t,d*.55,p,'bandpass',f,q,f2,d*.45),
+    /* a beat of the heart */
+    I=(t,p=1)=>{S(t,.16,p*.6,78,44);S(t,.05,p*.25,220,120,'triangle');S(t+.17,.18,p*.45,66,40);S(t+.17,.05,p*.16,190,110,'triangle')},
+    /* clock */
+    tick=(t,p,k=0)=>{N(t,.012,p,'bandpass',k?1900:2700,6);S(t,.03,p*.5,k?900:1250,0,'triangle',.001)},
+    /* a short laugh */
+    La=(t,n,p,f,st=.1,w='a')=>{for(let i=0;i<n;i++)V(t+i*st,st*.8,p*(1-i*.06),f*(1-i*.035),f*(.86-i*.035),w,.015,[0,9])},
+    flap=(t,n,p)=>{for(let i=0;i<n;i++)N(t+i*.2,.15,p,'bandpass',330,1.1,850,.05)},
+    howl=(t,d,p,f)=>{V(t,d*.4,p,f*.62,f,'u',.06);V(t+d*.36,d*.64,p,f,f*.8,'o',.05)},
+    cha=o=>/Chaos/.test(o.v||'');
+  /* ---- spells ---- */
+  const SP={
+  /* Alchemy: metal in all its states */
+  'Living Steel':(t,h,d)=>{E(t,h-t+.2,.12,900,3800,2);[0,.12,.24].forEach((q,i)=>M(h-.24+q,.1,.8+i*.22,.45));Y(h+.14,.22,.6);Pd(t,d,.1,[196,294])},
+  'Corruption of Tin':(t,h,d)=>{for(let i=0;i<5;i++)G(t+.05+i*.17,.15,.16,240-i*22,170-i*15,55,1500,.03);K(h,.7,24,.2,900,2600,2,.03);[.1,.28,.5].forEach((q,i)=>M(h+q,.07,.62-i*.1,.14))},
+  'Chalice of Gold':(t,h,d)=>{M(t+.05,.1,1.35,.7);Q(h-.05,.8,30,.16,380,1300);N(h,.7,.07,'bandpass',1500,1.5,2300,.15);A(h+.1,[784,988,1175],.09,.07,.7)},
+  'Silver Spike':(t,h)=>{Y(t,.2,.4);E(t+.1,h-t,.3,900,4200,3);M(h,.22,1.5,.5);N(h,.07,.5,'lowpass',1500,.8,400);S(h,.16,.4,190,60)},
+  'Word of Iron':(t,h)=>{V(t,.4,.6,110,98,'o',.05);for(let i=0;i<7;i++){const q=t+.18+i*.08;N(q,.04,.26,'bandpass',900,1.2);M(q,.06,.55+R()*.1,.12)}D(h+.18,.55,80);M(h+.18,.16,.5,.5)},
+  'Quicksilver Lash':(t,h)=>{E(t+.05,h-t-.03,.24,500,3600,2);N(h,.03,.9,'highpass',2400,.7);N(h+.01,.1,.5,'bandpass',1700,1,700);Q(h+.05,.5,14,.12,700,1900);M(h+.03,.07,1.8,.3)},
+  /* Cosmology: order rings, chaos falls */
+  'Altered Sight':(t,h,d,o)=>{const c=cha(o);A(t+.05,c?[988,831,622,466]:[523,784,1047,1568],.11,.1,.7);if(c)S(h,.7,.12,233,110,'sawtooth',.05);E(t,d*.7,.08,c?2600:900,c?700:3400,3);Pd(t,d,.12,c?[117,165]:[196,294])},
+  'Truth of Time':(t,h,d,o)=>{const c=cha(o),n=9;for(let i=0;i<n;i++){const k=i/n;tick(t+d*.85*(c?Math.sqrt(k):k*k*.4+k*.6),.55,i%2)}B(h+.12,.16,c?262:523,1.1);if(c)E(t,h-t+.1,.2,3000,500,2)},
+  'Weal and Woe':(t,h,d,o)=>{const c=cha(o);S(t,h-t,.1,660,784,'sine',.1);S(t,h-t,.1,330,294,'triangle',.1);if(c){Pd(h,.9,.24,[110,131,165],.05);S(h,.8,.2,220,98,'triangle')}else{Pd(h,.9,.2,[262,330,392],.05);Z(h,.6,9,.07)}},
+  'Ice and Fire':(t,h)=>{E(t,h-t,.2,600,2600,1.2);Z(t+.05,h-t,8,.06,2600,5200);X(h,.55,110);F(h,.75,.7);for(let i=0;i<9;i++)S(h+R()*.35,.16,.1,2400+R()*2600,0,'triangle',.001);K(h,.3,14,.24,3200,6200,4)},
+  'Cosmic Scales':(t,h,d,o)=>{const c=cha(o);for(let i=0;i<5;i++){N(t+i*.09,.03,.18,'bandpass',2300-i*160,5);S(t+i*.09,.05,.07,1500-i*120,0,'triangle',.001)}M(h,.14,c?.5:1.1,.7);D(h,.4,c?66:100);A(h+.1,c?[392,311]:[392,523],.14,.09,.7)},
+  'Thunder and Lightning':(t,h,d,o)=>{if(o.from){N(t,.06,.6,'highpass',2600,.7);K(t,.35,18,.4,2200,6000,3);S(t,.3,.3,120,50);return}N(t,h-t,.3,'lowpass',240,.8,120,.2);T(h-.12,.8);T(h+.18,.6)},
+  /* Divination: glass and stars */
+  'Foresight':(t,h,d)=>{for(const f of[659,662,989])S(t,d*.75,.07,f,0,'sine',.3);E(t,d*.7,.08,1200,3200,4);A(h,[1319,1760,2093],.1,.07,.8)},
+  'Immortal’s Bane':(t,h)=>{Pd(t,h-t+.5,.2,[294,440,587],.2);Y(h-.2,.26,.5,0);D(h+.05,.6,84);M(h+.05,.14,.9,.6);K(h+.08,.35,12,.24,700,1700,3,.03)},
+  'The Stars Align':(t,h,d)=>{for(let i=0;i<7;i++){S(t+.06+i*.075,.7,.08,[587,659,784,880,988,1175,1319][i],0,'sine',.004);S(t+.06+i*.075,.3,.02,2400+i*300,0,'triangle',.004)}Pd(h,.9,.16,[294,440,587],.1);Z(h+.05,.5,6,.05)},
+  'Fate’s Judgement':(t,h,d,o)=>{const n=Math.max(3,Math.min(8,o.n||5));for(let i=0;i<n;i++){const q=t+.05+i*.05;N(q,.05,.26,'bandpass',2200,1.4,4200,.012);N(h+i*.045,.04,.34,'bandpass',1500,1.6);S(h+i*.045,.05,.2,240,110)}B(h+.12,.1,392,.9)},
+  'Augury of Triumph':(t,h)=>{H(t,.2,.16,294);H(t+.18,.2,.16,392);H(h,.75,.2,587,0,6);H(h,.75,.12,440);V(h+.1,.7,.2,262,275,'a',.2);D(h,.4,100)},
+  'Inescapable Doom':(t,h,d)=>{I(t+.02,.9);I(t+.42,1);S(t,d*.8,.14,98,62,'sawtooth',.4);E(t,h-t+.2,.12,1600,300,3);B(h+.12,.22,131,1.3)},
+  'Doom!':(t,h)=>{E(t,h-t,.25,300,1500,2);X(h,.9,80);B(h,.24,98,1.4);V(h+.05,.7,.3,147,87,'o',.05)},
+  /* Druidism: water, wood, thorn, stone */
+  'Fountain of Youth':(t,h,d)=>{N(t,d*.75,.14,'bandpass',1500,.9,2600,.25);Q(t,d*.85,46,.17,420,1500);A(h,[523,659,784,1047],.09,.07,.6)},
+  'Entwining Roots':(t,h,d)=>{for(let i=0;i<6;i++)G(t+i*.14,.2,.24,95+R()*45,140+R()*50,38,850,.05);K(t+.1,d*.6,22,.34,500,1500,3,.03);D(h+.1,.4,74)},
+  'Veil of Mist':(t,h,d)=>{N(t,d*.55,.22,'lowpass',700,.5,1500,d*.4);N(t+.1,d*.5,.05,'highpass',3500,.6,0,d*.35);S(t+.2,d*.6,.05,392,370,'sine',.4);Q(t+.3,d*.5,5,.06,500,900)},
+  'Shield of Thorns':(t,h,d)=>{for(let i=0;i<9;i++)N(t+.05+i*.06,.035,.42,'bandpass',900+R()*1500,2.2);G(t,.5,.16,120,190,44,1200,.15);Y(h,.12,.25);D(h+.1,.35,120)},
+  'Stone Skin':(t,h)=>{for(let i=0;i<6;i++){const q=t+.06+i*.085;N(q,.07,.4,'lowpass',1200+R()*500,1,420);S(q,.08,.34,190+R()*70,85)}G(t,h-t+.2,.12,60,70,24,420,.2);J(h+.12,.9,3)},
+  'Mud Slide':(t,h,d)=>{N(t,d*.55,.6,'lowpass',340,.9,210,d*.3);Q(t+.1,d*.75,30,.34,110,330);S(t,d*.6,.3,64,44,'sine',.3);for(let i=0;i<4;i++)N(h+i*.09,.1,.34,'bandpass',480,1.3,240,.02)},
+  /* Evocation: the dead */
+  'Whispers of the Veil':(t,h,d)=>{W(t,d*.8,.34);W(t+.13,d*.7,.2,500);V(t,d*.85,.1,196,185,'u',.4)},
+  'Danse Macabre':(t,h,d)=>{for(let i=0;i<9;i++){const f=[660,880,784,990,660,1047,880,784,660][i];N(t+i*.13,.014,.4,'bandpass',f*1.7,5);S(t+i*.13,.07,.26,f,0,'triangle',.001)}for(let i=0;i<4;i++)S(t+i*.26,.18,.13,i%2?165:220,0,'triangle')},
+  'Chorus of the Damned':(t,h,d)=>{V(t,d*.9,.34,147,131,'o',.25);V(t+.05,d*.85,.28,175,156,'a',.3);V(t+.1,d*.8,.24,208,196,'a',.35);V(h,.7,.24,415,311,'e',.12)},
+  'Touch of the Reaper':(t,h)=>{E(t+.05,h-t,.36,400,2600,1.6);Y(h-.12,.28,.45);N(h,.08,.4,'lowpass',900,.8,300);V(h+.08,.8,.2,330,494,'u',.2);B(h+.05,.1,147,1.1)},
+  'Spectral Blades':(t,h)=>{for(let i=0;i<5;i++)Y(t+.06+i*.09,.15,.3+i*.03);V(t,.9,.13,294,311,'u',.25);S(h+.05,.6,.07,1245,1175,'sine',.05)},
+  'Soul Blight':(t,h,d)=>{V(t,h-t+.1,.2,220,247,'u',.2);V(h,.85,.4,587,165,'a',.06);E(h,.7,.2,2600,500,2);I(t+.05,.7)},
+  'The Devouring Dark':(t,h)=>{S(t,h-t+.05,.24,55,96,'sawtooth',.2);E(t,h-t,.3,2400,260,1.5);N(h,.14,.9,'lowpass',800,1,150);S(h,.4,.6,130,34);G(h+.1,.7,.3,72,48,18,500,.05)},
+  /* Occultism: blood, bone and night */
+  'Blood Curse':(t,h,d)=>{I(t,.9);I(t+.45,.9);Q(t+.1,d*.7,14,.24,220,520);G(h,.7,.22,82,62,16,560,.15);S(h,.8,.09,311,294,'sine',.1)},
+  'Hand of Glory':(t,h)=>{for(let i=0;i<5;i++){N(t+.1+i*.09,.05,.3,'bandpass',900,1,2400,.02);S(t+.1+i*.09,.2,.08,392*Math.pow(1.189,i),0,'triangle')}F(t+.2,.95,.6);V(h,.7,.16,165,175,'o',.2)},
+  'Pentagram of Pain':(t,h,d)=>{for(let i=0;i<5;i++)N(t+i*.11,.09,.3,'bandpass',1300+i*260,3,2400+i*260,.03);F(h,.7,.7);V(h,.8,.34,233,220,'a',.06);V(h,.8,.26,330,294,'a',.08);D(h,.5,70)},
+  'Umbral Majesty':(t,h)=>{H(t,.4,.17,110,0,4);H(h-.05,.9,.2,165,156,4);flap(t+.1,4,.26);S(h,.9,.24,55,52)},
+  'The Grave Calls':(t,h)=>{G(t,.7,.2,66,58,20,420,.2);J(t+.15,.8,5);for(let i=0;i<4;i++)N(h+i*.07,.03,.4,'bandpass',1100+R()*500,4);V(h,.8,.3,98,82,'o',.12);B(t+.03,.13,165,1.2)},
+  /* Pyromancy */
+  'Fireball':(t,h)=>{N(t,.12,.3,'bandpass',700,1,2200,.02);F(t+.04,h-t+.05,.9);X(h,1,92);F(h+.05,.7,.7)},
+  'Flaming Swords':(t,h)=>{Y(t+.05,.24,.4);Y(t+.2,.2,.4);N(h-.05,.2,.4,'bandpass',500,.8,1900,.05);F(h,.9,.8)},
+  'Dragon’s Roar':(t,h)=>{G(t,h-t+.35,.6,92,150,31,1500,.1);G(t+.03,h-t+.4,.34,185,118,43,2100,.12);F(h-.05,1,1.1);N(h,.8,.3,'lowpass',1300,.7,300,.1)},
+  'Pyroclastic Flow':(t,h,d)=>{N(t,d*.6,.7,'lowpass',420,.8,160,d*.3);S(t,d*.7,.34,58,38,'sine',.3);X(h,.7,70);K(t+.2,d*.7,26,.32,300,1300,2,.05);F(h,.7,.5)},
+  'Pillars of Fire':(t,h)=>{for(let i=0;i<4;i++){const q=t+.15+i*.13;N(q,.3,.36,'bandpass',300,.8,1700,.06);S(q,.25,.3,110,48);K(q,.35,7,.24,900,3000)}F(h,.8,.6)},
+  'Tidal Flame':(t,h,d)=>{N(t,d*.45,.44,'bandpass',300,.6,900,d*.4);N(h,.7,.3,'highpass',1700,.5,0,.08);F(t,d*.85,.7);S(h,.4,.34,90,42)},
+  /* Shamanism: beasts */
+  'Swarm of Insects':(t,h,d)=>{for(let i=0;i<7;i++){const f=170+R()*190,s=t+R()*.15,o=C.createOscillator(),g=C.createGain(),b=C.createBiquadFilter(),l=C.createOscillator(),lg=C.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,s);o.frequency.linearRampToValueAtTime(f*1.22,h);o.frequency.linearRampToValueAtTime(f*.85,t+d);l.frequency.value=7+R()*9;lg.gain.value=f*.07;l.connect(lg).connect(o.frequency);b.type='bandpass';b.frequency.value=1500+R()*1700;b.Q.value=1.4;hold(g,s,.35,.16,d*.88);o.connect(b).connect(g).connect(U);for(const q of[o,l]){q.start(s);q.stop(s+d)}}K(h,.45,16,.14,3200,6500,4,.008)},
+  'Savage Fury':(t,h)=>{G(t,h-t+.2,.5,120,185,34,1700,.05);for(let i=0;i<3;i++){N(h-.05+i*.13,.08,.5,'bandpass',2600,1.2,900,.012);S(h+i*.13,.1,.34,170,64)}},
+  'Awaken the Beast':(t,h)=>{G(t,h-t,.24,48,60,17,420,.2);G(h-.05,.95,.62,82,130,27,1500,.12);S(h,.6,.24,60,40)},
+  'Predator’s Instinct':(t,h)=>{for(let i=0;i<4;i++){S(t+.04+i*.11,.06,.34,125,66);N(t+.04+i*.11,.04,.2,'lowpass',620,1)}G(t+.1,h-t+.1,.22,95,105,24,900,.1);howl(h,.85,.3,587)},
+  'Wild Guardian':(t,h)=>{V(t,.32,.3,185,330,'o',.1);V(t+.28,.75,.36,440,247,'a',.05);G(t+.28,.6,.13,220,150,36,1500,.05);Z(h,.5,6,.05);D(h+.1,.35,86)},
+  'Totemic Summon':(t,h)=>{for(const[q,v]of[[0,.6],[.17,.4],[.34,.6],[.43,.4],[.52,.6]])D(t+q,v,96);G(t+.1,.6,.2,58,64,20,460,.2);J(h,1,5);G(h+.1,.7,.36,98,82,29,1200,.08)},
+  /* Thaumaturgy: the gods */
+  'Smite the Unbeliever':(t,h)=>{V(t,h-t+.05,.24,294,392,'a',.2);E(t,h-t,.2,900,3400,2);D(h,.9,74);M(h,.26,.6,.7);X(h,.5,90);B(h,.14,392,1)},
+  'Light of Faith':(t,h,d)=>{V(t,d*.9,.2,262,0,'a',.4);V(t+.12,d*.8,.18,330,0,'a',.4);V(t+.24,d*.7,.18,392,0,'a',.35);B(h,.1,1047,1);Z(h,.6,7,.05)},
+  'Weight of Judgement':(t,h)=>{S(t,h-t,.16,880,220,'sine',.05);E(t,h-t,.2,2400,500,2);D(h,1,58);N(h,.2,.7,'lowpass',900,.8,200);M(h,.34,.42,1);B(h+.02,.14,196,1.2)},
+  'Holy Affliction':(t,h)=>{V(t,h-t+.2,.22,392,440,'e',.15);for(let i=0;i<4;i++)M(t+.1+i*.1,.07,1.1+i*.12,.12);N(h,.6,.4,'highpass',3000,.7,1800,.02);N(h,.1,.4,'bandpass',900,1);B(h,.12,330,.9)},
+  'Wrath of God':(t,h,d)=>{V(t,d*.9,.28,196,0,'o',.4);V(t+.1,d*.8,.24,294,311,'a',.4);S(t,d*.8,.2,98,103,'sawtooth',.5);B(h,.24,147,1.4);N(t,d*.6,.16,'lowpass',300,.7,160,.4)},
+  'Wrath!':(t,h)=>{V(t,h-t+.1,.34,294,587,'a',.1);T(h-.02,.7);X(h,1,84);B(h,.26,131,1.5);V(h+.05,.9,.24,262,247,'a',.08)},
+  'Rain of Fire':(t,h)=>{for(let i=0;i<5;i++){const q=h-.12+i*.13;S(q-.22,.2,.07,1500-R()*400,420,'sine',.04);N(q-.2,.18,.18,'bandpass',2600,2,700,.05);N(q,.24,.5,'lowpass',1800,.7,200);S(q,.25,.4,110+R()*30,42)}F(h,.95,.6)},
+  /* Witchcraft: tricks */
+  'Mind Fog':(t,h,d)=>{for(const[f,g]of[[330,262],[333,277],[495,415]])S(t,d*.8,.1,f,g,'sine',.35);N(t,d*.5,.14,'lowpass',900,.6,400,d*.35);for(let i=0;i<4;i++)S(t+.15+i*.24,.22,.08,700+(i%2?220:0),480,'triangle',.06)},
+  'Mirror Image':(t,h)=>{for(let j=0;j<3;j++){const q=t+.08+j*.2,v=.15/(1+j*.5);S(q,.4,v,1397,0,'sine');S(q+.05,.4,v*.8,1865,0,'sine');S(q+.1,.4,v*.6,2217,0,'sine')}for(let i=0;i<8;i++)S(h+.05+R()*.2,.14,.07,2600+R()*2600,0,'triangle',.001);K(h+.05,.2,7,.16,4200,7000,5)},
+  'Illusory Paths':(t,h,d)=>{for(let i=0;i<10;i++){const q=t+.05+i*.1;N(q,.05,.36*(.6+R()*.4),'bandpass',i%2?520:680,1.2);S(q,.05,.18,i%2?130:170,80)}for(let i=0;i<4;i++)S(t+.1+i*.26,.4,.07,[784,740,698,659][i],0,'sine',.05)},
+  'Shrouded Steps':(t,h,d)=>{N(t,.4,.34,'bandpass',500,.9,1500,.15);for(let i=0;i<6;i++)N(t+.35+i*.12,.05,.34*(1-i*.14),'lowpass',620,1);S(t,d*.7,.12,147,139,'triangle',.3)},
+  'Clouded Sight':(t,h,d)=>{S(t,.5,.1,880,440,'sine',.05);N(t+.1,d*.5,.3,'lowpass',1700,.6,260,d*.25);S(h,.7,.14,220,185,'triangle',.1);V(h,.6,.1,165,156,'u',.2)},
+  /* of the armies */
+  'Cauldron’s Curse':(t,h,d)=>{Q(t,d*.8,34,.34,150,520);N(h,.5,.4,'bandpass',620,1,300,.04);M(h-.08,.13,.36,.5);La(h+.15,4,.34,494,.12,'e')},
+  'Curse of Nezibkesh':(t,h)=>{F(t,h-t+.2,.6);V(t+.05,.3,.3,147,175,'u',.1);G(h-.05,.8,.62,98,78,30,1100,.08);H(h-.05,.7,.13,131,117,4);F(h,.7,.7)},
+  'Iovanis’ Thunder':(t,h)=>{B(t+.03,.36,262,1.3);B(t+.3,.22,262,1);T(h,.9)},
+  'Echoes of the Dark Forest':(t,h)=>{for(let j=0;j<4;j++){const v=1/(1+j*.9),q=t+.08+j*.24;V(q,.3,.36*v,294,220,'o',.05);K(q,.1,3,.24*v,500,1400,3,.04)}G(t,.8,.12,70,62,15,420,.3)},
+  'Curse of the Phantom Queen':(t,h)=>{V(t,h-t+.1,.2,392,466,'u',.2);V(h,.95,.38,784,554,'i',.05);V(h+.03,.9,.24,659,466,'a',.08);B(t+.05,.07,622,1)},
+  'Spear of Infinity':(t,h)=>{S(t,h-t,.12,220,1760,'sine',.15);E(t+.05,h-t-.04,.3,600,5200,2);N(h,.05,.7,'highpass',1800,.7);M(h,.18,1.25,.5);S(h,.25,.45,210,52);S(h,.9,.06,1760,1700,'sine')},
+  'Favour of Meladys':(t,h)=>{A(t+.05,[440,554,659,880],.1,.09,.8);M(h,.09,1.15,.5);M(h+.16,.08,1.4,.5);Pd(t,1.2,.1,[220,330])},
+  'Breath of the Lady':(t,h,d)=>{E(t,d*.75,.2,700,1700,1);V(t+.1,d*.75,.18,523,587,'u',.4);A(h,[1047,1319,1568],.12,.05,.7)},
+  'Children of Umi':(t,h,d)=>{Q(t,d*.7,22,.2,340,1000);N(t,d*.45,.13,'bandpass',800,.8,1600,.4);La(t+.2,3,.18,659,.13,'i');La(h+.1,3,.16,784,.12,'i')},
+  'Guile and Fury':(t,h,d,o)=>{if(/Hex/.test(o.v||'')||o.hx){La(t+.08,8,.42,466,.1,'e');La(h+.15,4,.22,587,.09,'i')}else{La(t+.05,2,.4,196,.15,'a');G(t+.3,.45,.44,140,185,38,1700,.05);D(h,.8,86);N(h,.08,.4,'bandpass',900,1)}},
+  'Life Finds a Way':(t,h,d)=>{for(let i=0;i<7;i++)S(t+.05+i*.1,.09,.17,330*Math.pow(1.122,i),370*Math.pow(1.122,i),'triangle',.01);K(t,d*.6,12,.16,1600,3600,3,.02);A(h+.1,[784,988],.1,.08,.6)},
+  'Forest Embrace':(t,h,d)=>{N(t,d*.55,.2,'bandpass',2600,.6,1700,d*.35);K(t,d*.75,24,.16,2400,5200,2,.03);G(t+.1,.5,.18,88,118,30,680,.15);V(h,.7,.13,220,247,'u',.25)},
+  'Scouring Sands':(t,h,d)=>{for(let i=0;i<3;i++)N(t+i*.28,.5,.34,'bandpass',900+i*300,1,2600-i*300,.2);N(t,d*.6,.17,'highpass',4200,.6,0,.4);K(h-.2,.8,30,.12,3600,7000,3,.007)},
+  'Arise!':(t,h)=>{J(t+.02,.9,7);G(t+.1,.9,.3,74,98,21,700,.3);for(let i=0;i<6;i++)N(h+i*.06+R()*.02,.03,.36,'bandpass',900+R()*900,5);V(h,.8,.24,110,131,'o',.2)},
+  'Hellfire':(t,h)=>{J(t,1,6);S(t,h-t+.3,.36,46,60,'sawtooth',.15);X(h,.85,64);F(h,1,1);V(h+.05,.8,.24,131,98,'a',.06)},
+  /* totems, runes, blessings */
+  'Rod of Battle':(t,h)=>{for(let i=0;i<4;i++)D(t+i*.13,.55,100+i*8);H(h-.05,.7,.22,220,0,6);V(h,.6,.3,196,208,'a',.05)},
+  'Gnarled Hide Totem':(t,h)=>{D(t,.55,88);D(t+.18,.45,88);D(t+.36,.55,88);for(let i=0;i<3;i++)G(h-.1+i*.12,.16,.24,105,135,34,900,.03);N(h+.1,.1,.4,'lowpass',700,1)},
+  'Rune of Revocation':(t,h)=>{M(t+.05,.14,.6,.3);A(h-.1,[880,659,440],.08,.09,.5,'triangle');N(h,.4,.16,'highpass',4800,.8,2200,.01)},
+  'Rune of Reckoning':(t,h)=>{for(let i=0;i<3;i++){M(t+.05+i*.17,.17,.56,.28);D(t+.05+i*.17,.4,110)}S(h,.8,.13,220,0,'sawtooth',.05);F(h,.6,.4)},
+  'Rune of Resolve':(t,h)=>{M(t+.05,.16,.56,.3);M(t+.22,.16,.56,.3);Pd(h-.1,.95,.3,[147,220,294],.15);D(h,.5,84)},
+  'Rune of Gleaming':(t,h)=>{M(t+.05,.15,.62,.3);Z(t+.2,.9,14,.09,2200,4800);A(h,[988,1319],.09,.09,.7)},
+  'Ullor’s Blessing':(t,h)=>{for(let i=0;i<3;i++){S(t+.05+i*.12,.09,.24,210,120,'sawtooth',.001);N(t+.07+i*.12,.2,.17,'bandpass',2600,2,1200,.02)}H(h,.7,.17,294,0,5);Z(h,.4,4,.04)},
+  'Sunna’s Blessing':(t,h,d)=>{Pd(t,d*.85,.24,[262,330,392,523],.4);V(h-.1,.8,.16,523,0,'a',.2);F(t+.2,.7,.25);Z(h,.5,6,.05)},
+  'Volund’s Blessing':(t,h)=>{for(let i=0;i<3;i++){const q=t+.06+i*.2;M(q,.2,.7,.35);S(q,.08,.3,180,80)}N(h+.1,.7,.24,'highpass',3000,.7,1500,.03)},
+  'Dispel':(t,h)=>{A(t,[1319,988,740,494],.055,.12,.35,'triangle');E(t,.4,.16,4200,900,2);for(let i=0;i<8;i++)S(h+R()*.16,.13,.07,2800+R()*2400,0,'triangle',.001);K(h,.18,8,.2,3400,6500,4)},
+  'Miscast':(t,h)=>{for(const f of[185,196,277])S(t,h-t+.35,.13,f,f*.6,'sawtooth',.02);E(t,h-t,.24,500,3400,2);X(h,.95,86);K(h,.6,16,.3,2200,6000,3)},
+  /* a spell without a recipe of its own */
+  '+':(t,h)=>{A(t+.05,[440,554,659,880],.08,.09,.6);Z(h,.5,5,.05)},'-':(t,h)=>{A(t+.05,[622,554,466,370],.09,.1,.6,'triangle');V(h,.6,.16,147,131,'o',.15)},'!':(t,h)=>{E(t,h-t,.24,500,2400,1.5);X(h,.7,100);M(h,.07,1.2,.3)}};
+  /* ---- shots: the string or the powder, the way, the hit. n = how many fly ---- */
+  const each=(n,m,f)=>{const k=Math.min(m,Math.max(1,Math.round(Math.sqrt(n)*1.6)));for(let i=0;i<k;i++)f(i,k)},
+    /* strings let go; k = how heavy the bow is */
+    bow=(t,h,o,k=1,sp=.24)=>{each(o.n,8,(i,m)=>{const q=t+.03+sp*i/m+R()*.02;S(q,.06,.22*k,(330+R()*70)/k,170/k,'sawtooth',.001);N(q,.03,.2,'bandpass',900/k+300,1.2);N(q+.02,h-t-.05,.1,'bandpass',2700/k,2,1200/k,.05);const z=h+sp*i/m+R()*.02;N(z,.04,.3,'lowpass',900,.9);S(z,.06,.24,165,82)})},
+    gun=(q,p=1,k=1)=>{N(q,.03,.8*p,'highpass',1800,.6);N(q,.24*k,.6*p,'lowpass',4200/k,.6,260,.001);S(q,.14*k,.42*p,170/k,46)},
+    pock=(q,p=1)=>{N(q,.035,.26*p,'bandpass',1500+R()*900,2);S(q,.05,.16*p,210,100)},
+    volley=(t,h,o,k,m,sp,p=1)=>each(o.n,m,(i,c)=>{gun(t+.02+sp*i/c+R()*.025,p*(.75+R()*.25),k);pock(h+sp*i/c+R()*.02)}),
+    lob=(t,h,p=.1)=>{S(t+.12,h-t-.14,p,720,300,'sine',.1);N(t+.1,h-t-.12,p*.9,'bandpass',1500,2,700,.12)},
+    arm=(t,p=1)=>{S(t,.1,.36*p,130,62,'triangle');N(t,.12,.36*p,'bandpass',420,1.2);N(t+.09,.06,.5*p,'lowpass',900,.9);G(t,.13,.14*p,140,95,40,900,.02)},
+    GN=[[/Petrifying Gaze/,(t,h)=>{S(t,h-t+.2,.14,523,1480,'sine',.2);S(t,h-t+.2,.1,527,1497,'sine',.2);for(let i=0;i<6;i++){N(h+i*.06,.05,.4,'bandpass',1100+R()*800,2.5);S(h+i*.06,.06,.22,200,95)}}],
+    [/Wail|Howl|Shriek/,(t,h)=>{V(t,h-t+.75,.5,740,494,'a',.08);V(t+.04,h-t+.7,.34,880,554,'i',.1);E(t,.8,.12,2400,900,2)}],
+    [/Impaling Roots/,(t,h)=>{G(t,h-t+.1,.24,82,130,34,850,.1);for(let i=0;i<5;i++){N(h-.06+i*.06,.05,.5,'bandpass',800+R()*700,2);S(h-.06+i*.06,.09,.3,150,62)}}],
+    [/Dark Fire/,(t,h,d,o)=>{E(t,h-t,.24,350,1400,1);F(t+.05,h-t+.5,.6);X(h,.55,80);V(h,.45,.16,147,110,'o',.05)}],
+    [/Energy Bolts|Aether|Darkstone/,(t,h,d,o)=>each(o.n,6,(i,k)=>{const q=t+.02+.24*i/k;S(q,.16,.2,1500-R()*300,300,'sawtooth',.003);N(q,.14,.12,'bandpass',3200,2,1200);const z=h+.24*i/k;N(z,.05,.4,'highpass',2400,.7);K(z,.16,5,.24,2200,5600);S(z,.12,.24,180,64)})],
+    [/Naphtha|Flame Cannon|Deepfire Thrower|Skorchit|Breath Attack|Dragon’s Brew|Brass Bull|Flames/,(t,h,d,o)=>{if(/Breath|Bull/.test(o.g||''))G(t,h-t+.2,.34,100,125,30,1100,.06);else N(t,.1,.34,'bandpass',1500,2,500,.01);N(t+.05,.85,.42,'bandpass',420,.6,1100,.18);F(t+.05,1.15,1.2);S(h,.5,.24,86,50)}],
+    [/Pestilent Pulpit/,(t,h)=>{B(t+.02,.17,185,.9);W(t+.05,.6,.24);N(h,.7,.28,'lowpass',1000,.8,350,.15);Q(h,.6,10,.2,180,420)}],
+    [/Canister|Grenade/,(t,h)=>{N(t,.12,.26,'bandpass',700,1.4,1700,.03);K(t+.05,h-t,9,.1,3800,6000);X(h,.8,130);N(h+.1,.6,.16,'highpass',3200,.6,0,.08)}],
+    [/Rocket|Wyrm-Slayer/,(t,h,d,o)=>each(o.n,4,(i)=>{const q=t+.02+i*.09;N(q,h-t,.34,'bandpass',900,.9,3600,.05);S(q,h-t,.07,500,1400,'sawtooth',.04);X(h+i*.1,.62,112)})],
+    [/Git Launcher/,(t,h)=>{arm(t+.02);V(t+.12,h-t-.12,.4,622,988,'e',.04);S(h,.18,.6,150,48);N(h,.1,.5,'lowpass',900,.9);V(h+.02,.12,.3,330,196,'a',.01)}],
+    [/Scratapult/,(t,h)=>{arm(t+.02,.9);lob(t,h,.08);for(let i=0;i<5;i++)N(h+i*.05,.05,.4,'bandpass',700+R()*1500,1.6);for(let i=0;i<4;i++)V(h+.05+i*.1,.08,.14,1175+R()*300,1600,'i',.01)}],
+    [/Charnel/,(t,h)=>{arm(t+.02);V(t+.14,h-t,.22,262,440,'o',.15);for(let i=0;i<6;i++)N(h+i*.05+R()*.02,.035,.42,'bandpass',900+R()*900,4);S(h,.2,.44,130,46);V(h+.05,.5,.16,220,147,'a',.05)}],
+    [/Mortar/,(t,h)=>{S(t,.18,.8,160,52);N(t,.16,.7,'lowpass',1000,.8,220);lob(t,h,.12);X(h,1,90)}],
+    [/Catapult|Trebuchet|Splatterer|Hurl/,(t,h)=>{arm(t+.02,1.1);E(t+.1,.3,.24,300,900);lob(t,h,.07);S(h,.4,.8,96,34);J(h,1.1,6)}],
+    [/Forge Gun/,(t,h,d,o)=>{volley(t,h,o,1.2,4,.2);N(t+.03,.4,.16,'highpass',3400,.7,1800,.03);M(h,.07,1,.25)}],
+    [/Hail Shot/,(t,h)=>{gun(t+.02,1.1,1.5);K(h-.03,.24,26,.4,900,3800,2.4,.022);S(h,.14,.3,160,70)}],
+    [/Blunderbuss/,(t,h,d,o)=>{volley(t,h,o,1.4,5,.2);K(h-.04,.25,16,.26,1000,3200,2.4,.02)}],
+    [/Hand Cannon/,(t,h,d,o)=>each(o.n,4,(i,k)=>{gun(t+.02+.24*i/k,1,1.7);S(h+.24*i/k,.16,.4,130,50);pock(h+.24*i/k,1.4)})],
+    [/Cannon/,(t,h)=>{X(t+.02,1,78);N(t+.02,.06,.6,'highpass',1500,.6);E(t+.12,h-t-.1,.18,1800,700,2);S(h,.3,.7,120,38);J(h,.9,5)}],
+    [/Jezail|Mauss|Rotary/,(t,h,d,o)=>each(o.n,/Rotary/.test(o.g||'')?9:5,(i,k)=>{const q=t+.02+.3*i/k;gun(q,.8,.8);S(q,.12,.12,2400,700,'sawtooth',.002);pock(h+.3*i/k,1.1)})],
+    [/Volley|Organ/,(t,h,d,o)=>{for(let i=0;i<9;i++){gun(t+.02+i*.042+R()*.008,.85,1.15);if(i%2)pock(h+i*.042,1.1)}}],
+    [/Handgun|Pistol|Rifle|Repeater Gun|Forge Repeater|Flintlock/,(t,h,d,o)=>volley(t,h,o,1,8,/Repeater/.test(o.g||'')?.38:.24)],
+    [/Harpoon/,(t,h)=>{arm(t+.02,.9);E(t+.05,h-t,.2,900,2400,2);K(t+.08,h-t,14,.14,1700,3000,5,.01);M(h,.13,.8,.3);S(h,.2,.6,150,46)}],
+    [/Vassal Slingshot/,(t,h)=>{S(t+.02,.16,.4,110,260,'triangle');N(t+.05,.08,.3,'bandpass',900,1.2);lob(t,h,.08);X(h,.8,112);F(h,.5,.5)}],
+    [/Magnetic Great Bow|Ballista|Bolt Thrower|Scorpion|Skewerer|Giant Aspis|Hawthorne|Ogre Crossbow|Sky Reaper/,(t,h,d,o)=>{const n=/seri|Reaper|Daeb|Great Bow/.test(o.g||'')?Math.min(6,o.n):Math.min(3,Math.max(1,o.n));for(let i=0;i<n;i++){const s=n>1?.24*i/n:0;S(t+.02+s,.14,.44,150,68,'sawtooth',.001);N(t+.02+s,.05,.5,'bandpass',700,1.1);N(t+.06+s,h-t-.06,.16,'bandpass',2200,2,1000,.03);S(h+s,.16,.55,140,48);N(h+s,.06,.5,'lowpass',1300,1)}if(/Magnetic/.test(o.g||''))K(t,h-t+.2,14,.2,2600,6000)}],
+    [/Hunting Spear|Javelin/,(t,h,d,o)=>each(o.n,6,(i,k)=>{const s=.16*i/k+R()*.02;N(t+.03+s,.2,.26,'bandpass',600,1.4,1500,.05);N(h+s,.05,.36,'lowpass',1100,1);S(h+s,.09,.34,150,64)})],
+    [/Throwing|Rune of Returning/,(t,h,d,o)=>each(o.n,7,(i,k)=>{const s=.22*i/k;for(let j=0;j<3;j++)N(t+.03+s+j*.08,.045,.17,'bandpass',1500+j*300,2,2600,.015);M(h+s,.06,1.1+R()*.3,.14);N(h+s,.04,.3,'lowpass',1200,1)})],
+    [/Sling/,(t,h,d,o)=>{for(let j=0;j<2;j++)N(t+j*.1,.08,.2,'bandpass',500,1.6,1100,.03);each(o.n,6,(i,k)=>pock(h+.22*i/k+R()*.02,1.4))}],
+    [/Blowpipe|Thorn|Spikes/,(t,h,d,o)=>each(o.n,7,(i,k)=>{const s=.22*i/k+R()*.02;N(t+.02+s,.07,.34,'bandpass',1200,1.2,2600,.008);N(h+s,.02,.3,'bandpass',2400,4)})],
+    [/Spit/,(t,h,d,o)=>{G(t,.14,.3,170,120,48,1300,.02);N(t+.06,.12,.3,'bandpass',1300,1.2,2600,.02);N(h,.65,.32,'highpass',2800,.7,4600,.03);Q(h,.5,12,.2,240,620)}],
+    [/Magnetic/,(t,h,d,o)=>{bow(t,h,o,1);K(t,h-t+.25,12,.2,2600,6000);S(t,h-t+.1,.07,110,220,'sawtooth',.05)}],
+    [/Crossbow|Handbow/,(t,h,d,o)=>each(o.n,8,(i,k)=>{const s=.24*i/k+R()*.02;N(t+.02+s,.022,.44,'bandpass',1700,2);S(t+.025+s,.06,.26,240,105,'sawtooth',.001);N(t+.05+s,h-t-.05,.09,'bandpass',3000,2.4,1700,.02);N(h+s,.035,.38,'lowpass',1300,1);S(h+s,.05,.24,190,92)})],
+    [/./,(t,h,d,o)=>{bow(t,h,o,/Long|Great/.test(o.g||'')?1.15:1,.28);if(o.fire)F(h,.45,.4)}]];
+  /* ---- a round of combat: swords on shields, no voices. A struck thing rings in its own modes: [frequency, loudness, seconds] ----
+     o.w: 1 steel shield, 2 wooden shield with an iron boss, 3 blade on blade and shields mixed */
+  const ring=(t,p,L,k=1,l=1)=>{for(const[f,v,d]of L)for(const c of[1,1.004+R()*.004])S(t,d*l,p*v*.5,f*k*c,0,'sine',.0008)},
+    tk=(t,p,f=3800)=>{N(t,.012,p,'highpass',f,.7,0,.0006);N(t,.035,p*.55,'bandpass',f*.62,.9,f*.4,.0008)},
+    BL=[[1480,.5,.16],[2210,.7,.3],[3170,.8,.36],[4460,.55,.28],[5930,.4,.2],[7710,.22,.12]],/* the blade */
+    SS=[[312,.9,.16],[547,1,.24],[836,.8,.28],[1190,.6,.24],[1730,.4,.18]],/* a steel shield: a deep bong under the clang */
+    WS=[[165,1.3,.09],[288,1,.07],[430,.7,.055],[690,.4,.04]],/* planks */
+    HIT=[(q,p)=>{const k=.9+R()*.2;tk(q,.75*p);ring(q,.17*p,BL,k,.75);ring(q,.2*p,SS,.88+R()*.26);S(q,.09,.42*p,175,72);N(q,.05,.34*p,'lowpass',1300,.8,420)},
+      (q,p)=>{const k=.9+R()*.2;tk(q,.55*p,3000);ring(q,.1*p,BL,k,.45);ring(q,.42*p,WS,.88+R()*.26);N(q,.06,.6*p,'bandpass',760+R()*240,1,420);S(q,.1,.5*p,150,60)},
+      (q,p)=>{const k=1.05+R()*.25;tk(q,.8*p,4400);ring(q,.24*p,BL,k,1.25);if(R()<.45)for(let i=0;i<5;i++)N(q+.05+i*.016,.02,.16*p,'bandpass',(3000+i*420)*k,5)}],
+    ML=(t,h,d,o)=>{const w=o.w||2,H1=(q,p,i)=>HIT[w===3?(i%3===2?0:2):w-1](q,p);
+      /* the lines meet: many shields at once; then single blows, uneven, as men strike and parry */
+      if(o.ch)for(let i=0;i<4;i++)HIT[w===2?1:0](t+.02+i*.034+R()*.012,1-i*.12);
+      const T0=o.ch?[.24,.4,.5,.66,.86,.94]:[.03,.2,.28,.46,.64,.72,.92];T0.forEach((k,i)=>H1(t+(k+R()*.03)*d,[1,.72,.9,.66,.95,.6,.8][i],i));
+      if(o.big)for(const k of[.12,.55]){S(t+k*d,.34,.6,92,34);N(t+k*d,.16,.5,'lowpass',700,.8,220)}};
+  /* starts one; gives back a gain that can be turned down */
+  const go=(k,n,ms,hit,o={})=>{const i=k==='gn'?GN.findIndex(z=>z[0].test(n)):0,f=k==='sp'?SP[n]:k==='ml'?ML:GN[i][1],lv=FSL[k==='sp'?n:k==='ml'?'#':i]||1;if(!f)return null;const b=C.createGain(),s=C.createGain(),t=C.currentTime+.01,d=ms/1000;b.gain.value=lv;s.gain.value=k==='sp'?.34:.14;b.connect(O);b.connect(s).connect(rv);U=b;try{f(t,t+d*hit,d,{n:1,...o,g:n})}finally{U=O}return b};
+  return{SP,GN,ML,go}};
+/* how loud each one is against the others: measured, written by fsnd.js. A spell by its name, a weapon by its place in GN, # the combat */
+const FSL={0:1.05,1:0.27,2:1.81,3:1.63,4:1.54,5:0.91,6:2.05,7:0.97,8:1.22,9:1.34,10:3.07,11:1.96,12:0.89,13:1.33,14:0.85,15:0.94,16:0.79,17:0.86,18:0.82,19:0.91,20:0.83,21:0.82,22:1.4,23:1.04,24:1.74,25:2.38,26:3.11,27:3.52,28:5,29:1.09,30:2.82,31:2.8,32:2.71,"Living Steel":1.84,"Corruption of Tin":1.06,"Chalice of Gold":1.7,"Silver Spike":0.97,"Word of Iron":1.32,"Quicksilver Lash":1.59,"Altered Sight":1.81,"Truth of Time":1.19,"Weal and Woe":1.51,"Ice and Fire":1.36,"Cosmic Scales":1.24,"Thunder and Lightning":0.82,"Foresight":1.32,"Immortal’s Bane":1,"The Stars Align":1.73,"Fate’s Judgement":2.15,"Augury of Triumph":0.61,"Inescapable Doom":1.55,"Doom!":0.89,"Fountain of Youth":1.68,"Entwining Roots":1.55,"Veil of Mist":2.99,"Shield of Thorns":2.18,"Stone Skin":2.12,"Mud Slide":1.9,"Whispers of the Veil":3.95,"Danse Macabre":3.36,"Chorus of the Damned":1.18,"Touch of the Reaper":2.62,"Spectral Blades":1.9,"Soul Blight":1.26,"The Devouring Dark":1.3,"Blood Curse":1.82,"Hand of Glory":2.6,"Pentagram of Pain":0.97,"Umbral Majesty":1.21,"The Grave Calls":1.93,"Fireball":0.93,"Flaming Swords":2.27,"Dragon’s Roar":0.56,"Pyroclastic Flow":1.33,"Pillars of Fire":3.01,"Tidal Flame":0.93,"Swarm of Insects":1.72,"Savage Fury":0.71,"Awaken the Beast":0.69,"Predator’s Instinct":0.77,"Wild Guardian":0.65,"Totemic Summon":1.22,"Smite the Unbeliever":0.59,"Light of Faith":1.11,"Weight of Judgement":0.58,"Holy Affliction":0.72,"Wrath of God":1.2,"Wrath!":0.66,"Rain of Fire":1.51,"Mind Fog":1.5,"Mirror Image":1.5,"Illusory Paths":3.73,"Shrouded Steps":4.31,"Clouded Sight":2.69,"Cauldron’s Curse":1.09,"Curse of Nezibkesh":0.63,"Iovanis’ Thunder":0.73,"Echoes of the Dark Forest":1.97,"Curse of the Phantom Queen":0.99,"Spear of Infinity":0.84,"Favour of Meladys":1.84,"Breath of the Lady":3.77,"Children of Umi":1.82,"Guile and Fury":0.79,"Life Finds a Way":2.89,"Forest Embrace":2.42,"Scouring Sands":1.35,"Arise!":1.62,"Hellfire":1.14,"Rod of Battle":0.94,"Gnarled Hide Totem":1.55,"Rune of Revocation":1.77,"Rune of Reckoning":1.09,"Rune of Resolve":1.57,"Rune of Gleaming":1.82,"Ullor’s Blessing":1.19,"Sunna’s Blessing":1.26,"Volund’s Blessing":1.06,"Dispel":2.34,"Miscast":0.79,"+":2.23,"-":2.92,"!":1.19,'#':0.63};
 /* ================= sound, music, vibration =================
    everything is made on the spot with Web Audio, there are no sound files */
 const SD0={fx:1,mu:1,vb:1,vf:.7,vm:.35,mt:2};
@@ -8771,21 +8989,24 @@ const mkMu=(C,O,k=0)=>{
     if(k===0){const B=.62;while(nx<to){const p=PT[o.hot?1:n%4===3?2:0];for(const[i,v]of p)skin(nx+i*B+R()*.012,v*(o.hot?.42:.32),i%2?118:100);n++;nx+=(o.hot?4:8)*B}while(hx<to){if(!o.hot){hrn(hx,50,2.6,.05);if(R()<.6)hrn(hx+2.3,57,3.2,.05)}hx+=24+R()*14}}
     if(k===2)while(nx<to){const c=HM[n%8];c.forEach((m,i)=>hum(nx+i*.2,m,8.5,[.3,.24][i]));if(n%4===3)hum(nx+1.5,c[1]+7,6,.1);if(o.hot)dm(nx+.1,.5);n++;nx+=6.2}},stop(){nx=dx=wx=hx=0}}};
 /* ---------- the live side ---------- */
-const SND=(()=>{let C=null,F=null,M=null,mo=null,fb,mb,ms,last={},iv=0,on=0;
+const SND=(()=>{let C=null,F=null,FS=null,AB=[],FT={},M=null,mo=null,fb,mb,ms,last={},iv=0,on=0;
   const AC=window.AudioContext||window.webkitAudioContext;
-  const start=()=>{if(C||!AC)return C;try{C=new AC({latencyHint:'interactive'});try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.connect(C.destination);fb=C.createGain();mb=C.createGain();fb.connect(cp);mb.connect(cp);fb.gain.value=SDS.vf;mb.gain.value=.0001;F=mkFx(C,fb)}catch(e){C=null}return C};
+  const start=()=>{if(C||!AC)return C;try{C=new AC({latencyHint:'interactive'});try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.connect(C.destination);fb=C.createGain();mb=C.createGain();fb.connect(cp);mb.connect(cp);fb.gain.value=SDS.vf;mb.gain.value=.0001;F=mkFx(C,fb);FS=mkFs(C,fb)}catch(e){C=null}return C};
   const wake=()=>{if(!SDS.fx&&!SDS.mu)return;if(!start())return;if(C.state!=='running'&&!document.hidden)C.resume().catch(()=>{});mus()};
   const inM=()=>!!(typeof P!=='undefined'&&P&&P.U&&!PU.hm&&P.stage!=='plan'&&P.stage!=='end'&&document.body.classList.contains('pfull')),hot=()=>P.stage==='play'&&(P.ph===5||P.ph===0&&P.turn>1||P.turn>4);
   /* the music follows the match: on in a match, quiet everywhere else */
   const mus=()=>{const w=SDS.mu&&C&&C.state==='running'&&!document.hidden&&inM();if(w){if(!M||M.k!==(SDS.mt|0)){if(M)M.stop();if(mo)mo.gain.setTargetAtTime(0,C.currentTime,.4);mo=C.createGain();mo.connect(mb);M=mkMu(C,mo,SDS.mt|0);M.k=SDS.mt|0}if(!on){on=1;clearTimeout(ms);mb.gain.cancelScheduledValues(C.currentTime);mb.gain.setValueAtTime(Math.max(.0001,mb.gain.value),C.currentTime);mb.gain.linearRampToValueAtTime(SDS.vm,C.currentTime+2)}M.fill(C.currentTime+1.6,{hot:hot(),war:P.stage==='play'});if(!iv)iv=setInterval(mus,700)}else if(on){on=0;if(C){mb.gain.cancelScheduledValues(C.currentTime);mb.gain.setValueAtTime(mb.gain.value,C.currentTime);mb.gain.linearRampToValueAtTime(.0001,C.currentTime+.6)}clearInterval(iv);iv=0;if(M)M.stop()}};
   const play=(k,...a)=>{if(window.SLOG)SLOG(k,a);if(!SDS.fx||!C||C.state!=='running'||!F[k])return;const t=C.currentTime;if(t-(last[k]||-9)<(k==='click'?.03:.12))return;last[k]=t;try{F[k](t+.004,...a)}catch(e){if(window.SLOG)SLOG('HATA '+k+e.message,[])}};
+  /* the sound of a spell, a volley or a round of combat (fxsnd.js); many at once (an aura) count as one. had(k): it was played, so the plain one stays silent */
+  const fx=(k,n,ms,hit,o)=>{const w=Date.now(),id=k+n;if(window.SLOG)SLOG('fx',[k,n]);if(w-(FT[id]||0)<90)return;FT[id]=w;FT[k==='ml'?'cmb':'shot']=w;if(!SDS.fx||!C||C.state!=='running')return;const b=FS.go(k,n,ms,hit,o);if(b){AB=AB.filter(z=>z[1]>w);AB.push([b,w+ms+1500])}},
+    cut=()=>{if(C)for(const[b]of AB){b.gain.cancelScheduledValues(C.currentTime);b.gain.setTargetAtTime(0,C.currentTime,.04)}AB=[]},had=k=>{const r=Date.now()-(FT[k]||0)<(k==='cmb'?6e5:9e3);if(k!=='shot')FT[k]=0;return r};
   /* a phone that knows the Vibration API gets patterns; an iPhone (iOS 17.4–26.4) only ticks while a finger taps, through its own switch */
   let lb=null;const IOS=!navigator.vibrate&&/iP(hone|ad|od)/.test(navigator.userAgent)||!navigator.vibrate&&navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);
   const vib=(p,tap)=>{if(!SDS.vb)return;if(navigator.vibrate){try{if(!navigator.userActivation||navigator.userActivation.hasBeenActive)navigator.vibrate(p)}catch(e){}return}if(tap&&IOS){if(!lb){lb=document.createElement('label');lb.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';lb.setAttribute('aria-hidden','true');lb.innerHTML='<input type="checkbox" switch tabindex="-1">';lb.dataset.sq='1';document.body.appendChild(lb)}try{lb.click()}catch(e){}}};
   const set=o=>{SDS={...SDS,...o};store.set('t9a-snd',SDS);if(C){fb.gain.setTargetAtTime(SDS.vf,C.currentTime,.03);if(on&&SDS.mu)mb.gain.setTargetAtTime(SDS.vm,C.currentTime,.1)}wake();mus();icon()};
   const icon=()=>{const b=$('#snd');if(b){const m=!SDS.fx&&!SDS.mu;b.innerHTML=SIC(!m);b.setAttribute('aria-pressed',!m)}};
   document.addEventListener('visibilitychange',()=>{if(!C)return;if(document.hidden){mus();C.suspend().catch(()=>{})}else wake()});
-  return{wake,play,vib,set,icon,mus,get C(){return C},get on(){return on}}})();
+  return{wake,play,fx,cut,had,vib,set,icon,mus,get C(){return C},get on(){return on}}})();
 const SIC=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>${on?'<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>':'<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>'}</svg>`;
 /* ---------- which event sounds like what ---------- */
 const HV={death:[60,40,120],hit:[90],mis:[40,40,40,40,160],clash:[30,40,30,40,60],turn:[40,60,40],win:[60,60,60,60,200],lose:[300],charge:[30,40,60],boom:[140],dice:[12,30,12,30,12]};
@@ -8795,10 +9016,11 @@ const mvKind=u=>{const h=hostOf(u),B=B_(h),R=R_(h),b=B.base||[20,20],x=B.x||{},c
 const stSnd=s=>{if(s&&s.d&&s.d.length)sfx('dice',s.d.length)};
 function sndEv(e){
   if(!e)return;const t=(e.t||'').replace(/^Bot: /,''),is=r=>r.test(t);
-  if(e.k==='cmb')return sfx('clash');
+  if(e.k==='cmb')return SND.had('cmb')?SND.vib(HV.clash):sfx('clash');
+  if(e.k==='shot'&&SND.had('shot'))return SND.vib([20]);
   if(e.k==='shot')return sfx(/Bow|bow|Ballista|Spear|Javelin|Skewerer|Trebuchet/.test(t)&&!/Trebuchet/.test(t)?'bow':/Mortar|Cannon|Rocket|Catapult|Trebuchet|Splatterer|Volcan/.test(t)?'boom':/gun|Gun|Blunderbuss|Pistol|Rifle|Flintlock|Jezail/.test(t)?'gun':/Breath|Flame|Naphtha|Fire|Thrower/.test(t)?'fire':is(/Trap|Destruction|Sweeping/)?'hit':/Stand and Shoot/.test(t)?'bow':'throw');
   if(e.brk)return;/* turn cards and phase ends have their own sign */
-  if(is(/Miscast (sonucu|result)/))return sfx('hit');if(is(/Miscast/)){sfx('mis');if(e.d&&e.d.length)SND.play('dice',e.d.length);return}if(is(/^(Dispel oldu|Dispelled)/)||is(/^Rune of Denial/))return sfx('disp');
+  if(is(/Miscast (sonucu|result)/))return sfx('hit');if(is(/Miscast/)){if(SND.had('spMiscast'))SND.vib(HV.mis);else sfx('mis');if(e.d&&e.d.length)SND.play('dice',e.d.length);return}if(is(/^(Dispel oldu|Dispelled)/)||is(/^Rune of Denial/))return SND.had('spDispel')||sfx('disp');
   if(is(/^Charge!/))return sfx('charge');if(is(/^(Charge tuttu|The charge works)/))return sfx('hit');if(is(/^(Charge tutmadı|The charge failed)/))return sfx('fail');
   if(is(/^(Flee|Yakalandı|Caught|Kaçtı)/))return sfx('flee');
   if(Object.keys(SPT).some(k=>t===k)){sfx('spell');if(e.d&&e.d.length)setTimeout(()=>sfx('dice',e.d.length),60);return}
@@ -9147,6 +9369,7 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+  [143,29,'09:34',[['Büyülerin, atışların ve yakın dövüşün artık kendi sesi var: her büyü adına uygun ses çıkarıyor, her silahın atışı ayrı duyuluyor, yakın dövüşte kılıçlar kalkana çarpıyor. Ses ve titreşim ayarındaki Oyun sesleri ile açıp kapatabilirsin.','Spells, shooting and melee now have their own sounds: every spell sounds like its name, each weapon has its own shot, and in melee swords strike shields. You can turn them on or off with Game sounds in the sound settings.']]],
   [142,29,'08:14',[['Masa canlandı: birlikler artık yürüyerek hareket ediyor, charge\'da koşup toz kaldırıyor. Her büyünün adına göre kendi animasyonu var, atışlar silaha göre değişiyor (ok, tüfek, top, roket, nefes), yakın dövüşte ön sıralar hamle yapıyor. Ekrana dokununca animasyon geçer. Maç menüsündeki Animasyon ayarından Açık, Az ya da Kapalı seçebilirsin.','The table has come alive: units now walk to their new place, and run and raise dust when they charge. Every spell has its own animation that fits its name, shooting looks different for each weapon (arrows, guns, cannons, rockets, breath), and the front ranks lunge in melee. A tap skips an animation. In the match menu you can set Animation to On, Less or Off.']]],
   [141,29,'07:59',[['Büyülerin menzili artık yapma zorluğunun hemen yanında yazıyor: Magic Phase\'de, büyücünün bilgisinde ve Büyü sayfasında.','The range of a spell now stands right next to its Casting Value: in the Magic Phase, on the card of the wizard and on the Magic page.']]],
   [140,29,'02:35',[['Yarım maçın artık hesabında: telefonda başladığın maçı bilgisayarda, bilgisayardakini telefonda kaldığı yerden sürdürüyorsun. İki cihazda da giriş yapmış olman yeter; ana sayfada Maça devam et\'e dokun. İki cihazda ayrı ayrı ilerlemiş maçlar varsa hangisinin süreceğini sana soruyor.','Your unfinished match now lives in your account: start it on your phone and go on where it stopped on your computer, or the other way round. Just sign in on both and tap Continue the match on the home page. If the two devices went on separately, the game asks which match goes on.']]],
@@ -9908,7 +10131,7 @@ ${PSY.ask&&psItem()?psAskH():S&&S.stage!=='end'?`${EN?"<div class=\"card cont\">
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'||mk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'29 December 08:17':'29 Aralık 08:17',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'29 December 09:35':'29 Aralık 09:35',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
