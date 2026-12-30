@@ -373,7 +373,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='ca4f0ccdfe';
+<script>const APPV='3eef0249e4';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -3986,7 +3986,7 @@ const TOTE=['gnarl','eyeT','bloodH','blackW'],totOut=(u,e)=>{if(TOTE.includes(e)
   /* f with the unit as it would be once e has pushed the older totem out */
   totTry=(u,e,f)=>{if(!e||!totHas(u,e))return f();const Z=[u,...jnd(u)].map(z=>[z,z.eff]);totOut(u,e);try{return f()}finally{for(const[z,q]of Z)z.eff=q}};
 function sim(u,v,who,fu='front',fv='front',xu,xv){
-  if(SIM.size>(FASTAI===2?20000:5000))SIM.clear();const ek=q=>[uk(q),mods(q),q.eff.map(e=>e[0]),...(q.jn||[]).map(i=>U_(i).eff.map(e=>e[0]).join()),auK(q),cnd(q)],key=[...ek(u),xu||'',...ek(v),xv||'',who,fu,fv].join('|');let r=SIM.get(key)||FASTAI===2&&SIM.get(key+'~');if(r)return r;
+  if(SIM.size>(FASTAI===2?20000:5000))SIM.clear();const ek=q=>[uk(q),mods(q),q.eff.map(e=>e[0]),...(q.jn||[]).map(i=>U_(i).eff.map(e=>e[0]).join()),auK(q),cnd(q),cmdKey&&AW(u.s).cm||cmdKey&&AW(v.s).cm?cmdKey(q):''],key=[...ek(u),xu||'',...ek(v),xv||'',who,fu,fv].join('|');let r=SIM.get(key)||FASTAI===2&&SIM.get(key+'~');if(r)return r;
   const A=totTry(u,xu,()=>sideU(u)),B=totTry(v,xv,()=>sideU(v));trimC(A,u,fu);trimC(B,v,fv);if(xu)effOn(A,xu);if(xv)effOn(B,xv);afflict(A,v);afflict(B,u);if(A.ring)B.weakFlame=true;if(B.ring)A.weakFlame=true;
   const z=E.simulate(A,B,{charger:who,contact:fv!=='front'?'b'+cap_(fv):fu!=='front'?'a'+cap_(fu):'front'},FASTAI===2?SIMN:350);
   r={w:z.aWin,l:z.bWin,brk:Math.min(1,z.bBreak+z.bWiped+z.bCrumble/v.hp*.6),lost:Math.min(1,z.aBreak+z.aWiped+z.aCrumble/u.hp*.6),da:z.aLost,db:z.bLost};SIM.set(FASTAI===2?key+'~':key,r);return r;
@@ -4052,6 +4052,7 @@ function place(u,v,arc,from,all_){
   const G=v.eng.map(e=>U_(e.id)).filter(z=>z&&z!==u&&z.id!==u.id&&z.nw&&turn(z.a,c.a)<1),others=[u.id,v.id,...G.map(z=>z.id)],good=l=>l.every(([z,o])=>{const p={x:c.x+ax[0]*o-(z===u?0:0),y:c.y+ax[1]*o,a:c.a},k=bx(z,p);if(z!==u){const dz=(bx(z).o.d-q.o.d)/2,n=uv(c.a);k.x-=n[0]*dz;k.y-=n[1]*dz}return inB(k)&&!TB().some(t=>BLK(t)&&hits(k,t))&&!alive().some(w=>!others.includes(w.id)&&ov(k,bx(w),.02))&&Math.abs(o)<(span+k.o.w)/2-.25});
   const mk_=l=>l.map(([z,o])=>{const n=uv(c.a),dz=(bx(z).o.d-q.o.d)/2;return[z,{x:c.x+ax[0]*o-n[0]*dz,y:c.y+ax[1]*o-n[1]*dz,a:mod(c.a)}]});
   if(!G.length){const L=alignL(u,v,arc,q.o.w,span,(src.x-c.x)*ax[0]+(src.y-c.y)*ax[1],all_);if(all_){const b=L.find(z=>good([[u,z.o]]));return b?L.filter(z=>z.t===b.t&&z.n===b.n&&good([[u,z.o]])).map(z=>({o:z.o,m:z.m,p:mk_([[u,z.o]])[0][1]})):[]}for(const z of L)if(good([[u,z.o]]))return mk_([[u,z.o]]);return null}
+  if(all_)return[];/* friends share the facing: there is no list of places for u alone */
   const proj=z=>(z.x-c.x)*ax[0]+(z.y-c.y)*ax[1],L=[...G.map(z=>[z,proj(z)]),[u,(src.x-c.x)*ax[0]+(src.y-c.y)*ax[1]]].sort((a,b)=>a[1]-b[1]),W=L.map(([z])=>bx(z).o.w+.05),tot=W.reduce((a,b)=>a+b,0);
   for(const sh of[0,.6,-.6,1.2,-1.2,2,-2]){let x=-tot/2+sh;const l=L.map(([z],i)=>{const o=x+W[i]/2;x+=W[i];return[z,o]});if(good(l))return mk_(l)}return null;
 }
@@ -6288,7 +6289,10 @@ function objV(u){
   if(W.pm&&(P.prim===0||P.prim===2)&&(R_(u).sc||P.prim===0&&(P.bmk||[]).includes(u.id)))v+=W.pm;return v}
 /* worth of one round of u against v, in points */
 const worth=(u,v,z)=>z.brk*ptsU(v)+(z.db/R_(v).max)*ptsU(v)*.35+(z.w-z.l)*30-z.lost*ptsU(u)-(z.da/R_(u).max)*ptsU(u)*.35;
-const chv=o=>{const z=sim(o.u,o.v,'a','front',o.arc);return{z,g:worth(o.u,o.v,z)}};
+const chv=o=>{const z=sim(o.u,o.v,'a','front',o.arc);return{z,g:worth(o.u,o.v,z)+round2(o,z)}};
+/* r2: a fight that the first round does not decide goes on: the next round, without what the charge brought, with what is left of both */
+function round2(o,z){const W=AW(o.u.s);if(!W.r2||oldA(o.u.s))return 0;const c=(1-Math.min(1,z.brk))*(1-Math.min(1,z.lost));if(c<.15)return 0;const u=o.u,v=o.v,a=u.hp,b=v.hp;
+  try{u.hp=Math.max(1,Math.round(a-z.da));v.hp=Math.max(1,Math.round(b-z.db));return W.r2*c*worth(u,v,sim(u,v,'none','front',o.arc))}finally{u.hp=a;v.hp=b}}
 /* a unit and the characters in it: when one of them charges out, the others cannot charge */
 const oneOf=S=>{const k=o=>o.out?[o.u.id,'h'+o.out.in]:[o.u.id,'h'+o.u.id];return{took:o=>k(o).some(i=>S.has(i)),take:o=>k(o).forEach(i=>S.add(i))}};
 function aiCharges(s){
@@ -6319,7 +6323,11 @@ function aiCharges3(s){
   const solo=P.U.filter(c=>c.s===s&&!c.dead&&inn(c)&&!B_(c).gen&&!B_(c).wiz&&B_(c).x.p[0]>=3&&canLeave(c)).flatMap(c=>chargeOpts(outOf(c)).filter(o=>!o.full).map(o=>({...o,...chv(o),out:c}))).filter(o=>o.p>=.7&&o.z.lost<.12&&o.g>90).map(o=>({...o,ev:o.p*o.g-60}));
   const all=alive(s).flatMap(u=>chargeOpts(u).filter(o=>!o.full).map(o=>val(o,u))).concat(solo).sort((a,b)=>b.ev-a.ev),pick=[],used=new Set(),{took,take}=oneOf(used);if(!P.trial)CHALL=all;if(CHT)CHT.push(...all);
   const both=(a,b)=>{/* two into the same enemy */const br=1-(1-a.z.brk)*(1-b.z.brk)*(1-.3*Math.min(1,a.z.w+b.z.w)),la=a.z.lost*.5,lb=b.z.lost*.5,V=ptsU(a.v),dm=Math.min(1,(a.z.db+b.z.db)/R_(a.v).max),own=(z,u)=>(z.da/R_(u).max)*ptsU(u)*.2;return a.p*b.p*(br*V+(1-br)*dm*.35*V-la*ptsU(a.u)-lb*ptsU(b.u)-own(a.z,a.u)-own(b.z,b.u)+(a.z.w+b.z.w-a.z.l-b.z.l)*15)+a.p*(1-b.p)*a.g+b.p*(1-a.p)*b.g-(1-a.p)*ptsU(a.u)*.06-(1-b.p)*ptsU(b.u)*.06};
+  /* c3: a third one into a strong enemy that two will hardly break */
+  const third=([a,b],o)=>{if(o.p<.45||o.out)return 0;const V=ptsU(o.v),q=L=>1-L.reduce((x,m)=>x*(1-m.p*m.z.brk),1)*(1-.3*Math.min(1,L.reduce((x,m)=>x+m.p*m.z.w,0))),x=q([a,b]),y=q([a,b,o]);if(x>.75)return 0;
+    return(y-x)*V+o.p*(1-y)*Math.min(1,o.z.db/R_(o.v).max)*.35*V-o.p*(1-y)*o.z.lost*.5*ptsU(o.u)-o.p*(o.z.da/R_(o.u).max)*ptsU(o.u)*.2-(1-o.p)*ptsU(o.u)*.06};
   for(const o of all){if(took(o))continue;const mate=pick.filter(p=>p.v===o.v);
+    if(mate.length===2&&W.c3){const g=third(mate,o);if(g>=25){pick.push({...o,ev:g});take(o)}continue}
     if(mate.length){if(mate.length>1||mate[0].z.brk*mate[0].p>.85||o.p<.3)continue;const g=both(mate[0],o)-mate[0].p*mate[0].g;if(g<15)continue;pick.push({...o,ev:g});take(o);continue}
     if(o.ev<W.min){let b=null;for(const q of all){if(q===o||q.v!==o.v||q.u===o.u||took(q)||q.p<.45||o.p<.45||q.out||o.out)continue;const g=both(o,q);if(g>40&&(!b||g>b[1]))b=[q,g]}if(!b)continue;pick.push(o,b[0]);take(o);take(b[0]);continue}
     pick.push(o);take(o)}
@@ -6333,7 +6341,8 @@ function aiReact({u,v,arc,p}){
   if(AW(v.s).hd&&!deci(v)&&[5,6,7,8,9,10].filter(r=>!inB(bx(v,{x:v.x+dx*r,y:v.y+dy*r,a:h}))).length>2){let g=p*reactV(u,v,z),left=1-p*z.brk;/* those it has answered with Hold! already strike as well */
     for(const w of alsoCh(u,v)){const y=sim(w,v,'a','front',w.ch.arc);g+=left*w.ch.p*reactV(w,v,y);left*=1-w.ch.p*y.brk}
     return g<fleeV(u,v,h,1)-Math.max(10,.05*ptsU(v))?'flee':'hold'}
-  return hold<after-10?'flee':'hold';
+  /* fc: a unit is lost only once, so standing is never weighed as worse than losing it */
+  return(AW(v.s).fc?Math.max(hold,-p*ptsU(v)):hold)<after-10?'flee':'hold';
 }
 /* what standing against u is worth, z: the fight as u sees it. A unit is lost only once: worth adds the blows of the round and the lost combat to a unit that is gone already,
    so that holding looked worse than certain death and the unit ran off the table (match of 28 December 2026) */
@@ -6355,9 +6364,9 @@ function fleeV(u,v,h,hd){/* hd: the others that declared a Charge against v coun
 /* the other targets of x and what a Charge there brings it */
 function redirV(x,M){const L=[],a=bx(x);for(const w of M){if(w.eng.some(e=>U_(e.id).s===x.s&&U_(e.id).ch))continue;const b=bx(w);if(!seeArc(a,b)||!los(a,b))continue;const k=arcOf(a,b).arc,p=Pch(rg(a,b),x,w,k);if(p<.1)continue;const g=p*worth(x,w,sim(x,w,'a','front',k));if(g>0)L.push([w,g])}return L}
 /* where a scoring unit wants to stand */
-function goal(u){
+function goal(u,raw){
   if(AW(u.s).lt&&[1,3,4].includes(P.prim)&&Math.abs(P.cnt[0]-P.cnt[1])>1)return null;/* the last counter changes nothing any more */
-  if(AW(u.s).pg)return goal2(u);const s=u.s,T=P.turn,sc=R_(u).sc;if(!sc)return null;const mates=(u.dep?alive(s):P.U.filter(q=>q.s===s&&!q.dead&&!inn(q))).filter(q=>R_(q).sc).sort((a,b)=>u.dep?a.x-b.x:a.r-b.r),i=mates.indexOf(u),n=mates.length,Y=y=>s?48-y:y;
+  if(AW(u.s).pg)return goal2(u,raw);const s=u.s,T=P.turn,sc=R_(u).sc;if(!sc)return null;const mates=(u.dep?alive(s):P.U.filter(q=>q.s===s&&!q.dead&&!inn(q))).filter(q=>R_(q).sc).sort((a,b)=>u.dep?a.x-b.x:a.r-b.r),i=mates.indexOf(u),n=mates.length,Y=y=>s?48-y:y;
   if(P.prim===1)return[[14,Y(34)],[58,Y(34)],[16,Y(14)],[56,Y(14)],[24,Y(30)]][n<3?i:i===0?(T>1?2:0):i===n-1?(T>1?3:1):i%2]||[36,Y(34)];
   if(P.prim===2)return T>=3?[u.x,Y(8)]:[u.x,Y(26)];
   if(P.prim===3)return i<n/2?MARK[0]:MARK[2];if(P.prim===4)return MARK[1];
@@ -6365,7 +6374,7 @@ function goal(u){
   return[u.x,Y(28)];
 }
 /* the hard bot shares the work out: one unit for each place that counts, the nearest first; whoever is left over goes where the enemy disputes a place, or is free to fight */
-function goal2(u){
+function goal2(u,raw){
   const s=u.s,T=P.turn;if(!R_(u).sc)return null;const M=(u.dep?alive(s):P.U.filter(q=>q.s===s&&!q.dead&&!inn(q))).filter(q=>R_(q).sc);
   const dep=!u.dep,X=q=>q.dep?q.x:36,Y=q=>q.dep?q.y:s?12:36,ds=(q,p)=>Math.hypot(p[0]-X(q),p[1]-Y(q));
   /* pairs of unit and place, nearest first, each once */
@@ -6374,6 +6383,10 @@ function goal2(u){
   if(P.prim===1){/* the nearest point of the quarter, clear of its borders and of the centre */
     const at=(q,[a,b])=>{let x=a?Math.max(38,X(q)):Math.min(34,X(q)),y=b?Math.max(26,Y(q)):Math.min(22,Y(q));const d=Math.hypot(x-36,y-24);if(d<10.5){const k=10.5/Math.max(.1,d);x=36+(x-36)*k;y=24+(y-24)*k}return[x,y]};
     return share(M,[[0,0],[1,0],[0,1],[1,1]],at).get(u.id)||null}
+  /* sp: no more units to a place than it takes to have the majority there (one more than the enemy can bring); the rest are free to fight. From turn 5 on everybody comes */
+  const foeN=p=>alive(1-s).filter(v=>scoring(v)&&Math.hypot(v.x-p[0],v.y-p[1])<14).length,sp=AW(s).sp&&!raw&&T<5&&!AW(s).lt;
+  if(sp&&P.prim===4){const L=[...M].sort((a,b)=>ds(a,MARK[1])-ds(b,MARK[1]));return L.indexOf(u)<Math.max(2,foeN(MARK[1])+1)?MARK[1]:null}
+  if(sp&&P.prim===3){const Q=[MARK[0],MARK[2]],r=share(M,Q),g=r.get(u.id);if(g)return g;const need=Q.map(p=>foeN(p)),L=M.filter(q=>!r.has(q.id)).sort((a,b)=>Math.min(...Q.map(p=>ds(a,p)))-Math.min(...Q.map(p=>ds(b,p))));for(const q of L){const i=Q.map((p,i)=>[i,ds(q,p)]).filter(([i])=>need[i]>0).sort((a,b)=>a[1]-b[1])[0];if(!i){if(q===u)return null;continue}need[i[0]]--;if(q===u)return Q[i[0]]}return null}
   if(P.prim===3){let Q=[MARK[0],MARK[2]];if(AW(s).lt){const E=alive(1-s).filter(scoring),O=Q.filter(p=>!E.some(v=>nearPt(v,p,6)));if(O.length)Q=O}const r=share(M,Q),g=r.get(u.id);if(g)return g;const F=alive(1-s).filter(scoring),f=Q.map(p=>F.filter(v=>Math.hypot(v.x-p[0],v.y-p[1])<14).length);return Q.map((p,i)=>[p,ds(u,p)-(f[i]?8:0)]).sort((a,b)=>a[1]-b[1])[0][0]}
   if(P.prim===4)return MARK[1];
   if(P.prim===5){if(P.skull)return P.skull;const c=P.clue.filter(t=>t.by===undefined).map(t=>TB()[t.i]).filter(Boolean).map(t=>[t.x,t.y]);return share(M,c).get(u.id)||MARK[1]}
@@ -6381,8 +6394,11 @@ function goal2(u){
 /* ---------- judgement ---------- */
 const AIW={dg:1,ch:.5,g1:2.2,g2:3.5,g3:5,near:2.2,ne2:.6,sup:.12,rel:.6,fail:.35,min:6,c2:.25,g0:1,b1:25,b2:70,b3:115,brk:150,s0:35,s1:.8,gdg:.2,ff:.06,eg:1.15,se:.55,sc:1.4,fl:0,br:0,ov:0,en:0,rk:0,fe:0,pg:0,hv:0,cp:0,ee:0,pb:0,mu:0,sm:0,sg:0,pm:0,fa:0,kp:0,md:0,mk:0,dp:0,dr:7.4,dd:2.1,du:3.2,da:2.6,dm:1.2,dc:13,ds:0.4,dt:0.2,dj:0.7,df:0.24,de:0.3,db:7,dl:2.8,dw:0.1,dv:0.2,dq:-0.3,dn:0,dq2:0,dk:6,dv0:.6,tw:0,dz:0,cf:0,mf:0,hd:0};/* hd: charge reaction near the table edge, a lost unit counts only once; mf: points a unit loses when it turns its back on the bulk of the enemy army (90° costs mf, straight at it nothing); cf: a charge on a weak enemy counts once: units that only repeat what a friend already does there gain little from facing it; fe: looks at who else can catch a unit that flees, and at the Redirect; rk: Battle Points a plan loses for each point at risk (riskP); fl: open flank or rear, br: a unit that would break stands in charge range, ov: where an Overrun ends, en: who can charge into the fight */
 /* the hard bot's own weights, found in training matches; the normal bot and the hints for the player stay with AIW */
-const AIH={...AIW,fl:.15,br:.3,ov:.6,en:.6,rk:.004,fe:1,pg:1,pb:1,sg:200,fa:1,md:1,mk:1,dp:1,dn:40,dz:1,cf:1,mf:16,hd:1,mv:1,nf:1};/* nf: a spell that changes nothing in the fight is worth nothing there, and one on movement nothing when the target has no turn left; dp, dn, dz: lays out dn whole deployments, keeps the best one and faces the enemy (depBest); md: plans the dice of the whole Magic Phase, the Dispel Dice of the other side included (magicGame); mk: a hex prepares the way for damage (comboV); pg: Scoring units share the places of the Primary, pb: counts the real reach of a place, sg: points for own units the opponent needs for the Secondary, fa: quicker estimates inside trial games */
-const hrd_=s=>P.trial||P.auto?!!(P.hw&&P.hw[s]):s===1&&HARD(),lastT=s=>P.turn>=6&&P.half===1&&P.act===s,AW=s=>hrd_(s)?lastT(s)?AIL:AIH:AIW;
+const AIH={...AIW,fl:.15,br:.3,ov:.6,en:.6,rk:.004,fe:1,pg:1,pb:1,sg:200,fa:1,md:1,mk:1,dp:1,dn:40,dz:1,cf:1,mf:16,hd:1,mv:1,nf:1,fc:1,ps:1,vg:1,pt:1,sm:200,pm:100,eo:.8,yl:80,cm:14,r2:.5,c3:1,pv:1,sp:1,gd:.35,hu:1,hs:0,gs:1,cs:1,wt:1,bl:1,sf:220};/* nf: a spell that changes nothing in the fight is worth nothing there, and one on movement nothing when the target has no turn left; dp, dn, dz: lays out dn whole deployments, keeps the best one and faces the enemy (depBest); md: plans the dice of the whole Magic Phase, the Dispel Dice of the other side included (magicGame); mk: a hex prepares the way for damage (comboV); pg: Scoring units share the places of the Primary, pb: counts the real reach of a place, sg: points for own units the opponent needs for the Secondary, fa: quicker estimates inside trial games */
+/* hu: in the trial games of the hard bot the other side plays like the people it meets, not like the bot. From 94 recorded matches: people declare 8.3 Charges a match, the bot 5.2; two or more into one enemy twice as often, three 0.23 times against 0.01;
+   they let a broken enemy go in 3 of 10 cases and an Overrun in 6 of 10. HUMS: the side that is played like that now; hs: that side always */
+let HUMS=null;const HUMC=new WeakMap(),humOf=W=>{let H=HUMC.get(W);if(!H){H={...W,hm:1,c3:1,min:-15,fail:W.fail*.4,ff:W.ff*.4,eg:W.eg*1.25,ch:W.ch*1.3,dg:W.dg*.85};HUMC.set(W,H)}return H};
+const hrd_=s=>P.trial||P.auto?!!(P.hw&&P.hw[s]):s===1&&HARD(),lastT=s=>P.turn>=6&&P.half===1&&P.act===s,AW0=s=>hrd_(s)?lastT(s)?AIL:AIH:AIW,AW=s=>{const W=AW0(s);return HUMS===s&&P.trial||W.hs?humOf(W):W};
 /* the last turn of the match, nobody moves after it: no charge to fear, none to prepare. lt: counts what stands on a place of the Primary now, and those units go first */
 const LT0={dg:0,ch:0,c2:0,near:0,ne2:0,fl:0,br:0,mf:0,gdg:0,en:0,ov:0,fail:0,rel:0,ff:0},AIL={...AIH,...LT0,lt:1};
 /* would u at p count for the Primary at the end? */
@@ -6390,6 +6406,18 @@ const endAt=(u,p,g)=>{const q={...u,x:p.x,y:p.y,a:p.a};return P.prim===1?quarter
 const oldA=s=>!!(window.OLDAI&&window.OLDAI[s]);
 /* what a charge of f into u at q costs u, in points: loss, and what f pays for it */
 function hitBy(u,q,f){const a=arcOf(f.b,q).arc,z=sim(u,f.v,'b',a,'front'),R=R_(u),F=R_(f.v),t=z.lost+(1-z.lost)*Math.min(1,z.da/R.max)*.5,b=z.brk+(1-z.brk)*Math.min(1,z.db/F.max)*.5;return{a,lost:z.lost,t,b,net:t*ptsU(u)-b*ptsU(f.v)+(z.l-z.w)*25}}
+/* what the fight tables must know about where a unit stands: General's Discipline and the Battle Standard's re-roll */
+const cmdKey=u=>(brave(u)?'b':'')+disOf(u);
+/* f with u standing at p, so that a fight there is reckoned with what reaches that spot */
+const standAt=(u,p,f)=>{const{x,y,a}=u;u.x=p.x;u.y=p.y;u.a=p.a;try{return f()}finally{u.x=x;u.y=y;u.a=a}};
+/* the Battle Standard Bearer's place: friends that fight or may soon have to, and are within 12″ of q, re-roll their break tests (Rally Around the Flag) */
+function bsbCover(u,q,ctx){
+  const L=ctx.flag||(ctx.flag=alive(u.s).filter(w=>w!==u&&!w.sh&&!R_(w).art&&!alive(u.s).some(g=>g!==u&&g!==w&&R_(g).bsb&&!g.sh&&rg(bx(g),bx(w))<=12)).map(w=>{const o=bx(w),n=w.eng.length?0:Math.min(99,...ctx.foes.filter(f=>!f.R.art&&!f.v.sh).map(f=>rg(o,f.b)));return{o,v:3*ptsU(w)*(w.eng.length?.16:n<18?.07*Math.min(1,(18-n)/8):0)}}).filter(z=>z.v));
+  return L.reduce((a,z)=>a+(rg(q,z.o)<=11.5?z.v:0),0)}
+/* the General's place: friends that fight or may soon have to, and would test on his Discipline within 12″ of q instead of their own */
+function genCover(u,q,ctx){
+  const L=ctx.cap||(ctx.cap=(()=>{const D=disOf(u);return alive(u.s).filter(w=>w!==u&&!w.sh&&!R_(w).art).map(w=>{const x=standAt(u,{x:-99,y:-99,a:u.a},()=>disOf(w)),g=Math.max(0,E.P2D6(D)-E.P2D6(x));if(g<.02)return null;const o=bx(w),n=w.eng.length?0:Math.min(99,...ctx.foes.filter(f=>!f.R.art&&!f.v.sh).map(f=>rg(o,f.b)));return{o,v:3*g*ptsU(w)*(w.eng.length?.5:n<18?.22*Math.min(1,(18-n)/8):0)}}).filter(z=>z&&z.v)})());
+  return L.reduce((a,z)=>a+(rg(q,z.o)<=11.5?z.v:0),0)}
 /* the danger of standing at q when the enemy's Charge Phase comes: the worst charge, and two of them together */
 function threat(u,q,foes,only,X){const L=[];for(const f of foes){if(only&&f.v!==only||f.R.art||f.v.eng.length||f.v.sh||f.v.dead)continue;const t=f.b;if(Math.hypot(t.x-q.x,t.y-q.y)>34||!seeArc(t,q))continue;const d=rg(q,t),pr=Pch(d,f.v);if(pr<.03||opaque(t.x,t.y,q.x,q.y))continue;const h=hitBy(u,q,f);L.push({...h,pr,f});if(X){if(h.a!=='front')X.fl=Math.max(X.fl||0,pr*(h.a==='rear'?1.4:1));X.br=Math.max(X.br||0,pr*h.lost)}}
   L.sort((a,b)=>b.pr*b.net-a.pr*a.net);let v=0;if(L[0])v=Math.max(0,L[0].pr*L[0].net);
@@ -6403,9 +6431,37 @@ function chCover(u,F){const C=new Map(),q=bx(u);for(const m of mateCh(u,F)){cons
   for(const f of F){const o=C.get(f.v.id);if(!o||!seeArc(q,f.b)||opaque(q.x,q.y,f.b.x,f.b.y))continue;const pr=Pch(rg(q,f.b),u);if(pr>=.25&&pr*worth(u,f.v,sim(u,f.v,'a','front',arcOf(q,f.b).arc))>o.g)C.delete(f.v.id)}return C}
 /* which way the bulk of the enemy army lies from p: every enemy pulls by its points, a cheap one hardly at all, one far away less */
 function mainDir(F,x,y){let a=0,b=0;for(const f of F){const dx=f.b.x-x,dy=f.b.y-y,d=Math.max(6,Math.hypot(dx,dy)),w=Math.max(0,(f.pt??(f.pt=ptsU(f.v)))-150)/d/(d+12);a+=dx*w;b+=dy*w}return a||b?hdg(a,b):null}
+/* eo: do not hand the enemy an Overrun: a unit it can break with a friend right behind it, or the one that stands behind such a friend */
+function ovRun(f,u,q){const t=f.b;if(f.R.art||f.v.eng.length||f.v.sh||f.v.dead||Math.hypot(t.x-q.x,t.y-q.y)>34||!seeArc(t,q))return null;const pr=Pch(rg(q,t),f.v);if(pr<.2||opaque(t.x,t.y,q.x,q.y))return null;const lost=hitBy(u,q,f).lost;if(lost<.25)return null;return{v:f.v,n:pr*lost,from:bx(f.v,{x:q.x,y:q.y,a:hdg(q.x-t.x,q.y-t.y)})}}
+const ovInto=(o,w,q)=>{const h=runInto({...o.from},[{...q,v:w}],TB());return h.k==='unit'&&h.s<=8?o.n*Math.max(0,worth(o.v,w,sim(o.v,w,'a','front',arcOf(o.from,q).arc))):0};
+function ovRisk(u,q,ctx){const M=ctx.ovm||(ctx.ovm=alive(u.s).filter(w=>w!==u&&!w.eng.length&&!w.sh&&w.dep).map(w=>({w,q:bx(w)}))),T=ctx.ovt||(ctx.ovt=M.flatMap(m=>ctx.foes.map(f=>ovRun(f,m.w,m.q)).filter(Boolean)));let v=0;
+  for(const f of ctx.foes){const o=ovRun(f,u,q);if(o)for(const m of M)v=Math.max(v,ovInto(o,m.w,m.q))}
+  for(const o of T)v=Math.max(v,ovInto(o,u,q));return v}
+/* yl: a unit that cannot score keeps out of the way of a friend that still has to reach its place */
+function yieldHit(u,q,ctx){const C=ctx.cor||(ctx.cor=alive(u.s).filter(w=>w!==u&&w.dep&&!w.eng.length&&!w.sh&&R_(w).sc).map(w=>{const g=goal(w);return g&&!nearPt(w,g,5.8)?{x:w.x,y:w.y,g,w:bx(w).o.w}:null}).filter(Boolean));
+  return C.some(c=>{const dx=c.g[0]-c.x,dy=c.g[1]-c.y,t=Math.max(.15,Math.min(1,((q.x-c.x)*dx+(q.y-c.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(q.x-c.x-dx*t,q.y-c.y-dy*t)<(q.o.w+c.w)/4+2.5})}
+/* wt: Forest and Water as they really are for this unit: the Rank Bonus is lost only without Strider, Dangerous Terrain Tests only where they apply (Water: Metal Armour and Height 0-3) and only for what is marched through */
+const ranked=u=>R_(u).n0>9;
+function terCost(u,q,k,big){let v=0;if(ranked(u)&&rough(q,'FW').some(t=>!stri(u,t.k)))v+=big;
+  if(k==='March'){const R=R_(u);if(!R.ghost)for(const t of TB())if(!BLK(t)&&(hits(q,t)||!R.fly&&crossT(t,u.x,u.y,q.x,q.y)))for(const z of[u,...jnd(u)])if(DNG(z,t)){const C=B_(z);v+=(z===u?Math.ceil(mods(u)/2):1)*Math.max(1,C.h)*(7-dngN(t))/6*C.pts/Math.max(1,C.max)}}
+  return v}
+/* bl: is the straight lane from a to b shut for a Charge by u, by Impassable Terrain or by something that will not get out of the way? L: more units that stand there */
+function laneShut(u,a,b,L){const R=R_(u);if(R.fly)return false;const[fx,fy]=frontC(a),h=hdg(b.x-fx,b.y-fy),D=Math.hypot(b.x-fx,b.y-fy)-Math.min(b.o.w,b.o.d)/2-.6;if(D<1)return false;const[dx,dy]=uv(h),lane={x:fx+dx*(D/2+.3),y:fy+dy*(D/2+.3),a:h,o:{w:Math.max(.8,a.o.w*.7),d:D-.3}};
+  return(L||[]).some(o=>ov(lane,o,-.05))||!(R.ghost)&&TB().some(t=>BLK(t)&&ov(lane,tb(t),-.05))}
+const pr_=(u,q,t,ctx)=>laneShut(u,q,t,ctx.arts||(ctx.arts=alive(u.s).filter(w=>w!==u&&w.dep&&R_(w).art).map(w=>bx(w))));
+/* sf: what a cheap unit is worth in the way of the enemy: it shuts the lane to a dearer friend, or it is the bait that brings the enemy before a friend's Charge */
+const chaff=u=>{const R=R_(u);return!R.art&&!R.gen&&!R.bsb&&!u.eng.length&&!u.sh&&R.pts<=AW(u.s).sf};
+function guard(u,ctx){if(ctx.grd)return ctx.grd;const M=alive(u.s).filter(w=>w!==u&&!w.sh&&!R_(w).art&&!w.eng.length&&R_(w).pts>=1.7*R_(u).pts).map(w=>({w,q:bx(w)})),T=[];
+  for(const f of ctx.foes){if(f.R.art||f.v.eng.length||f.v.sh||rm_(f.v))continue;for(const m of M){const t=f.b;if(Math.hypot(t.x-m.q.x,t.y-m.q.y)>30||!seeArc(t,m.q))continue;const pr=Pch(rg(m.q,t),f.v);if(pr<.25||opaque(t.x,t.y,m.q.x,m.q.y)||laneShut(f.v,t,m.q))continue;const g=pr*hitBy(m.w,m.q,f).net;if(g>25)T.push({f,m,g})}}
+  T.sort((a,b)=>b.g-a.g);return ctx.grd={M,T:T.slice(0,8)}}
+function sacV(u,q,ctx){const G=guard(u,ctx),W=AW(u.s);let v=0;const seen=new Set();
+  for(const z of G.T){if(seen.has(z.f.v.id))continue;if(laneShut(z.f.v,z.f.b,z.m.q,[q])){v+=.75*z.g;seen.add(z.f.v.id)}}
+  let bait=0;for(const f of ctx.foes){if(f.R.art||f.v.eng.length||f.v.sh||rm_(f.v))continue;const t=f.b;if(Math.hypot(t.x-q.x,t.y-q.y)>24||!seeArc(t,q))continue;const pr=Pch(rg(q,t),f.v);if(pr<.5)continue;const e=bx(f.v,{x:q.x,y:q.y,a:hdg(q.x-t.x,q.y-t.y)});
+    for(const m of G.M){if(rg(m.q,q)<1||Math.hypot(m.q.x-q.x,m.q.y-q.y)>18||!seeArc(m.q,e))continue;const pm=Pch(rg(m.q,e),m.w);if(pm<.5)continue;const a=arcOf(m.q,e).arc,now=seeArc(m.q,t)?Pch(rg(m.q,t),m.w)*Math.max(0,worth(m.w,f.v,sim(m.w,f.v,'a','front',arcOf(m.q,t).arc))):0,g=pr*(pm*Math.max(0,worth(m.w,f.v,sim(m.w,f.v,'a','front',a)))-now);bait=Math.max(bait,g)}}
+  return Math.min(300,v+.5*bait)}
 function posScore2(u,p,k,ctx,out){/* out: the parts, for the report */
-  const R=R_(u),q=bx(u,p),W=AW(u.s);let ch=0,ch2=0,near=99;const X=W.fl||W.br?{}:null,dg=threat(u,q,ctx.foes,undefined,X);
-  for(const f of ctx.foes){const t=f.b,c=Math.hypot(t.x-q.x,t.y-q.y);near=Math.min(near,c);if(c>30||R.art||!seeArc(q,t))continue;const pr=Pch(rg(q,t),u);if(!pr||opaque(q.x,q.y,t.x,t.y))continue;const z=sim(u,f.v,'a','front',arcOf(q,t).arc),cv=W.cf&&!R.art?(ctx.cov||(ctx.cov=chCover(u,ctx.foes))).get(f.v.id):null,g=pr*Math.max(0,worth(u,f.v,z))*(cv?1-Math.min(1,W.cf*cv.x):1);if(g>ch){ch2=ch;ch=g;if(out){out.tv=f.v;out.tp=pr}}else ch2=Math.max(ch2,g)}
+  const R=R_(u),q=bx(u,p),W=AW(u.s);let ch=0,ch2=0,near=99;const X=W.fl||W.br?{}:null,dg=W.cm?standAt(u,p,()=>threat(u,q,ctx.foes,undefined,X)):threat(u,q,ctx.foes,undefined,X);
+  let bN=0,bS=0;for(const f of ctx.foes){const t=f.b,c=Math.hypot(t.x-q.x,t.y-q.y);near=Math.min(near,c);if(c>30||R.art||!seeArc(q,t))continue;const shut=W.bl&&pr_(u,q,t,ctx),pr=Pch(rg(q,t),u)*(shut?.1:1);if(W.bl&&!f.v.sh){bN++;if(shut)bS++}if(!pr||opaque(q.x,q.y,t.x,t.y))continue;const z=W.cm?standAt(u,p,()=>sim(u,f.v,'a','front',arcOf(q,t).arc)):sim(u,f.v,'a','front',arcOf(q,t).arc),cv=W.cf&&!R.art?(ctx.cov||(ctx.cov=chCover(u,ctx.foes))).get(f.v.id):null,g=pr*Math.max(0,worth(u,f.v,z))*(cv?1-Math.min(1,W.cf*cv.x):1);if(g>ch){ch2=ch;ch=g;if(out){out.tv=f.v;out.tp=pr}}else ch2=Math.max(ch2,g)}
   if(out)Object.assign(out,{dg,ch,near,goal:ctx.goal?Math.hypot(ctx.goal[0]-p.x,ctx.goal[1]-p.y):undefined});
   /* together: a friend that already stands where it can charge the same enemy makes both charges worth more */
   let tw=0;if(W.tw&&!R.art){const M=ctx.mates||(ctx.mates=mateCh(u,ctx.foes));for(const m of M){const t=m.f.b;if(!seeArc(q,t)||Math.hypot(t.x-q.x,t.y-q.y)>30)continue;const pr=Pch(rg(q,t),u);if(pr<.25||opaque(q.x,q.y,t.x,t.y))continue;const z=sim(u,m.f.v,'a','front',arcOf(q,t).arc),V=ptsU(m.f.v),br=1-(1-z.brk)*(1-m.z.brk)*(1-.3*Math.min(1,z.w+m.z.w)),j=br*V-z.lost*.5*ptsU(u)-m.z.lost*.5*ptsU(m.w)+(1-br)*Math.min(1,(z.db+m.z.db)/m.f.R.max)*.35*V,one=Math.max(0,worth(u,m.f.v,z),worth(m.w,m.f.v,m.z));tw=Math.max(tw,pr*m.pr*Math.max(0,j-one))}if(out)out.tw=tw}
@@ -6418,7 +6474,12 @@ function posScore2(u,p,k,ctx,out){/* out: the parts, for the report */
   if(out)for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const z=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean).sort((a,b)=>shootEV(b)-shootEV(a))[0];if(z&&!out.gv)out.gv=z.v}
   /* a friend close behind or beside makes the enemy pay for a charge */
   if(dg>20){const m=alive(u.s).filter(w=>w!==u&&!w.sh&&!w.eng.length&&!R_(w).art&&Math.hypot(w.x-p.x,w.y-p.y)<12).length;v+=dg*W.sup*Math.min(2,m)}
-  if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;if(R.gen&&near<8)v-=5;if(R.gen)v-=dg*W.gdg;
+  if(bS&&!R.gun.length&&R.pts>W.sf)v-=30*bS/bN;if(W.wt)v-=terCost(u,q,k,22);else if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;/* gs: a General whose unit will hardly break there has no fear of its own, and it walks where the others need its Discipline */
+  const gf=W.gs&&X?Math.max(0,Math.min(1,((X.br||0)-.05)/.25)):1;if(R.gen&&near<8)v-=5*gf;if(R.gen)v-=dg*(W.gs?W.gdg*gf-.35*(1-gf):W.gdg);if(W.gs&&R.gen)v+=genCover(u,q,ctx);if(W.cm&&R.bsb)v+=bsbCover(u,q,ctx);
+  /* and the others stay with him when a fight is near */
+  else if(W.cm&&!R.art&&near<18&&alive(u.s).some(g=>g!==u&&R_(g).bsb&&!g.sh&&rg(bx(g),q)<=11.5))v+=3*ptsU(u)*.07*Math.min(1,(18-near)/8);
+  if(W.sf&&chaff(u)){const g=sacV(u,q,ctx);/* given up on purpose: its fear counts once, up to what it is worth */if(g>0){const F=(dg*W.dg+(X?ptsU(u)*(W.fl*(X.fl||0)+W.br*(X.br||0)):0))*(ctx.dg||1);v+=g+Math.max(0,F-.6*ptsU(u));if(out)out.sac=g}}
+  if(W.eo&&!R.art)v-=W.eo*ovRisk(u,q,ctx);if(W.yl&&!R.sc&&yieldHit(u,q,ctx))v-=W.yl;
   return v+Math.random()*2;
 }
 function posScore(u,p,k,ctx){
@@ -6432,7 +6493,7 @@ function posScore(u,p,k,ctx){
   else v-=near*2.2;
   if(!R.gun.length)v-=near*.8;
   for(const g of guns_(u)){if(k==='March'&&!g.march||R.art&&k!=='none')continue;const o=ctx.foes.map(f=>shootOpt({...u,mv:k==='none'?0:1},g,f.v,p)).filter(Boolean);if(o.length)v+=35+Math.max(...o.map(z=>shootEV(z)/R_(z.v).max*ptsU(z.v)))*.8}
-  if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;if(R.gen&&near<8)v-=5;
+  if(R.n0>9&&rough(q,'FW').length)v-=22;if(rough(q,'L').length)v+=8;if(R.gen&&near<8)v-=5;/* old */
   return v+Math.random()*3;
 }
 /* the next best places that are really different ones, for the plans of the hard bot */
@@ -6447,7 +6508,9 @@ function aiMoveOne_(u,lim,van){
   if(!R.art&&!(lim&&lim<3))for(const m of[1,1.5,2]){const D=van?Math.min(VCAP,mo*m):mo*m;cand.push({x:u.x+uv(u.a)[0]*D*.995,y:u.y+uv(u.a)[1]*D*.995,a:u.a})}
   /* last turn: the nearest places that count, wherever they lie */
   if(AW(u.s).lt&&ctx.goal&&!van&&!R.art){const G=[],g=ctx.goal,h=hdg(g[0]-u.x,g[1]-u.y);for(let a=0;a<360;a+=15)for(let d=1;d<=mo*2;d++){const x=u.x+uv(a)[0]*d,y=u.y+uv(a)[1]*d;if(x<1||x>71||y<1||y>47)continue;for(const f of[u.a,h,mod(h+90)]){const p={x,y,a:f};if(endAt(u,p,g))G.push([d,p])}}cand.push(...G.sort((a,b)=>a[0]-b[0]).slice(0,90).map(z=>z[1]))}
-  const L=[];for(const c of cand){const m=reach(u,c,{lim,obs,noClear:1,fast:1});if(m&&van&&m.k!=='none'&&ctx.foes.some(f=>rg(bx(u,c),f.b)<6))continue;if(m)L.push({p:c,k:m.k,v:posScore(u,c,m.k,ctx)})}
+  if(AW(u.s).sf&&!van&&!oldA(u.s)&&chaff(u))for(const z of guard(u,ctx).T.slice(0,3)){const a=z.f.b,b=z.m.q,h=hdg(a.x-b.x,a.y-b.y);for(const k of[.3,.5,.7]){const p={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};if(Math.hypot(p.x-u.x,p.y-u.y)<=mo*2)cand.push({...p,a:h},{...p,a:u.a})}}
+  const L=[];for(const c of cand){const m=reach(u,c,{lim,obs,noClear:1,fast:1});if(m&&van&&m.k!=='none'&&ctx.foes.some(f=>rg(bx(u,c),f.b)<6))continue;/* vg: going first, a unit that leaves its zone gives up its first-turn Charge */
+    if(m)L.push({p:c,k:m.k,v:posScore(u,c,m.k,van&&AW(u.s).vg&&P.first===u.s&&!u.scout&&outZ({...u,x:c.x,y:c.y,a:c.a})?{...ctx,ch:.4}:ctx)})}
   L.sort((a,b)=>b.v-a.v);for(const z of L.slice(0,30)){const m=reach(u,z.p,{lim,obs});if(m)return{...(AIPLAN&&AIPLAN.alt&&AIPLAN.s===u.s?{alt:altOf(L,z)}:{}),p:z.p,k:m.k,c:m.c,m,v:z.v,v0:(L.find(q=>q.k==='none')||{v:-1e9}).v,top:L.slice(0,4)}}return null;
 }
 /* value of a spell on a target, in points */
@@ -6553,7 +6616,11 @@ function aiDispel({o,v,tot,tri}){
   let n=0,b=V[D];for(let k=1;k<=D;k++){const x=g*ok(k)+V[D-k];if(ok(k)>=.12&&x>b+.5){b=x;n=k}}return n;
 }
 function aiShots(s){return asS(s,()=>aiShots_(s))}
-function aiShots_(s){const T=picks(1-s);return alive(s).flatMap(u=>guns_(u).flatMap(g=>T.map(v=>shootOpt(u,g,v)).filter(Boolean))).map(o=>({...o,ev:shootEV(o)/B_(o.v).max*(B_(o.v).pts+(B_(o.v).sc?60:0)+objV(o.v))+shootEV(o)*2})).map((o,i,A)=>{const m={};for(const z of A)if(z.u===o.u&&hostOf(z.v)===hostOf(o.v)){const k=gPart(o.u,z.g)||'='+z.g.n;m[k]=Math.max(m[k]||0,z.ev)};return{...o,tot:Object.values(m).reduce((a,b)=>a+b,0)}}).sort((a,b)=>b.tot-a.tot||b.ev-a.ev)}
+/* pt: a shot that brings the losses of the phase to a quarter makes the target take a Panic Test, and a Shaken unit is worth taking down */
+function panicV(o){const v=hostOf(o.v);if(!AW(o.u.s).pt||v.sh||v.eng.length||fear_(v)||v.pOK===pk())return 0;
+  const had=v.phPk===pk()?v.phL:0,hp=v.phPk===pk()?v.ph0:v.hp+jnd(v).reduce((a,c)=>a+c.hp,0),need=Math.max(3,Math.ceil(hp*.25));if(had>=need)return 0;
+  const near=Math.max(0,Math.min(1,(had+shootEV(o))/need*1.5-.75));return near*(1-E.P2D6(disOf(v)))*ptsU(v)*.3}
+function aiShots_(s){const T=picks(1-s);return alive(s).flatMap(u=>guns_(u).flatMap(g=>T.map(v=>shootOpt(u,g,v)).filter(Boolean))).map(o=>({...o,ev:shootEV(o)/B_(o.v).max*(B_(o.v).pts+(B_(o.v).sc?60:0)+objV(o.v))+shootEV(o)*2+panicV(o)})).map((o,i,A)=>{const m={};for(const z of A)if(z.u===o.u&&hostOf(z.v)===hostOf(o.v)){const k=gPart(o.u,z.g)||'='+z.g.n;m[k]=Math.max(m[k]||0,z.ev)};return{...o,tot:Object.values(m).reduce((a,b)=>a+b,0)}}).sort((a,b)=>b.tot-a.tot||b.ev-a.ev)}
 function runVal(u,h){/* is running on a good idea? */
   const q=bx(u,{x:u.x,y:u.y,a:h}),[dx,dy]=uv(h),hit=runInto({...q},alive(1-u.s).filter(v=>!v.sh&&!u.eng.some(e=>e.id===v.id)).map(v=>({...bx(v),v})),TB());
   if(hit.k==='unit'&&hit.s<=8){const z=sim(u,hit.u.v,'a','front',arcOf(q,hit.u).arc);return worth(u,hit.u.v,z)>0}
@@ -6579,11 +6646,14 @@ function aiChoose_(s,k,d){
   if(k==='react')return aiReact(d);
   if(k==='redirect'){const b=d.alt.map(o=>({o,g:o.p*chv(o).g})).sort((a,b)=>b.g-a.g)[0];return b.g>10?b.o:null}
   if(k==='dispel')return aiDispel(d);
-  if(k==='pursue')return R_(d.u).x&&(Math.random()<.9||runVal(d.u,d.h));
-  if(k==='overrun')return runVal(d.u,d.h);
+  /* ps: an unsafe Pursuit only when what can be caught is worth the risk */
+  if(k==='pursue')return R_(d.u).x&&!(AW(s).hm&&Math.random()<.3)&&(AW(s).ps?runVal(d.u,d.h)||!!d.b.fd&&pCatch(d.u,d.b)*ptsU(d.b)>=ptsU(d.u)*.5:Math.random()<.9||runVal(d.u,d.h));
+  if(k==='overrun')return runVal(d.u,d.h)&&!(AW(s).hm&&Math.random()<.5);
   if(k==='fdir'){const by=d.L.flatMap(z=>z.vs);return d.L.map(z=>[z.h,fleeWorth(d.u,z.h,d.C,by)]).sort((a,b)=>b[1]-a[1])[0][0]}
   if(k==='pwho'){const b=d.L.map(({b,h})=>[b,ptsU(b)*pCatch(d.u,b)*d.pur.filter(p=>p.b===b).reduce((a,p)=>a*(1-pCatch(p.u,b)),1)+(runVal(d.u,h)?12:0)]).sort((a,b)=>b[1]-a[1])[0][0];return d.must||aiChoose_(s,'pursue',{u:d.u,b,h:b.fh})?b:null}
   if(k==='ptgt')return d.L.map(z=>[z.v,worth(d.u,z.v,sim(d.u,z.v,'a','front',z.arc))]).sort((a,b)=>b[1]-a[1])[0][0];
+  /* pv: turns to where it stands best, the enemy that would hurt it most included, not simply to the nearest one */
+  if(k==='pivot'&&AW(s).pv){const u=d.u,ctx={foes:foesOf(s),goal:goal(u)},v=a=>posScore2(u,{x:u.x,y:u.y,a},'none',ctx),v0=v(u.a);let b=null;for(const f of ctx.foes.filter(f=>!f.v.sh).sort((a,b)=>rg(bx(u),a.b)-rg(bx(u),b.b)).slice(0,6)){const h=mod(hdg(f.v.x-u.x,f.v.y-u.y));if(turn(h,u.a)<10||!freeAt(u,{x:u.x,y:u.y,a:h},0))continue;const x=v(h);if(x>v0+12&&(!b||x>b[1]))b=[h,x]}return b&&b[0]}
   if(k==='pivot'){const e=alive(1-s).filter(v=>!v.sh).sort((a,b)=>rg(bx(d.u),bx(a))-rg(bx(d.u),bx(b)))[0];if(!e)return null;const h=hdg(e.x-d.u.x,e.y-d.u.y);return turn(h,d.u.a)>60?h:null}
   if(k==='ask')return d.ai?d.ai():true;if(k==='opt')return[...d.L].map(o=>[o[0],d.val?d.val(o[0]):0]).sort((a,b)=>b[1]-a[1])[0][0];if(k==='item'&&d.I.ai)return d.I.ai(d.z,d.u,d.C);if(k==='weapon')return d.best;if(k==='arrive')return aiArrive(d);if(k==='aim')return aiAims(d);if(k==='split')return{spl:d.P.map(p=>p.n0),val:Object.fromEntries([...d.rows,...d.crs].map(z=>[z.id,z.n0]))};if(k==='pick'){const b=[...d.L].sort((a,b)=>d.val(b)-d.val(a))[0];return d.none&&d.val(b)<0?null:b}if(k==='doom')return d.d.n>=3||P.turn>=6||d.d.n*3*.4>=d.v.hp;if(k==='chalice')return missing(d.v)?'heal':P.pres[s]?'brew':'pres';if(k==='wide'){const r=ranksU(d.u);return(r!==2||d.free)&&mods(d.u)>=d.n*2};if(k==='item'){const e=d.u.eng.find(e=>d.C.some(z=>z.id===e.id)),v=e&&U_(e.id);if(d.k==='heal')return true;if(!v)return false;if(d.k==='swift'){const z=sideU(d.z).parts[0],h=Math.max(...sideU(v).parts.filter(Boolean).map(p=>p.agi));return!!z&&z.agi<=h&&z.agi+3>=h&&d.z.hp<=B_(d.z).max}const g=v.eng.find(z=>z.id===d.u.id),who=d.u.chg?'a':v.chg?'b':'none',a=worth(d.u,v,sim(d.u,v,who,e.f,g?g.f:'front')),b=worth(d.u,v,sim(d.u,v,who,e.f,g?g.f:'front',({fire:'fireS',rend:'rendS',herd:'herd',spite:'spite',goga:'goga'})[d.k]||'rendS'));return b-a>ptsU(v)*.04+6}if(k==='hr')return R_(d.u).ff?d.win===1-s:d.win===1-s&&Math.abs(d.df)>=3;
   if(k==='sacr'){const L=d.L.map(z=>({...z,c:z.n/B_(z.v).max*B_(z.v).pts*(B_(z.v).char?3:1)})).sort((a,b)=>a.c-b.c)[0];return d.o.S.need||L.c<(d.o.S.max?spellVal(d.o,d.v)*.5:d.o.S.e==='glory'?0:4)?L:null}
@@ -6617,6 +6687,23 @@ const depFl=u=>{const B=B_(u);if(!(B.n0>1)||(u.jn||[]).length)return[];const f=u
 function aiPlace(s,u){const p=aiPlace0(s,u);if(p)return p;
   let L=depSp(s,u,.5);if(!L.length){const f=u.fl;for(const n of depFl(u)){u.fl=n;L=depSp(s,u,.5);if(L.length)break;u.fl=f}}
   if(!L.length)return null;const art=B_(u).art;return L.sort((a,b)=>{const v=p=>(art?1:-1)*Math.abs(p.y-24)-Math.abs(p.x-36)*.25;return v(b)-v(a)})[0]}
+/* the General's Commanding Presence and the Battle Standard's Rally Around the Flag reach 12″ (disOf, brave): how much a spot q for u misses them, against the friends already down. A carrier is judged by the friends it leaves outside, and pulled to the middle */
+let CMDP=0;/* set while the player's own army is put down for him */
+const cmdRk=u=>R_(u).gen?2:R_(u).bsb?1:0,cmdFirst=L=>[...L].sort((a,b)=>cmdRk(b)-cmdRk(a));
+/* cs: nobody has to stand inside 12″. What the range is worth to w: how much the re-roll or the General's Discipline helps it, and whether it will fight there at all (guns, fliers and fast units have work elsewhere) */
+function cmdNeed(w,k,G){const R=R_(w),d=R.x.d?R.x.d[4]:7,p=E.P2D6(d);return(R.art?.1:R.gun.length?.3:R.fly||(R.cha||0)>=8?.4:1)*Math.max(.5,Math.min(1.5,ptsU(w)/250))*(k==='bsb'?Math.min(1,p*(1-p)/.24):Math.max(0,Math.min(1,(E.P2D6(G)-p)*4)))}
+/* the whole picture: Battle Points lost by those that stand outside */
+function cmdLoss(s){let v=0;const F=alive(s).map(w=>[w,R_(w),bx(w)]);for(const k of['gen','bsb']){const C=F.filter(f=>f[1][k]);if(!C.length)continue;for(const[w,R,o]of F)if(!R[k]&&!C.some(c=>rg(c[2],o)<=12))v+=.1*cmdNeed(w,k,C[0][1].gen)}return v}
+function cmdOut2(u,q,fr){let v=0;const R=R_(u),far=e=>.4+.6*Math.min(1,e/10);
+  for(const k of['gen','bsb']){const C=fr.filter(w=>R_(w)[k]);
+    if(R[k]){for(const w of fr)if(!R_(w)[k]&&!C.some(c=>rg(bx(c),bx(w))<=11.5)){const e=rg(q,bx(w))-11.5;if(e>0)v+=cmdNeed(w,k,R.gen)*far(e)}v+=Math.abs(q.x-36)/12}
+    else if(C.length){const e=Math.min(...C.map(c=>rg(q,bx(c))))-11.5;if(e>0)v+=cmdNeed(u,k,R_(C[0]).gen)*far(e)}}
+  return v}
+function cmdOut(u,q,fr){let v=0;const F=fr.map(w=>[w,R_(w),bx(w)]),R=R_(u);
+  for(const k of['gen','bsb']){const C=F.filter(f=>f[1][k]);
+    if(R[k]){for(const[w,r,o]of F)if(!r[k]&&!C.some(c=>rg(c[2],o)<=11.5)){const e=rg(q,o)-11.5;if(e>0)v+=(r.art?.3:1)*(.5+Math.min(24,e)/24)}v+=Math.abs(q.x-36)/12}
+    else if(C.length){const e=Math.min(...C.map(c=>rg(q,c[2])))-11.5;if(e>0)v+=(R.art?.3:1)*(1+Math.min(36,e)/6)}}
+  return v}
 function aiPlace0(s,u){const Wh=AW(s);if(Wh.dp)return aiPlaceH(s,u,Wh);
   const R=R_(u),foes=alive(1-s),fr=alive(s);let b=null;
   for(let i=0;i<220;i++){const x=rnd(3,69),yy=Math.random()*24+.4,y=s?yy:48-yy,p={x,y,a:s?180:0},q=bx(u,p);if(!crn(q).every(([a,c])=>zoneOf(s,a,c))||TB().some(t=>BLK(t)&&hits(q,t,1))||fr.some(v=>ov(q,bx(v),1.2)))continue;
@@ -6624,14 +6711,16 @@ function aiPlace0(s,u){const Wh=AW(s);if(Wh.dp)return aiPlaceH(s,u,Wh);
     if(f&&!R.art&&Math.abs(f.x-x)<10)v+=Math.max(-60,Math.min(60,worth(u,f,sim(u,f,'a'))*.12));
     if(fr.length)v-=fr.reduce((a,c)=>a+(Math.abs(c.x-x)<7?14:0),0)+Math.max(0,Math.min(...fr.map(c=>Math.abs(c.x-x)))-14)*3;
     if(R.sc){const g=goal(u);if(g)v-=Math.abs(g[0]-x)*.7}v-=Math.abs(x-36)*.25;if(rough(q,'FW').length)v-=16;
-    if(R.gun.length&&TB().some(t=>OPQ(t)&&crossT(t,x,y,x,24)))v-=25;
+    if(R.gun.length&&TB().some(t=>OPQ(t)&&crossT(t,x,y,x,24)))v-=25;if(CMDP)v-=40*cmdOut(u,q,fr);
     if(!b||v>b.v)b={p,v}}
   return b&&b.p;
 }
 /* the best bot weighs every spot: support, matchups with everybody nearby, guns that see something, the facing. Its weights (d…) come from training on whole games */
+/* gd: the place of the Primary a Scoring unit is put down for: the one with the fewest friends so far */
+function goalDep(u,s){const Q=P.prim===1?[[17,24],[55,24]]:P.prim===3?[MARK[0],MARK[2]]:P.prim===4?[MARK[1]]:null;if(!Q)return null;const F=alive(s).filter(q=>q!==u&&R_(q).sc);return Q.map((p,i)=>[p,F.filter(q=>Q.length<2||(Math.abs(q.x-p[0])<Math.abs(q.x-Q[1-i][0]))).length]).sort((a,b)=>a[1]-b[1]||Math.random()-.5)[0][0]}
 function aiPlaceH(s,u,W,N=360){
   const R=R_(u),foes=alive(1-s),TL=dTilt(),fr=alive(s).filter(v=>v!==u).map(v=>[v,bx(v),ptsU(v),...dFr(v.x,v.y)]),gun=R.gun.length&&!R.art,ms=(L)=>{const t=L.reduce((a,v)=>a+v[1],0);return t?L.reduce((a,v)=>a+v[0]*v[1],0)/t:null},
-    F=foes.map(v=>({v,l:dFr(v.x,v.y),p:ptsU(v),art:R_(v).art,c:R_(v).art?0:R_(v).cha||0,w:R.art||R_(v).art?0:Math.max(-60,Math.min(60,worth(u,v,sim(u,v,'a'))*.12))})),fx=ms(F.map(f=>[f.v.x,f.p])),fy=ms(F.map(f=>[f.v.y,f.p])),lx=ms(F.map(f=>[f.l[0],f.p])),mx=ms(fr.map(f=>[f[3],f[2]])),g0=R.sc?goal(u):null,g=g0?dFr(...g0):null,rng=R.gun.reduce((x,k)=>Math.max(x,k.rng),0),T=TB(),BT=T.filter(BLK),OT=T.filter(OPQ);let b=null;
+    F=foes.map(v=>({v,l:dFr(v.x,v.y),p:ptsU(v),art:R_(v).art,c:R_(v).art?0:R_(v).cha||0,w:R.art||R_(v).art?0:Math.max(-60,Math.min(60,worth(u,v,sim(u,v,'a'))*.12))})),fx=ms(F.map(f=>[f.v.x,f.p])),fy=ms(F.map(f=>[f.v.y,f.p])),lx=ms(F.map(f=>[f.l[0],f.p])),mx=ms(fr.map(f=>[f[3],f[2]])),g0=R.sc?W.gd?goalDep(u,s):goal(u):null,g=g0?dFr(...g0):null,rng=R.gun.reduce((x,k)=>Math.max(x,k.rng),0),T=TB(),BT=T.filter(BLK),OT=T.filter(OPQ);let b=null;
   for(let i=0;i<N;i++){const x=rnd(3,69),y0=Math.random()*(TL?47:24)+.4,y=s?y0:48-y0,[X,Y]=dFr(x,y),yy=s?Y:48-Y,h=mod(TL+(s?180:0));let a=h;
     if(fx!==null&&i%2){const d=mod(hdg(fx-x,fy-y)-h);a=mod(h+Math.max(-45,Math.min(45,d>180?d-360:d))*Math.max(0,Math.min(1,W.de)))}
     const p={x,y,a},q=bx(u,p),K=crn(q);if(!K.every(([a,c],i)=>zoneOf(s,a,c)&&zoneOf(s,(a+K[(i+1)%4][0])/2,(c+K[(i+1)%4][1])/2))||BT.some(t=>hits(q,t,1))||fr.some(v=>ov(q,v[1],1.2)))continue;
@@ -6640,8 +6729,8 @@ function aiPlaceH(s,u,W,N=360){
       if(rng&&d<rng+4){const o=Math.abs(mod(hdg(dx,dy)-a+180)-180);if(o<45)v+=W.dl*f.p/200}}
     if(tw>0)v+=W.dm*ws/Math.max(1,tw)*8;
     if(fr.length){let n=99;for(const[c,,,cx]of fr){const dx=Math.abs(cx-X),d=Math.hypot(c.x-x,c.y-y);if(d<n)n=d;if(dx<7)v-=W.dc}v-=W.ds*Math.max(0,n-6)+W.dt*Math.abs(X-mx)}
-    if(g)v-=Math.abs(g[0]-X)*W.dj;if(fx!==null)v-=W.dw*Math.abs(X-lx);v-=Math.abs(X-36)*W.df;if(rough(q,'FW').length)v-=W.db;
-    if(R.gun.length&&OT.some(t=>crossT(t,x,y,x,24)))v-=25;
+    if(g)v-=Math.abs(g[0]-X)*(W.gd||W.dj);if(fx!==null)v-=W.dw*Math.abs(X-lx);v-=Math.abs(X-36)*W.df;if(W.wt?ranked(u)&&rough(q,'FW').some(t=>!stri(u,t.k)):rough(q,'FW').length)v-=W.db;
+    if(R.gun.length&&OT.some(t=>crossT(t,x,y,x,24)))v-=25;if(W.cm)v-=W.cm*(W.cs?cmdOut2:cmdOut)(u,q,fr.map(f=>f[0]));
     if(!b||v>b.v)b={p,v}}
   return b&&b.p}
 /* ---------- what a deployment is worth: DEPW is learned from whole games that differ only in the deployment (dvm.py) ---------- */
@@ -6650,7 +6739,7 @@ const dTilt=()=>P.t===4?(P.v?-1:1)*Math.atan2(48,72)*180/Math.PI:0;
 const dFr=(x,y)=>{const t=dTilt();if(!t)return[x,y];const r=t*Math.PI/180,c=Math.cos(r),n=Math.sin(r),X=x-36,Y=y-24;return[36+X*c+Y*n,24-X*n+Y*c]};
 const DEPW=[-0.0359,0.0359,339,0.259,-0.259,-731,-1.72,0.79,1.72,-0.79,-3.69,-0.466,2.07,0.0607,-0.048,0.0355,-0.0929,0.308,-0.133,-0.537,-0.377,-0.0142,-0.0199,-0.0923,0.0533,0.0774,0,0.105,0.0694,-0.258,-0.0595,-0.0667,-0.995,-0.142,0.00382,-0.0817,0.134];
 /* one row for each unit: x, depth from the own edge, facing off straight ahead, points/1000, Charge, longest range, Scoring, artillery, marked by the enemy, place of the Primary */
-const depRow=u=>{const r=R_(u),s=u.s,g0=r.sc?goal(u):null,g=g0?dFr(...g0):null,o=Math.abs(mod(u.a-dTilt()-(s?180:0)+180)-180),[X,Y]=dFr(u.x,u.y);return[X,s?Y:48-Y,Math.min(45,o),ptsU(u)/1000,r.art?0:r.cha||0,r.gun.reduce((x,k)=>Math.max(x,k.rng),0),r.sc?1:0,r.art?1:0,(P.mk[1-s]||[]).includes(u.id)?1:0,g?g[0]:null]};
+const depRow=u=>{const r=R_(u),s=u.s,g0=r.sc?goal(u,1):null,g=g0?dFr(...g0):null,o=Math.abs(mod(u.a-dTilt()-(s?180:0)+180)-180),[X,Y]=dFr(u.x,u.y);return[X,s?Y:48-Y,Math.min(45,o),ptsU(u)/1000,r.art?0:r.cha||0,r.gun.reduce((x,k)=>Math.max(x,k.rng),0),r.sc?1:0,r.art?1:0,(P.mk[1-s]||[]).includes(u.id)?1:0,g?g[0]:null]};
 function depF(a,b,W,V,first){
   const sg=(d,c)=>c>0?1/(1+Math.exp((d-c)/1.5)):0,E=Math.exp,n=a.length,m=b.length,f=new Array(37).fill(0),D=a.map(p=>b.map(q=>Math.hypot(p[0]-q[0],p[1]-48+q[1])));
   [6,14].forEach((r,h)=>{const K=a.map(p=>b.map(q=>E(-(((p[0]-q[0])/r)**2))));for(let i=0;i<n;i++){let t=.3,w=0;for(let j=0;j<m;j++){t+=K[i][j];w+=K[i][j]*W[i][j];f[h*3+2]+=K[i][j]*a[i][3]*b[j][3]}if(!a[i][7])f[h*3]+=a[i][3]*w/t}
@@ -6671,13 +6760,13 @@ const depLeft=s=>P.U.filter(u=>u.s===s&&!u.dep&&!u.dead&&!u.amb&&!u.hid&&!u.sup&
 const DSD={dr:5,dd:1.3,du:1.5,da:1.3,dm:.8,dc:7,ds:1,dt:.6,dj:.5,df:.25,de:.45,db:10,dl:2,dw:.5,dv:2};
 function depBest(s,all){
   const W=AW(s),L=depLeft(s),O=depLeft(1-s),keep=[...L,...O].map(u=>[u,{x:u.x,y:u.y,a:u.a,fl:u.fl,dep:u.dep},jnd(u).map(c=>[c,c.dep])]),back=()=>keep.forEach(([u,o,J])=>{Object.assign(u,o);J.forEach(([c,d])=>c.dep=d)}),
-    put=(u,p)=>{Object.assign(u,p);u.dep=1;jnd(u).forEach(c=>c.dep=1)},jit=()=>{const o={...W};for(const k in DSD)o[k]+=DSD[k]*(Math.random()+Math.random()+Math.random()-1.5)*2.2;return o},
+    put=(u,p)=>{Object.assign(u,p);u.dep=1;jnd(u).forEach(c=>c.dep=1)},jit=()=>{const o={...W};for(const k in DSD)o[k]+=DSD[k]*(Math.random()+Math.random()+Math.random()-1.5)*2.2;if(W.cs&&W.cm)o.cm=W.cm*[0,.5,1,1.6][Math.random()*4|0];return o},
     /* the rest of one side, small units first */
-    fill=(z,U)=>{const o=jit(),r=[];for(const u of [...U].sort((a,b)=>ptsU(a)-ptsU(b)+(Math.random()-.5)*160)){const p=aiPlaceH(z,u,o,140);if(p){put(u,p);r.push([u,p])}}return r},
+    fill=(z,U)=>{const o=jit(),r=[],S=[...U].sort((a,b)=>ptsU(a)-ptsU(b)+(Math.random()-.5)*160);for(const u of cmdFirst(S)){const p=aiPlaceH(z,u,o,140);if(p){put(u,p);r.push([u,p])}}return r.sort((a,b)=>S.indexOf(a[0])-S.indexOf(b[0]))},
     M=new Map(),t0=performance.now(),F=[],A=[];let best=null;
   try{for(let j=0;j<(O.length?all?5:3:1);j++){F.push(O.length?fill(1-s,O):[]);back()}
     for(let k=0;k<W.dn&&(k<6||performance.now()-t0<(P.auto?1e9:450));k++){
-      F[k%F.length].forEach(([u,p])=>put(u,p));const R=fill(s,L);let v=-(L.length-R.length)*2;for(const f of F){f.forEach(([u,p])=>put(u,p));v+=depVal(s,M)/F.length}back();
+      F[k%F.length].forEach(([u,p])=>put(u,p));const R=fill(s,L);let v=-(L.length-R.length)*2;for(const f of F){f.forEach(([u,p])=>put(u,p));v+=depVal(s,M)/F.length}if(W.cs)v-=cmdLoss(s);back();
       if(all&&R.length===L.length)A.push({R:R.map(([u,p])=>[u,{...p}]),v});if(R.length&&(!best||v>best.v))best={v,u:R[0][0],p:R[0][1]}}
   }finally{back()}
   return all?{b:best,F,n:L.length,L:A.sort((a,b)=>b.v-a.v)}:best}
@@ -6789,7 +6878,7 @@ function wkOpen(){
 /* nobody has thought for a while: give the memory back; the next time they load again */
 let WKT=0;function wkShut(){if(!WKS)return;for(const w of WKS)if(w.done){clearTimeout(WKT);WKT=setTimeout(wkShut,6e4);return}for(const w of WKS)w.terminate();if(WKS.length)WKS=null}
 /* what one trial of plan p is worth for side s */
-const trialV=(st,s,p,k,lim)=>trial(st,k*7919+13,async()=>{if(p&&p.dep)return depTry(st,s);FASTAI=AW(s).fa?2:1;AIPLAN=p;P.lim=lim;await playOn();return valNet(s)});
+const trialV=(st,s,p,k,lim)=>trial(st,k*7919+13,async()=>{HUMS=AW(s).hu?1-s:null;try{if(p&&p.dep)return await depTry(st,s);FASTAI=AW(s).fa?2:1;AIPLAN=p;P.lim=lim;await playOn();return valNet(s)}finally{HUMS=null}});
 /* ---------- the deployment, tried out in whole quick games: a few pictures of the finished army, chosen by depBest's eye, are played to the end against the ways the other side may finish its own ---------- */
 const depTry=async(st,s)=>{FASTAI=2;AIPLAN=null;P.stage='play';P.turn=1;P.half=P.ph=0;scoutAll(0);scoutAll(1);P.lim=99;await playOn();return valNet(s)};
 let DPLAN=null;/* the picture the bot is working towards: {rid, s, R: [[unit, place]]} */
@@ -6813,8 +6902,8 @@ const depKey=s=>P.U.filter(u=>u.dep&&!inn(u)&&(u.s===s||u.dn!==P.dn)).map(u=>u.i
 /* tools on the table as it stands now: every step that changes the table puts it back before anybody else sees it */
 function depCtx(s){
   const W=AW(s),U0=depLeft(s),O=depLeft(1-s),keep=P.U.map(u=>[u,u.x,u.y,u.a,u.fl,u.dep]),back=()=>keep.forEach(([u,x,y,a,fl,d])=>Object.assign(u,{x,y,a,fl,dep:d})),put=(u,p)=>{Object.assign(u,p);u.dep=1;jnd(u).forEach(c=>c.dep=1)},
-    jit=()=>{const o={...W};for(const k in DSD)o[k]+=DSD[k]*(Math.random()+Math.random()+Math.random()-1.5)*2.2;return o},
-    fill=(z,U)=>{const o=jit(),r=[];for(const u of [...U].sort((a,b)=>ptsU(a)-ptsU(b)+(Math.random()-.5)*160)){const p=aiPlaceH(z,u,o,140);if(!p)return null;put(u,p);r.push([u.id,p])}return r},
+    jit=()=>{const o={...W};for(const k in DSD)o[k]+=DSD[k]*(Math.random()+Math.random()+Math.random()-1.5)*2.2;if(W.cs&&W.cm)o.cm=W.cm*[0,.5,1,1.6][Math.random()*4|0];return o},
+    fill=(z,U)=>{const o=jit(),r=[],S=[...U].sort((a,b)=>ptsU(a)-ptsU(b)+(Math.random()-.5)*160);for(const u of cmdFirst(S)){const p=aiPlaceH(z,u,o,140);if(!p)return null;put(u,p);r.push([u.id,p])}return r.sort((a,b)=>S.indexOf(U_(a[0]))-S.indexOf(U_(b[0])))},
     /* the picture R with everybody on the table; 0 when it no longer fits */
     lay=R=>{for(const[i,p]of R){const u=U_(i);if(!u||u.dead||u.dep)return 0;const f=u.fl;if(p.fl)u.fl=p.fl;const q=bx(u,p);if(alive(s).some(v=>v!==u&&ov(q,bx(v),1.02))||TB().filter(BLK).some(t=>hits(q,t,1))){u.fl=f;return 0}put(u,p)}return 1},
     /* the best picture with one to three units somewhere else */
@@ -8601,7 +8690,7 @@ $('#g-play').onclick=async e=>{
   if(a==='amb'){const q=U_(+c);q.amb=q.amb?0:1;q.dep=0;q.x=q.y=-9;jnd(q).forEach(z=>{z.dep=0});q.dn=q.amb?P.dn:undefined;PU.msg='';psave();return done()}
   if(a==='dok'){const w=P.U.find(q=>movNow(q)&&q.dep&&depWhy(q,q));if(w){PU.sel=w.id;PU.msg=`<b>${B_(w).b}</b>: ${depWhy(w,w)}`;return done()}PU.sel=PU.tk=null;PU.msg='';for(const q of P.U)if(!q.s&&q.dep&&!inn(q)&&outZ(q))q.scout=1;P.mf=0;await thinkEnd();if(depLeft(0).length||P.fin!==undefined)await act_dep(P.fin===undefined&&!P.bf?5000:12000,P.fin===undefined&&!P.bf?60:200);deployTurn();await thinkFirst();const n=P.U.find(q=>!q.s&&!q.dep&&!q.dead&&!inn(q)&&!q.amb&&!q.hid&&!q.sup);PU.sel=P.stage==='deploy'&&n?n.id:null;psave();done(1);return P.stage==='van'?vanGo():0}
   if(a==='mf'){P.mf=+c;PU.msg='';psave();return done()}
-  if(a==='dauto'){for(let i=0;i<80&&P.U.some(q=>!q.s&&!q.dep&&!q.dead&&!inn(q)&&!q.amb&&!q.hid&&!q.sup);i++)aiDeployNext(0);P.U.forEach(q=>{if(!q.s&&q.dep&&!q.dn)q.dn=P.dn});PU.sel=null;psave();return done()}
+  if(a==='dauto'){CMDP=1;/* the General and the Battle Standard first, the rest round them */for(const u of cmdFirst(P.U.filter(q=>cmdRk(q)&&!q.s&&!q.dep&&!q.dead&&!inn(q)&&!q.amb&&!q.hid&&!q.sup))){const p=aiPlace(0,u);if(p)aiDeployNext(0,{u,p})}for(let i=0;i<80&&P.U.some(q=>!q.s&&!q.dep&&!q.dead&&!inn(q)&&!q.amb&&!q.hid&&!q.sup);i++)aiDeployNext(0);CMDP=0;P.U.forEach(q=>{if(!q.s&&q.dep&&!q.dn)q.dn=P.dn});PU.sel=null;psave();return done()}
   if(a==='first'){P.first=+c;P.stage='deploy';await act_dep(12000,200);aiDeployRest(1,HARD()?depBestR(1):null);P.stage='van';vanSetup();psave();done(1);return vanGo()}
   if(a==='thx'){PU.thx=1;b.disabled=true;return}
   if(a==='vok'||a==='vend'||a==='vno'||a==='drl'||a==='drlno')return vanAct(a,u0,c);
@@ -10062,6 +10151,14 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+  [182,30,'15:13',[['Zor bot yenilendi: çarpışmanın ikinci round’unu, üçüncü charge’ı ve pivot’u hesaba katıyor, Scoring birliklerini göreve göre bölüyor, dizilişte önce görevi düşünüyor ve hamlelerini insan gibi oynayan bir rakibe karşı deniyor.','The hard bot is renewed: it reckons with the second round of combat, a third charger and the pivot, shares its Scoring units out by the Primary, thinks of the mission first when it deploys and tries its moves against an opponent who plays like a person.'],
+    ['Bot dizilirken General ve Battle Standard menziline bakıyor; menzil riske değmiyorsa zorlamıyor. Botun senin yerine dizdiği orduda da geçerli.','When it deploys, the bot looks at the range of the General and the Battle Standard, but does not force it when it is not worth the risk. The same holds when it deploys your army for you.'],
+    ['Bot, birliği sağlam olan General’i gereksiz yere geri çekmiyor.','The bot no longer holds back a General whose unit is hard to break.'],
+    ['Bot ucuz birliklerini, pahalı birlikleri korumak ya da charge hazırlamak için feda edebiliyor.','The bot can give up a cheap unit to protect a dearer one or to prepare a charge.'],
+    ['Bot, kendi topçusunun ya da Impassable Terrain’in arkasında charge yolunu kapatacak yerde durmamaya çalışıyor.','The bot tries not to stand where its own artillery or Impassable Terrain shuts the way of its charge.'],
+    ['Bot Water ve Forest’a girerken Strider’a, Water’da ayrıca Metal Armour’a bakıyor.','Before it enters Water or a Forest the bot looks at Strider, and for Water at Metal Armour as well.'],
+    ['Overrun, kaçma ve görevde kalma kararları iyileştirildi.','Better decisions on Overrun, fleeing and staying on the objective.'],
+    ['Dost birlikler aynı yöne dizilmişken charge hizalamasının maçı durdurması düzeldi.','Fixed: aligning a charge could stop the match when friends shared the same side of the target.']]],
   [181,30,'12:41',[['Impassable yanında birlik sürüklerken sayfanın donması (“Sayfa Yanıt Vermiyor”) düzeldi.','Fixed: the page froze (“Page Unresponsive”) while dragging a unit next to Impassable Terrain.']]],
   [180,30,'11:40',[['Reform artık birliklerin ve binaların üstünden geçmiyor: modeller etrafından dolaşır (en çok 2×Mob), dolanacak yol yoksa o Reform yapılamaz. Ekranda da birlik etrafından dolanarak gider.','A Reform can no longer pass over units and buildings: the models walk round them (up to 2×Mob), and if there is no way round, that Reform cannot be made. On screen the unit goes round too.']]],
   [179,30,'11:20',[['Bot tek kullanımlık eşyalarını artık boşa harcamıyor: Release the Hounds, Looted Booze, Moon Shrooms, Horn of the Wild Hunt ve War Cry!’ı yalnız işe yarayacak bir charge varsa kullanıyor; birkaç eşyanın daha koşulu sıkılaştı. Banner of the Wild Herd yalnız Wildhorn birlikte sorulur.','The bot no longer wastes its one-use items: it takes Release the Hounds, Looted Booze, Moon Shrooms, Horn of the Wild Hunt and War Cry! only for a charge they will help, and a few other items are used more carefully. Banner of the Wild Herd is only offered to a Wildhorn unit.']]],
@@ -10871,7 +10968,7 @@ ${PSY.ask&&psItem()?psAskH():S&&S.stage!=='end'?`${EN?"<div class=\"card cont\">
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'||mk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'30 December 12:40':'30 Aralık 12:40',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'30 December 15:10':'30 Aralık 15:10',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
