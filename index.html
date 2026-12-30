@@ -394,7 +394,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='1f1decdff7';
+<script>const APPV='d95d98a8cc';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -8818,7 +8818,7 @@ const ANZ=[(EN?"Off":'Kapalı'),(EN?"Less":'Az'),EN?'On':(EN?"Open":'Açık')],a
   anUI=()=>`${EN?"<div class=\"lno\"><span><b>Animasyon</b></span><div class=\"seg\" role=\"group\" aria-label=\"Animation\">":"<div class=\"lno\"><span><b>Animasyon</b></span><div class=\"seg\" role=\"group\" aria-label=\"Animasyon\">"}${[2,1,0].map(k=>`<button type="button" data-pa="anm|${k}" aria-pressed="${anV()===k}">${ANZ[k]}</button>`).join('')}</div></div>`;
 const AN={at:new Map(),run:new Map(),way:new Map(),fall:[],spr:new Map(),key:'',raf:0,cv:null,no:0};
 /* the manoeuvre a unit is about to make, so that it wheels where the rules let it wheel */
-const anWay=(u,m)=>{if(P&&!P.auto&&m&&m.F&&m.s)AN.way.set(u.id,m)};
+const anWay=(u,m)=>{if(P&&!P.auto&&m&&m.F&&m.s){AN.way.set(u.id,m);if(FXC.rec&&FXC.rec.on())FXC.rec.put('wy',{id:u.id,F:m.F,a:m.a,s:m.s,...(m.via?{via:m.via}:{})})}};
 /* the places of the middle of the unit along a manoeuvre: [x, y, facing] */
 function anPts(m,w,d){let[x,y]=m.F,h=m.a;const o=[],put=()=>{const[a,b]=uv(h);o.push([x-a*d/2,y-b*d/2,h])};put();
   m.s.forEach((v,i)=>{if(i%2===0){if(v>.001){const[a,b]=uv(h);x+=a*v;y+=b*v;put()}}else if(Math.abs(v)>.5){const n=Math.ceil(Math.abs(v)/6),x0=x,y0=y,h0=h,[dx,dy]=uv(h0),[rx,ry]=rot(1,0,h0);for(let k=1;k<=n;k++){const t=v*k/n,[lx,ly]=whl(w,t);x=x0+rx*lx+dx*ly;y=y0+ry*lx+dy*ly;h=h0+t;put()}}});return o}
@@ -8906,11 +8906,13 @@ function anBlk(g,u,m,x,y,a,{r,k,T,mv,full,jt=0},sc,z){const C=SDC[u.s?1:0];
 addEventListener('pointerdown',e=>{if(AN.run.size&&e.target.closest&&e.target.closest('#pbox'))anEnd()},true);
 /* ================= what a spell, a volley and a round of combat look like. Only pictures: the dice are thrown by the match, these are drawn on a canvas above the table (#pfx) =================
    Everything is drawn in inches with the top of the screen up, also when the table is turned. A picture is a function that draws one moment; K runs from 0 to 1. The match waits until the hit (a part of the time), a touch ends it at once. */
-const{FXC,SPA,GNA,fxOn,fxSnd,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0,fxOne,fxCon,fxClash,fxFall,fxPuf,fxQuake,fxWarm}=(()=>{
+const{FXC,SPA,GNA,fxOn,fxSnd,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0,fxOne,fxCon,fxClash,fxFall,fxPuf,fxQuake,fxWarm,fxPlay}=(()=>{
 const FXC={L:[],cv:null,raf:0,sp:new Map(),pc:new Map()};
 let g_,K,A_,T_,Z,t_,N_,px_,O_;/* canvas, moment, from, to, size of a symbol, seconds, how much detail, pixels per inch, options */
 /* fxOk: somebody is watching this match; fxOn: and wants to see the pictures. The sound (fxsnd.js) goes with fxOk alone, so it is there with the pictures off as well */
 const fxOk=()=>!!(P&&P.stage==='play'&&!P.auto&&!P.trial&&PU.full&&!PU.hm&&PU.skp!==pk()&&!document.hidden&&$('#pbd')),fxOn=()=>!!(anV()&&fxOk()),fxQ=()=>(anV()===1?.65:1)*(PU.fast===1?.6:1);
+/* FXC.rec: a match that is watched elsewhere (pvpgame.js) takes down what is shown, with the places in inches; fxPlay shows it there */
+const fxRec=()=>!!(FXC.rec&&FXC.rec.on()),fxAp=p=>[p.x,p.y,p.a||0,...(p.o?[p.o.w,p.o.d]:[])].map(v=>Math.round(v*100)/100),fxPa=z=>({x:z[0],y:z[1],a:z[2]||0,...(z.length>3?{o:{w:z[3],d:z[4]}}:{})});
 const fxSnd=(k,n,o={})=>{try{if(fxOk())SND.fx(k,n,(o.ms||1500)*fxQ(),o.hit||.5,o)}catch(e){console.error('fxsnd',e)}};
 /* a place in the upright picture */
 function fxAt(p){const c=cR()*RAD,C=Math.cos(c),S=Math.sin(c),w=p.o?p.o.w:p.w||1.4,d=p.o?p.o.d:p.d||1.4,a=((p.a||0)+cR())*RAD,ca=Math.cos(a),sa=Math.sin(a);return{x:p.x*C-p.y*S,y:p.x*S+p.y*C,w,d,ca,sa,hx:(Math.abs(ca)*w+Math.abs(sa)*d)/2,hy:(Math.abs(sa)*w+Math.abs(ca)*d)/2,R:Math.max(1.6,Math.min(6.5,Math.hypot(w,d)/2))}}
@@ -9208,14 +9210,19 @@ const GNA=[
 const fxCam=(a,b)=>{if(PU.cam.z>1){PU.foc=null;PU.cam.x=(a.x+b.x)/2;PU.cam.y=(a.y+b.y)/2;playDraw()}},fxBx=u=>{const h=hostOf(u);if(h!==u)try{const z=slot(u,h),C=B_(u);if(z&&z.x>0)return{...z,o:{w:C.w,d:C.d}}}catch(e){}return bx(h)};
 const fxName=(n,A,T,o={})=>{const s=SPA[n];if(s)fxSnd('sp',n,{ms:s[1],hit:s[2],...o});return s?fxGo(s[0],A,T,{ms:s[1],hit:s[2],...o}):Promise.resolve()};
 /* o: the cast, v: whom it strikes; from: where it jumps over from */
-async function fxSp(o,v,from){try{if(!fxOk()||o.S.t==='ground')return;const S=o.S,n=S.n0||S.n,s=SPA[n]||spA0(o);fxSnd('sp',SPA[n]?n:S.t==='dmg'?'!':S.t==='hex'?'-':'+',{ms:s[1],hit:s[2]||.42,v:S.v||S.n,n:S.h==='flux'&&P.mg?P.mg.f:+S.h||0,hx:S.t==='hex',from:!!from});if(!fxOn())return;const me=U_(o.by)||o.u,A=from||fxBx(me.dead?o.u:me),H=hostOf(v),T=S.t==='self'||S.t==='aura'?bx(o.u):S.t==='dmg'&&inn(v)&&S.mdl?fxBx(v):bx(H);if(S.t==='ground')return;let all=[];if(n==='Rain of Fire'&&!from)all=alive().filter(z=>z.id!==H.id&&rg(bx(z),bx(H))<=3).map(z=>fxAt(bx(z)));if(S.t==='aura')all=alive().filter(z=>z.id!==o.u.id&&rg(bx(o.u),bx(z))<=S.r).map(z=>fxAt(bx(z)));
-  if(!from&&S.t!=='self')fxCam(A,T);await fxGo(s[0],S.t==='aura'?bx(o.u):A,T,{ms:s[1],hit:s[2]||.42,v:S.v||S.n,n:S.h==='flux'&&P.mg?P.mg.f:+S.h||0,all,from:!!from,u:H})}catch(e){console.error('fx',e)}}
-async function fxAll(n,L,o){try{if(!fxOn()){const s=SPA[n];if(s&&L.length)fxSnd('sp',n,{ms:s[1],hit:s[2]})}else await Promise.all(L.map(u=>fxName(n,u.o?u:u.x!==undefined&&u.id===undefined?u:bx(hostOf(u)),u.id===undefined?u:bx(hostOf(u)),o)))}catch(e){console.error('fx',e)}}
-async function fxShot(o){try{if(!fxOk())return;const{u,g,v}=o,A=o.fq||(g.by!==undefined&&U_(g.by)?fxBx(U_(g.by)):bx(u)),T=bx(hostOf(v)),z=GNA.find(z=>z[0].test(g.n))||GNA.at(-1),n=Math.max(1,Math.round((o.cnt||1)*Math.min(6,typeof o.shots==='string'&&!/^\d+$/.test(o.shots)?avgR_(o.shots):+o.shots||1)));fxSnd('gn',g.n,{ms:z[2],hit:z[3],n:Math.min(60,n),fire:g.flame});if(!fxOn())return;fxCam(A,T);await fxGo(z[1],A,T,{ms:z[2],hit:z[3],n:Math.min(60,n),g:g.n,fire:g.flame,mag:g.magic,tox:/Toxic|Poison/.test(g.at||'')})}catch(e){console.error('fx',e)}}
+async function fxSp(o,v,from){try{const rec=fxRec();if(!(rec||fxOk())||o.S.t==='ground')return;const S=o.S,n=S.n0||S.n,me=U_(o.by)||o.u,H=hostOf(v),A=S.t==='aura'?bx(o.u):from||fxBx(me.dead?o.u:me),T=S.t==='self'||S.t==='aura'?bx(o.u):S.t==='dmg'&&inn(v)&&S.mdl?fxBx(v):bx(H);
+  let all=[];if(n==='Rain of Fire'&&!from)all=alive().filter(z=>z.id!==H.id&&rg(bx(z),bx(H))<=3).map(bx);if(S.t==='aura')all=alive().filter(z=>z.id!==o.u.id&&rg(bx(o.u),bx(z))<=S.r).map(bx);
+  const e={n,t:S.t,v:S.v||S.n,f:S.h==='flux'&&P.mg?P.mg.f:+S.h||0,from:!!from,u:H.id,A:fxAp(A),T:fxAp(T),all:all.map(fxAp)};if(rec)FXC.rec.put('sp',e);await fxSpP(e)}catch(e){console.error('fx',e)}}
+async function fxSpP(e){if(!fxOk())return;const s=SPA[e.n]||spA0({S:{t:e.t}}),A=fxPa(e.A),T=fxPa(e.T),q={ms:s[1],hit:s[2]||.42,v:e.v,n:e.f,from:e.from};fxSnd('sp',SPA[e.n]?e.n:e.t==='dmg'?'!':e.t==='hex'?'-':'+',{...q,hx:e.t==='hex'});if(!fxOn())return;if(!e.from&&e.t!=='self')fxCam(A,T);await fxGo(s[0],A,T,{...q,all:e.all.map(z=>fxAt(fxPa(z))),u:U_(e.u)})}
+async function fxAll(n,L,o){try{if(L.length&&fxRec())FXC.rec.put('nm',{n,L:L.map(u=>fxAp(u.id===undefined&&u.x!==undefined?u:bx(hostOf(u)))),o});if(!fxOn()){const s=SPA[n];if(s&&L.length)fxSnd('sp',n,{ms:s[1],hit:s[2]})}else await Promise.all(L.map(u=>fxName(n,u.o?u:u.x!==undefined&&u.id===undefined?u:bx(hostOf(u)),u.id===undefined?u:bx(hostOf(u)),o)))}catch(e){console.error('fx',e)}}
+async function fxShot(o){try{const rec=fxRec();if(!(rec||fxOk()))return;const{u,g,v}=o,A=o.fq||(g.by!==undefined&&U_(g.by)?fxBx(U_(g.by)):bx(u)),e={n:g.n,A:fxAp(A),T:fxAp(bx(hostOf(v))),c:Math.min(60,Math.max(1,Math.round((o.cnt||1)*Math.min(6,typeof o.shots==='string'&&!/^\d+$/.test(o.shots)?avgR_(o.shots):+o.shots||1)))),fire:g.flame,mag:g.magic,tox:/Toxic|Poison/.test(g.at||'')};if(rec)FXC.rec.put('gn',e);await fxShotP(e)}catch(e){console.error('fx',e)}}
+async function fxShotP(e){if(!fxOk())return;const z=GNA.find(z=>z[0].test(e.n))||GNA.at(-1),A=fxPa(e.A),T=fxPa(e.T);fxSnd('gn',e.n,{ms:z[2],hit:z[3],n:e.c,fire:e.fire});if(!fxOn())return;fxCam(A,T);await fxGo(z[1],A,T,{ms:z[2],hit:z[3],n:e.c,g:e.n,fire:e.fire,mag:e.mag,tox:e.tox})}
+/* what was taken down elsewhere */
+async function fxPlay(k,e){try{if(k==='sp')await fxSpP(e);else if(k==='gn')await fxShotP(e);else if(k==='nm')await fxAll(e.n,e.L.map(fxPa),e.o);else if(k==='ml'){const C=e.C.map(([id,g,ch])=>{const u=U_(id);if(!u||u.dead)return null;u.eng=g.map(([i,n])=>({...(u.eng||[]).find(z=>z.id===i),id:i,...(n===null?{}:{n})}));if(ch)u.chg=u.fr=1;return u}).filter(Boolean);if(C.length)await fxMelee(C)}}catch(e){console.error('fx',e)}}
 /* a round of combat: the front ranks lunge (anim.js draws them), blades cross where the units touch */
 /* the places along the edge where block a touches block b, looking in direction h */
 const fxCon=(a,b,h)=>{const[dx,dy]=uv(h),[sx,sy]=[-dy,dx],r=Math.max(a.o.w,a.o.d)/2+.5,pt=[];for(let s=-r;s<=r;s+=.45){for(let t=0;t<14;t+=.25){const x=a.x+sx*s+dx*t,y=a.y+sy*s+dy*t,p={x,y,a:0,o:{w:.05,d:.05}};if(rg(p,b)<.12){if(rg(p,a)<.7)pt.push([x-dx*.1,y-dy*.1]);break}}}if(!pt.length)pt.push([(a.x+b.x)/2,(a.y+b.y)/2]);return pt};
-async function fxMelee(C){try{if(!fxOk())return;if(C.some(u=>!u.dead&&u.eng.length))fxSnd('ml','',{w:SND.mw||2,ms:1500,hit:.72,ch:C.some(u=>u.chg&&u.fr),big:C.some(u=>!u.dead&&B_(u).h>3)});if(!fxOn())return;const now=performance.now(),lv=anV(),q=(lv===1?.65:1)*(PU.fast===1?.6:1),ms=1500*q,E=[],L=C.filter(u=>!u.dead&&u.eng.length);let kd=0;
+async function fxMelee(C){try{if(C.some(u=>!u.dead&&u.eng.length)&&fxRec())FXC.rec.put('ml',{C:C.filter(u=>!u.dead).map(u=>[u.id,u.eng.map(e=>[e.id,e.n===undefined?null:Math.round(e.n*10)/10]),u.chg&&u.fr?1:0])});if(!fxOk())return;if(C.some(u=>!u.dead&&u.eng.length))fxSnd('ml','',{w:SND.mw||2,ms:1500,hit:.72,ch:C.some(u=>u.chg&&u.fr),big:C.some(u=>!u.dead&&B_(u).h>3)});if(!fxOn())return;const now=performance.now(),lv=anV(),q=(lv===1?.65:1)*(PU.fast===1?.6:1),ms=1500*q,E=[],L=C.filter(u=>!u.dead&&u.eng.length);let kd=0;
   for(const u of L){const D=[];for(const e of u.eng){const v=U_(e.id);if(!v||v.dead)continue;const a=bx(u),b=bx(v),h=e.n===undefined?hdg(v.x-u.x,v.y-u.y):e.n,[dx,dy]=uv(h);D.push([dx,dy]);if(u.id>v.id&&L.includes(v))continue;const pt=fxCon(a,b,h);E.push({p:pt.map(([x,y])=>fxAt({x,y})),u,v,h});if(B_(u).h>3||B_(v).h>3)kd=1}
     AN.at.set(u.id,{x:u.x,y:u.y,a:u.a});AN.run.set(u.id,{u,pts:[[u.x,u.y,u.a],[u.x,u.y,u.a]],S:[0,.01],len:.01,ms,t0:now,fast:false,lv,mk:0,ft:D})}
   if(!E.length)return;const c=C[0];if(PU.cam.z>1){fxCam(bx(L[0]),bx(L.at(-1)))}else brdUp();const at=fxAt({x:c.x,y:c.y});await fxGo(fxClash,at,at,{ms:ms/q,hit:.72,E,ch:C.some(u=>u.chg&&u.fr),big:kd})}catch(e){console.error('fx',e)}}
@@ -9235,7 +9242,7 @@ function fxClash(){const q=Math.max(1,Math.min(1.9,17/px_));for(const[j,e]of O_.
 function fxOne(g,px,e,k,t){cur=null;g_=g;px_=px;pn_=0;K=c1(k);A_=e.A;T_=e.T;O_=e.o||{};N_=e.n||1;t_=t;Z=Math.max(1.5,Math.min(5,Math.max(T_.R*.62,17/px_)));g.save();g.rotate(-cR()*RAD);g.lineCap=g.lineJoin='round';g.globalAlpha=1;g.globalCompositeOperation='source-over';try{e.fn()}finally{g.restore()}}
 /* a unit is destroyed: dust, and a skull that rises */
 const fxFall=()=>{const q=ph(.05,.3),f=c1((1-K)/.35);tint('#17120c',.4*(1-ph(.1,.5)));for(let i=0;i<cn(16);i++){const w=rn(i)*TAU,d=T_.R*(.4+rn(i+3)*.9)*eo(K);sm(T_.x+Math.cos(w)*d,T_.y+Math.sin(w)*d*.8-K*1.2,1+K*1.4,i%2?'#cbb98f':'#6d6252',.6*(1-K))}ic('skull',T_.x,T_.y-ph(.15,1)*Z*.6,Z*.85*back(q),'#f4ecdc',f)};
-return{FXC,SPA,GNA,fxOn,fxSnd,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0,fxOne,fxCon,fxClash,fxFall,fxPuf:puffS,fxQuake,fxWarm}})();
+return{FXC,SPA,GNA,fxOn,fxSnd,fxAt,fxGo,fxEnd,fxName,fxSp,fxAll,fxShot,fxMelee,fxDraw,spA0,fxOne,fxCon,fxClash,fxFall,fxPuf:puffS,fxQuake,fxWarm,fxPlay}})();
 /* ================= what a spell, a volley and a round of combat sound like =================
    Made on the spot with Web Audio, no files. A recipe gets t = start, h = the moment of the hit, d = the whole length (seconds) and o = the cast; it goes with the picture of the same name in fxan.js.
    mkFs is used by the game and by the test that renders every sound. */
@@ -10247,6 +10254,7 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+  [188,30,'18:49',[['Tribünde izleyenler artık büyü, atış ve yakın dövüş efektlerini sesleriyle görüyor; birlikler yeni yerlerine yürüyor.','Spectators in the stand now see the spells, shooting and combat with their sounds, and the units walk to their new places.']]],
   [187,30,'18:30',[['PvP sayfasında yeni Turnuva sekmesi: turnuva aç, listenle kaydol, eşleşmeler ve sıralama kendiliğinden çıksın, maçlar uygulamada oynansın.','New Tournament tab on the PvP page: open a tournament, join with your list, get automatic pairings and standings, and play the matches in the app.'],
     ['Eşleşen iki oyuncu tarih, saat ve açıklamayla maç gününü birlikte belirler; kararlaşan zaman eşleşmenin yanında görünür.','The two paired players set the match day together with a date, time and note; the agreed time shows next to the pairing.']]],
   [186,30,'18:12',[['Arayüzü geliştirmek için giriş yapmış üyelerin ekranda dokunduğu yerler artık kaydediliyor; yalnız yönetici görür.','To improve the interface, the places signed-in members tap on the screen are now recorded; only the admin sees them.']]],
@@ -11200,7 +11208,7 @@ ${PSY.ask&&psItem()?psAskH():S&&S.stage!=='end'?`${EN?"<div class=\"card cont\">
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'||mk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'30 December 18:23':'30 Aralık 18:23',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'30 December 18:46':'30 Aralık 18:46',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
@@ -11398,7 +11406,7 @@ function lobDraw(){
    P sırası gelenin gözünden maç; q doluysa ondan yalnız bir cevap bekleniyor, base/log/act soranın kaldığı yerdir.
    Bu cihaz yalnız sıra kendisindeyken maçı açar; sıra geçince ekran "Oyuncuya karşı" sayfasına döner ================= */
 /* still: rakibin sorusu ekranda, oyun bu cihazda yürümez (sayfa açılışı runGame çağırır) */
-const PVG={x:null,base:'',act:null,busy:0,still:0,watch:null};
+const PVG={x:null,base:'',act:null,busy:0,still:0,watch:null,fx:[],fu:new Map(),wq:[],wr:0};
 /* bu ekrandaki maç: oynadığım ya da izlediğim */
 const pvpCur=()=>PVG.x||PVG.watch;
 const pvpOn_=()=>!!(P&&P.pvp);
@@ -11414,18 +11422,22 @@ let pvpTch=Date.now();for(const e of['pointerdown','pointermove','keydown'])docu
   const T=P.tm=P.tm||[[],[]],i=P.turn-1;T[0][i]=Math.round(((T[0][i]||0)+d)*10)/10},1000)}
 /* gönderilen: [benim, rakibin]; sıra geçerken paket rakibin gözünden yazıldı */
 const tm_=(T,pass)=>{const f=l=>Array.from({length:6},(_,i)=>Math.round(l[i]||0));return pass?[f(T[1]),f(T[0])]:[f(T[0]),f(T[1])]};
+/* ---------- tribün için: ekranda görünen büyü, atış ve yakın dövüş, o andaki yerlerle; paketle birlikte gider (son 30). s: yazanın tarafı ---------- */
+FXC.rec={on:()=>!!(PVG.x&&!PVG.still&&pvpOn_()&&P.stage==='play'&&!P.auto&&!P.trial&&!pvpReplay()),
+  put(k,o){const u=[],F=PVG.fu;if(k!=='wy')for(const v of P.U){if(!(v.x>-5))continue;const z=[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.a*10)/10,v.hp,v.dead?1:0],t=z.join();if(F.get(v.id)!==t){F.set(v.id,t);u.push([v.id,...z])}}
+    PVG.fx=[...PVG.fx,{n:(PVG.fx.length?PVG.fx.at(-1).n:0)+1,s:PVG.x.side?1:0,k,o:pvpPlain(o),u}].slice(-30)}};
 /* ---------- gönderme ---------- */
-function pvpLeave(){if(!pvpOn_())return;psOff();PVG.x=null;PVG.base='';PVG.act=null;PVG.still=0;PVG.watch=null;PVS.onWait=null}
+function pvpLeave(){if(!pvpOn_())return;psOff();PVG.x=null;PVG.base='';PVG.act=null;PVG.still=0;PVG.watch=null;PVS.onWait=null;PVG.fx=[];PVG.fu.clear();PVG.wq=[]}
 function pvpBack(msg){pvpLeave();PVL.msg=msg||'';show('game','pvp');show('tab','game');pvpLoad();pvcDraw();pvvDraw();if(msg===(EN?"The match is over.":'Maç bitti.'))pachLoad()}
 /* yazmalar sıraya girer: her biri bir öncekinin verdiği sürümün üstüne */
 let pvpQ=Promise.resolve(),pvpT=0;
-const pvpSend=(x,pack,pass,bp,ex)=>{const r=pvpQ.then(async()=>{const d=await packS(JSON.stringify(pack)),z=await apiT('pvp_put',{p_id:x.id,p_rev:x.rev,p_d:d,p_pass:!!pass,p_bp:bp,p_x:{...(ex||{}),...(pack.P&&pack.P.tm?{tm:tm_(pack.P.tm,pass||bp!==null&&bp!==undefined)}:{})}});x.rev=z.rev;if(P&&P.pvp===x.id)P.prv=z.rev});pvpQ=r.catch(()=>{});return r};
+const pvpSend=(x,pack,pass,bp,ex)=>{if(!pack.fx)pack.fx=PVG.fx;const r=pvpQ.then(async()=>{const d=await packS(JSON.stringify(pack)),z=await apiT('pvp_put',{p_id:x.id,p_rev:x.rev,p_d:d,p_pass:!!pass,p_bp:bp,p_x:{...(ex||{}),...(pack.P&&pack.P.tm?{tm:tm_(pack.P.tm,pass||bp!==null&&bp!==undefined)}:{})}});x.rev=z.rev;if(P&&P.pvp===x.id)P.prv=z.rev});pvpQ=r.catch(()=>{});return r};
 const pvpStale=e=>e.e==='OLD'||e.e==='TURN';
 /* yarım hamle de sunucuya gider: başka cihazdan açılınca kaldığı yerden sürer */
 function pvpSync(){
-  const x=PVG.x;if(!x||PVG.busy||!pvpOn_())return;const snap=pvpPlain(P);/* kaydın alındığı andaki maç: zamanlayıcı çalıştığında oyun bir çözümün ortasında olabilir */
+  const x=PVG.x;if(!x||PVG.busy||!pvpOn_())return;const snap=pvpPlain(P),fx=PVG.fx;/* kaydın alındığı andaki maç: zamanlayıcı çalıştığında oyun bir çözümün ortasında olabilir */
   clearTimeout(pvpT);pvpT=setTimeout(()=>{if(PVG.x!==x||PVG.busy||!pvpOn_()||P.pvp!==x.id)return;
-    pvpSend(x,{P:snap},false,null).catch(e=>{if(pvpStale(e)&&PVG.x===x){try{localStorage.removeItem('t9a-pvp-'+x.id)}catch(z){}pvpBack((EN?"This match has moved on on another device.":'Bu maç başka bir cihazda ilerlemiş.'))}})},1500)}
+    pvpSend(x,{P:snap,fx},false,null).catch(e=>{if(pvpStale(e)&&PVG.x===x){try{localStorage.removeItem('t9a-pvp-'+x.id)}catch(z){}pvpBack((EN?"This match has moved on on another device.":'Bu maç başka bir cihazda ilerlemiş.'))}})},1500)}
 async function pvpPut(pack,pass,bp,ex){
   const x=PVG.x;if(!x||PVG.busy)return;PVG.busy=1;clearTimeout(pvpT);
   try{await pvpSend(x,pack,pass,bp===undefined?null:bp,ex)}
@@ -11448,9 +11460,9 @@ function pvpStart(x){
   P={ver:3,pvp:x.id,rs:Math.random()*4294967296|0,dice:x.dice,sid:'v'+x.id,la:mine.raw,lb:his.raw,sum:[],opp:oppId,on:x.side?x.na:x.nb,stage:'setup',m,dz:[1,1],t:rnd(0,5),prim:rnd(0,5),s3:shuffle([0,1,2,3,4,5]).slice(0,3).sort(),flip:0,v:rnd(0,1),sp:[0,2],ter:mkTer(m,0),U:ROS.flatMap((l,s)=>l.map((_,r)=>newU(s,r))),turn:1,half:0,ph:0,first:0,act:0,sec:[-1,-1],mk:[[],[]],prove:[],log:[],led:[],flux:[[...FLUX],[...FLUX]],store:[0,0],cnt:[0,0],fx:[],clue:[],lost:[],dcn:[[0,0,0,0,0,0],[0,0,0,0,0,0]]};
   seatAll();offBoard();asgAll();pickGrudge();P.clue=P.ter.map((t,i)=>({i,k:t.k})).filter(t=>!'BK'.includes(t.k)).map(t=>({i:t.i}));
   let p=0,q=0;while(p===q){p=rnd(1,6);q=rnd(1,6)}P.ro=[p,q];PU.gen++}
-function pvpUse(q){
+function pvpUse(q,keep){
   P=q;P.save=psave;buildRoster(P.sum,P.la,P.lb);ptAll();SC_.clear();SIM.clear();RC.clear();CEL.clear();for(const id of P.gone||[]){const u=U_(id);if(u)ROS[u.s][u.r]={...B_(u),wiz:null}}reset3();
-  PU.hm=0;PU.full=!!store.get('t9a-pfull',1);PU.gen++;PU.run=PU.busy=false;PU.next=PU.pr=PU.ev=PU.sel=PU.gh=PU.undo=PU.mm=PU.rul=PU.tgt=PU.bk=null;PU.msg=''}
+  PU.hm=0;PU.full=!!store.get('t9a-pfull',1);if(!keep)PU.gen++;PU.run=PU.busy=false;PU.next=PU.pr=PU.ev=PU.sel=PU.gh=PU.undo=PU.mm=PU.rul=PU.tgt=PU.bk=null;PU.msg=''}
 const pvpGoScreen=()=>{const k=PVG.still;PVG.still=1;PU.hm=0;show('game','play');show('tab','game');PVG.still=k;playDraw();scrollTo(0,0);pvcDraw();pvvDraw()};
 async function pvpOpen(id){
   if(PVG.busy)return;PVL.msg='';let x;
@@ -11460,7 +11472,7 @@ async function pvpOpen(id){
   const loc=store.get('t9a-pvp-'+id,null);
   if(!x.d){if(loc&&loc.rev===x.rev&&loc.P){pvpUse(loc.P)}else{pvpStart(x);P.prv=x.rev;
       /* zarı küçük atan bu cihazdaysa seçim rakibin */if(P.ro[0]<P.ro[1]){pvpGoScreen();return pvpPass()}psave()}return pvpGoScreen()}
-  const o=JSON.parse(await unpackS2(x.d));
+  const o=JSON.parse(await unpackS2(x.d));PVG.fx=o.fx||[];
   if(o.q){pvpUse(o.P);P.prv=x.rev;PVG.still=1;pvpGoScreen();return pvpAnswer(o)}
   if(o.base){/* cevap geldi: kaldığım yerden */pvpUse(JSON.parse(o.base));P.prv=x.rev;pvpResume(o.base,o.log);pvpUse(P);P.tm=o.P.tm;PVG.act=o.act;pvpGoScreen();runGame();if(o.act)pvpRedo(o.act,PU.gen);return}
   pvpUse(loc&&loc.rev===x.rev&&loc.P?loc.P:o.P);P.prv=x.rev;psave();pvpEnter()}
@@ -11532,14 +11544,36 @@ document.addEventListener('click',e=>{
 /* ---------- tribün: maçı izle. Maç sunucudaki paketten çizilir, hep açanın gözünden; bu cihaz hiçbir şey yazmaz ---------- */
 const WOK=new Set(['dr','vw','menu','eye','big','full','zin','zout','home','rul','snd','sel','ls','stab','log','ret','lv','hlp','xq','thx']);
 async function pvpWatch(id,first=1){
-  let x;const W=PVG.watch;try{x=await apiT('pvp_get',{p_id:id,p_rev:W?W.rev:-1})}catch(e){if(first||e.e==='GONE'){const m=e.e==='GONE'?(EN?"The stand is closed.":'Tribün kapandı.'):cerr(e);if(W)pvpBack(m);else{PVL.msg=m;pvpDraw()}}return}
+  let x;const W=PVG.watch;if(!first&&PVG.wr)return;/* gelen efektler bitmeden yenisi istenmez */try{x=await apiT('pvp_get',{p_id:id,p_rev:W?W.got:-1})}catch(e){if(first||e.e==='GONE'){const m=e.e==='GONE'?(EN?"The stand is closed.":'Tribün kapandı.'):cerr(e);if(W)pvpBack(m);else{PVL.msg=m;pvpDraw()}}return}
   if(!first&&(!PVG.watch||PVG.watch.id!==id))return;
-  if(x.st==='done'){const b=x.res.bp;return pvpBack(`${EN?"Match over: ":"Maç bitti: "}${x.na} ${b} – ${20-b} ${x.nb}`)}
+  if(x.st==='done')return pvpBack(`${EN?"Match over: ":"Maç bitti: "}${x.na} ${x.res.bp} – ${20-x.res.bp} ${x.nb}`);
   if(first&&!x.d){PVL.msg=(EN?"The match has not started yet.":'Maç daha başlamadı.');return pvpDraw()}
-  if(x.d){const o=JSON.parse(await unpackS2(x.d));if(!first&&(!PVG.watch||PVG.watch.id!==id))return;const q=x.ts===1?pvpTurned(o.P):o.P,sel=PU.sel,dr=PU.dr;if(first){pvpLeave();psOff()}PVG.watch=x;PVG.still=1;pvpUse(q);if(!first){PU.sel=sel;PU.dr=dr}}
-  else Object.assign(PVG.watch,{ts:x.ts,rev:x.rev});
-  PU.pr={t:(EN?"Watching from the stand":'Tribündesin'),x:`${esc(x.na)}${EN?" is the blue army, ":" mavi ordu, "}${esc(x.nb)}${EN?" the red army. To move: <b>":" kırmızı ordu. Sıra: <b>"}${esc(x.ts?x.nb:x.na)}${EN?"</b>. The table updates as moves come in.":"</b>. Hamleler geldikçe masa yenilenir."}`,o:[],r(){}};
+  if(!x.d){Object.assign(PVG.watch,{ts:x.ts,rev:x.rev});return pvpWDraw()}
+  const o=JSON.parse(await unpackS2(x.d));if(!first&&(!PVG.watch||PVG.watch.id!==id))return;
+  if(first){pvpLeave();psOff();PVG.wn=o.fx&&o.fx.length?o.fx.at(-1).n:0;pvpWSet(x,o,1);return}
+  PVG.watch.got=x.rev;PVG.wq.push({x,o});pvpWRun()}
+function pvpWDraw(first){
+  const x=PVG.watch;PU.pr={t:(EN?"Watching from the stand":'Tribündesin'),x:`${esc(x.na)}${EN?" is the blue army, ":" mavi ordu, "}${esc(x.nb)}${EN?" the red army. To move: <b>":" kırmızı ordu. Sıra: <b>"}${esc(x.ts?x.nb:x.na)}${EN?"</b>. The table updates as moves come in.":"</b>. Hamleler geldikçe masa yenilenir."}`,o:[],r(){}};
   if(first)pvpGoScreen();else if(cur.game==='play'&&cur.tab==='game')playDraw()}
+/* masa paketteki hale gelir; kuşak aynı kaldığı için birlikler yeni yerlerine yürür */
+function pvpWSet(x,o,first,way){
+  const q=x.ts===1?pvpTurned(o.P):o.P,sel=PU.sel,dr=PU.dr;PVG.watch=Object.assign(x,{got:x.rev});PVG.still=1;pvpUse(q,!first);if(!first){PU.sel=sel;PU.dr=dr;for(const[i,m]of way||[])AN.way.set(i,m)}pvpWDraw(first)}
+/* gelen paketler sırayla: önce o arada görünen efektler, sonra masanın son hali */
+async function pvpWRun(){
+  if(PVG.wr)return;PVG.wr=1;
+  try{while(PVG.wq.length){const{x,o}=PVG.wq[0],on=()=>!!PVG.watch&&PVG.watch.id===x.id,L=(o.fx||[]).filter(e=>e.n>PVG.wn),way=new Map(),t0=Date.now();if(!on())break;if(o.fx&&o.fx.length)PVG.wn=o.fx.at(-1).n;
+    for(const e0 of L){if(!on())break;if(P.stage!=='play'||document.hidden||Date.now()-t0>25e3)break;const e=e0.s?pvpFxTurn(e0):e0;
+      if(e.k==='wy'){way.set(e.o.id,e.o);continue}
+      let d=0;for(const[id,X,Y,a,hp,dead]of e.u||[]){const u=U_(id);if(!u||u.x===X&&u.y===Y&&u.hp===hp&&!u.dead===!dead)continue;d=1;Object.assign(u,{x:X,y:Y,a,hp});if(dead)u.dead=true;if(way.has(id)){AN.way.set(id,way.get(id));way.delete(id)}}
+      if(d){SIM.clear();RC.clear();CEL.clear();playDraw();for(let i=0;i<30&&AN.run.size;i++)await wait(60);if(!on())break}
+      await Promise.race([fxPlay(e.k,e.o),wait(4000)]);await wait(250)}
+    if(!on())break;PVG.wq.shift();pvpWSet(x,o,0,way)}}
+  catch(e){console.error('tribün',e);const z=PVG.wq.at(-1);if(z&&PVG.watch&&PVG.watch.id===z.x.id)pvpWSet(z.x,z.o,0)}
+  finally{PVG.wr=0;PVG.wq=[]}}
+/* rakibin gözünden yazılmış efekt */
+function pvpFxTurn(e){const z=pvpPlain(e),p=v=>[Math.round((FW-v[0])*100)/100,Math.round((FH-v[1])*100)/100,...(v.length>2?[deg(v[2]+180),...v.slice(3)]:[])],o=z.o;
+  z.u=(z.u||[]).map(([i,x,y,a,...r])=>[i,...p([x,y,a]),...r]);for(const k of['A','T','F'])if(o[k])o[k]=p(o[k]);for(const k of['all','L','via'])if(o[k])o[k]=o[k].map(p);
+  if(z.k==='wy')o.a=deg(o.a+180);if(o.C)for(const c of o.C)for(const g of c[1])if(g[1]!==null)g[1]=deg(g[1]+180);return z}
 setInterval(()=>{const W=PVG.watch;if(!W)return;if(!pvpOn_()||cur.game!=='play'||cur.tab!=='game'){PVG.watch=null;return}if(document.visibilityState==='visible')pvpWatch(W.id,0)},4000);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pv^="watch|"]');if(b)pvpWatch(b.dataset.pv.slice(6))});
 /* ================= Maç içi canlı konuşma: WebRTC, ses cihazlar arasında doğrudan gider (yalnız ücretsiz STUN; aktarma sunucusu yok).
