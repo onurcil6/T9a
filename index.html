@@ -394,7 +394,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='7deeb66f2d';
+<script>const APPV='ebb2b5fcfe';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -1918,9 +1918,10 @@ function arena(a,b,contact,who){
   else if(contact==='bFlank'){const o=(B.w-A.h)/2;pb=[-(gap+B.w)/2+o,0,180];pa=[(gap+A.h)/2+o,0,-90];tw=B.w+A.h+gap;th=Math.max(B.h,A.w);ar=[o,0,-90]}
   else{const o=(A.w-B.h)/2;pa=[-(gap+A.w)/2+o,0,0];pb=[(gap+B.h)/2+o,0,-90];tw=A.w+B.h+gap;th=Math.max(A.h,B.w);ar=[o,0,90]}
   const k=Math.min(1.35,(W-130)/tw,(H-(contact.slice(1)==='Flank'?62:26))/th);
-  const blk=(u,D,p,me)=>{let s='';const slots=+u.slots||0,s0=Math.floor((D.f-slots)/2);
+  const blk=(u,D,p,me)=>{let s='';const slots=+u.slots||0,s0=Math.floor((D.f-slots)/2),F=eFig(u),at=[],ch=[];
     for(let i=0;i<D.n;i++){const r=Math.floor(i/D.f),inr=Math.min(D.f,D.n-r*D.f),x=(i%D.f)*D.c-inr*D.c/2,y=r*D.c-D.h/2,g=r===0&&i>=s0&&i<s0+slots;
-      s+=`<rect x="${x+1}" y="${y+1}" width="${D.c-2}" height="${D.c-2}" rx="${Math.min(4,D.c*.16)}" fill="${g?'#ffcf3f':r?(me?'#a9c1ff':'#ffb3a8'):'#fff'}"/>`}
+      s+=`<rect x="${x+1}" y="${y+1}" width="${D.c-2}" height="${D.c-2}" rx="${Math.min(4,D.c*.16)}" fill="${g?'#ffcf3f':F?(me?r?'#5d7ae0':'#a9c1ff':r?'#d0685e':'#ffb3a8'):r?(me?'#a9c1ff':'#ffb3a8'):'#fff'}"/>`;if(g){const c=eFig({army:u.army,name:((u.extras||[])[i-s0]||{}).name});if(c)ch.push([c.L,x+D.c/2,y+D.c/2])}else if(F)at.push([x+D.c/2,y+D.c/2])}
+    if(F&&at.length)s+=eSet(F.L,D.c*.96,at,D.c);for(const[L,x,y]of ch)s+=eSet(L,D.c*.96,[[x,y]],D.c)
     /* flag and name stay upright beside the block: clear of the arrow */
     const q=p[2],side=contact.slice(1)==='Flank',fx=q===-90?D.h/2+10:side||!q?-D.w/2-10:D.w/2+10,m=fx<0?-1:1,fl=u.flags&&u.flags.standard?`<path d="M${fx} 13V-13L${fx+m*17}-7.5 ${fx}-2" fill="#ffcf3f" stroke="#1f1810" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`:'';
     const nm=side?[0,-(q===-90?D.w:D.h)/2-8,'middle']:q?[-D.w/2-9,5,'end']:[D.w/2+9,5,'start'];
@@ -2436,7 +2437,7 @@ function sceneSides(s){
 }
 /* flank diagram: target square in the middle, its front facing up */
 const SPECIAL={impact:'Impact Hits',stomp:'Stomp',grind:'Grind',volcanic:'Volcanic Embrace',toxic:'Toxic Grind'};
-function diagram(t){const{A,B}=sceneSides(Sc);return`<div class="arena mini">${arena({...A,flags:{standard:A.standard}},{...B,flags:{standard:B.standard}},t.contact,t.who)}</div>`}
+function diagram(t){const{A,B}=sceneSides(Sc);return`<div class="arena mini">${arena({...A,army:MINE[t.m].army,lid:MINE[t.m].lid,flags:{standard:A.standard}},{...B,army:HIS[t.f].army,lid:HIS[t.f].lid,flags:{standard:B.standard}},t.contact,t.who)}</div>`}
 function avgRound(A,B,who,contact){
   const P=E.prepare(A,B,{charger:who,contact}),S={a:A,b:B},lost={a:0,b:0},lines=[];
   const tot={a:{atk:0,hit:0,wnd:0,hp:0},b:{atk:0,hit:0,wnd:0,hp:0}};
@@ -2917,7 +2918,7 @@ function labels(us,fs=1.95){
   for(let k=0;k<3;k++)L.forEach(put);return L.map(l=>l.b);
 }
 function depSvg(){
-  const D=Dp,u=(q,me)=>{const s=D.info&&D.info.o?D.info.o===q.o:!D.done&&me&&D.sel===q.o&&D.mine.length<OURS.length;return`<g transform="translate(${q.x} ${q.y})"><rect x="${-q.o.w/2}" y="${-q.o.d/2}" width="${q.o.w}" height="${q.o.d}" rx=".5" fill="${me?'#1b3fd0':'#b8231b'}" stroke="${s?'#ffcf3f':'#fff'}" stroke-width="${s?.8:.35}"/><rect x="${-q.o.w/2+.35}" y="${me?-q.o.d/2+.35:q.o.d/2-1}" width="${q.o.w-.7}" height=".65" fill="#fff"/><g transform="translate(-1.15 ${me?-.75:-1.5}) scale(.095)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${KIND[q.o.k]}</g></g>`};
+  const D=Dp,u=(q,me)=>{const s=D.info&&D.info.o?D.info.o===q.o:!D.done&&me&&D.sel===q.o&&D.mine.length<OURS.length;return`<g transform="translate(${q.x} ${q.y})"><rect x="${-q.o.w/2}" y="${-q.o.d/2}" width="${q.o.w}" height="${q.o.d}" rx=".5" fill="${me?'#1b3fd0':'#b8231b'}" stroke="${s?'#ffcf3f':'#fff'}" stroke-width="${s?.8:.35}"/><rect x="${-q.o.w/2+.35}" y="${me?-q.o.d/2+.35:q.o.d/2-1}" width="${q.o.w-.7}" height=".65" fill="#fff"/>${eBlock(q.o)?`<g${me?'':' transform="rotate(180)"'}>${eBlock(q.o)}</g>`:`<g transform="translate(-1.15 ${me?-.75:-1.5}) scale(.095)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${KIND[q.o.k]}</g>`}</g>`};
   const all=[...D.mine.map(q=>({q,me:true})),...D.foe.map(q=>({q,me:false}))];
   return`<svg id="board" viewBox="0 0 72 48" role="img" aria-label="${MAPS[D.m].n}, ${DZ[D.t]}${EN?", your edge is at the bottom\">":", senin kenarın altta\">"}${gndSvg()}<path d="${D.pz[1]}" fill="#c92c23" opacity=".32"/><path d="${D.pz[0]}" fill="#2450e0" opacity=".42"/>
 <path d="${D.t===4?(D.v?'M0 48L72 0':'M0 0L72 48'):'M0 24H72'}" stroke="#4a3b1c" stroke-width=".2" stroke-dasharray="1 1" opacity=".7"/>${D.t===2?'<path d="M24 0V48M48 0V48" stroke="#4a3b1c" stroke-width=".2" stroke-dasharray="1 1" opacity=".5"/>':''}
@@ -3139,7 +3140,7 @@ const D64=sw=>{const r=[0,0,0,0,0,0];for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)r
 const SIDE=(arc,k)=>arc==='front'?'front':k+(arc==='flank'?'Flank':'Rear');
 const fightOf=(m,f,who,arc,n=1500)=>{const[A,B]=sides(MINE[m],f,false);return E.simulate(A,B,{charger:who,contact:SIDE(arc,who==='a'?'b':'a')},n)};
 /* the worst charge he can make at a unit of mine standing there */
-function threat(q,foes){let w=null;for(const f of foes){if(f.o.f===null||!canSee(f,q))continue;const d=gap(f,q),p=E.charge(d,cBase(f.o),swf(f.o)).p;if(!p)continue;const arc=arcOf(f,q).arc,r=fightOf(q.o.m,f.o.f,'b',arc,800),v=p*r.bWin;if(!w||v>w.v)w={v,p,f,arc,l:r.bWin}}return w||{v:0}}
+function mvThreat(q,foes){let w=null;for(const f of foes){if(f.o.f===null||!canSee(f,q))continue;const d=gap(f,q),p=E.charge(d,cBase(f.o),swf(f.o)).p;if(!p)continue;const arc=arcOf(f,q).arc,r=fightOf(q.o.m,f.o.f,'b',arc,800),v=p*r.bWin;if(!w||v>w.v)w={v,p,f,arc,l:r.bWin}}return w||{v:0}}
 const Pd=(d,o)=>E.charge(d,cBase(o),swf(o)).p;
 const BLK=t=>'BK'.includes(t.k);
 /* straight ahead from the contact line: what does the front edge meet first? */
@@ -3176,8 +3177,8 @@ function evalMe(M,ter){
   M.run={...run,p:ph,k2:ph<.5?'free':run.k==='unit'&&run.u.s?'block':run.k};
   M.W=fightOf(m,M.b.o.f,'a',M.arc,3000);M.brk=live(M.W);
   M.L=fightOf(m,M.b.o.f,'b','front',1500);const sees_=canSee(M.b,M.a);M.pb=Pd(M.d,M.b.o)*(sees_?1:.35);M.turn=!sees_;
-  M.stay=threat(M.c,oth);const[ux,uy]=uv(M.c.a),r=M.run.k2==='free'?7.5:Math.min(run.s,7.5);M.end={...M.c,x:M.c.x+ux*r,y:M.c.y+uy*r};
-  M.out=M.run.k2==='unit'?{v:0}:threat(M.end,oth);
+  M.stay=mvThreat(M.c,oth);const[ux,uy]=uv(M.c.a),r=M.run.k2==='free'?7.5:Math.min(run.s,7.5);M.end={...M.c,x:M.c.x+ux*r,y:M.c.y+uy*r};
+  M.out=M.run.k2==='unit'?{v:0}:mvThreat(M.end,oth);
   M.nx=M.run.k2==='unit'?(run.u.o.f===null?{aWin:.9}:fightOf(m,run.u.o.f,'a',arcOf(M.c,run.u).arc,1200)):null;
   /* worth of a won charge: the fight, the pursuit, and what can hit me afterwards */
   const val=(win,brk)=>win*.75+brk*.25+(M.nx?brk*(M.nx.aWin-.5)*.3:0)-.3*(brk*M.out.v+(1-brk)*M.stay.v),
@@ -3213,7 +3214,7 @@ function evalHe(M,ter){
 function moveSvg(){
   const M=Mv,done=M.ans[M.kind==='me'?2:1]!==undefined,W=46,H=42,X0=Math.max(0,Math.min(72-W,(M.a.x+M.b.x)/2-W/2)),Y0=Math.max(0,Math.min(48-H,(M.a.y+M.b.y)/2-H/2+(M.kind==='me'?-3:3)));
   const cone=(q,all,c)=>`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})">${(all?[[-1,-1],[1,-1],[-1,1],[1,1]]:[[-1,-1],[1,-1]]).map(([a,b])=>`<path d="M${a*q.o.w/2} ${b*q.o.d/2}l${a*14} ${b*14}" stroke="${c}" stroke-width=".26" stroke-dasharray=".9 .6"/>`).join('')}</g>`;
-  const u=q=>{const w=q.o.w,d=q.o.d,ac=q===M.a||q===M.b,s=M.info&&M.info.o===q.o;return`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})"${ac?'':' opacity=".88"'}><rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx=".4" fill="${q.s?ac?'#1b3fd0':'#5870c4':ac?'#b8231b':'#bd6a60'}" stroke="${s?'#ffcf3f':'#fff'}" stroke-width="${s?.7:.3}"/><rect x="${-w/2+.3}" y="${-d/2+.3}" width="${w-.6}" height=".6" fill="#fff"/><g transform="rotate(${-q.a}) translate(-1.15 -1.1) scale(.095)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${KIND[q.o.k]}</g></g>`};
+  const u=q=>{const w=q.o.w,d=q.o.d,ac=q===M.a||q===M.b,s=M.info&&M.info.o===q.o;return`<g transform="translate(${q.x} ${q.y}) rotate(${q.a})"${ac?'':' opacity=".88"'}><rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx=".4" fill="${q.s?ac?'#1b3fd0':'#5870c4':ac?'#b8231b':'#bd6a60'}" stroke="${s?'#ffcf3f':'#fff'}" stroke-width="${s?.7:.3}"/><rect x="${-w/2+.3}" y="${-d/2+.3}" width="${w-.6}" height=".6" fill="#fff"/>${eBlock(q.o)||`<g transform="rotate(${-q.a}) translate(-1.15 -1.1) scale(.095)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${KIND[q.o.k]}</g>`}</g>`};
   const strip=(P,x,c,from)=>`<g transform="translate(${P.x} ${P.y}) rotate(${P.a})"><rect x="${-P.o.w/2}" y="${from-5}" width="${P.o.w}" height="5" fill="${c}" opacity=".5"/><rect x="${-P.o.w/2}" y="${from-10}" width="${P.o.w}" height="5" fill="${c}" opacity=".32"/><path d="M${-P.o.w/2} ${from-5}h${P.o.w}M${-P.o.w/2} ${from-10}h${P.o.w}" stroke="${c}" stroke-width=".25"/></g>`;
   const run=M.kind==='me'?strip(M.c,0,'#5b2ca0',-M.c.o.d/2):done?strip({...M.b,a:M.fl.fa},0,'#0b2a9c',-M.b.o.d/2):'';
   const bx=M.U.map(q=>{const r=q.a*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));return{q:{x:q.x,y:q.y,o:{b:q.o.b,w:q.o.w*c+q.o.d*s,d:q.o.w*s+q.o.d*c}},me:q.s}});
@@ -7796,6 +7797,25 @@ return r=>{const key=[r.army,r.bn||r.n,r.x&&r.x.name,(r.base||[]).join('x'),r.x&
 const figSet=(L,A)=>L.map(([c,w,S])=>{let d='';for(const[x,y]of A)for(const s of S)d+='M'+FG.NN(s[0]+x,s[1]+y)+s[2];return w?`<path d="${d}" fill="none" stroke="${c}" stroke-width="${FG.N(w)}" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="${d}" fill="${c}"/>`}).join('');
 /* the same layers without the parts that would be smaller than about a pixel; px = one base width on the screen */
 const figLite=(L,px)=>{const t=px<13?.14:px<30?.07:px<60?.036:0;if(!t)return L;const K=L.lite=L.lite||{};return K[t]=K[t]||L.map(([c,w,S])=>[c,w,S.filter(s=>!(s[3]<t))]).filter(l=>l[2].length)};
+/* ================= the figures of the game on the training boards ================= */
+const EF=new Map();
+/* the roster entry and figure layers behind a trainer's unit: x = anything with army + lid or name */
+function eFig(x){
+  if(!x||!x.army||!ARMIES[x.army])return null;
+  const line=x.lid||String(x.name||'').replace(/ \+ .*$| \(.*$/,'').replace(/( \d+)+$/,''),key=x.army+'|'+line;
+  if(!EF.has(key)){let v=null;try{const t=armyNm(x.army)+'\n100 - ';let r=rosterOf(t+line).R[0]||rosterOf(t+'10 '+line).R[0];if(r)v={r,L:figFor(r)}}catch(e){}EF.set(key,v)}
+  return EF.get(key);
+}
+/* figures of one size at many places [x, y], in the drawing's own units; px = one base on the screen */
+const eSet=(L,s,A,px)=>`<g transform="scale(${s})" pointer-events="none">${figSet(figLite(L,px),A.map(([x,y])=>[x/s,y/s]))}</g>`;
+/* a block seen from above, front towards -y: a trainer's unit o (inches) with its soldiers on their bases */
+function eBlock(o){
+  const x=o.x,F=eFig(x);if(!F)return'';
+  const f=Math.max(1,Math.round(o.w/(F.r.bw||o.w))),cw=o.w/f,k=Math.max(1,Math.round(o.d/(F.r.bd||o.d))),rh=o.d/k,n=Math.min(f*k,Math.max(1,(x.size&&x.size[0])||f*k)),A=[];
+  for(let i=0;i<n;i++){const row=Math.floor(i/f),inr=Math.min(f,n-row*f);A.push([(i%f-(inr-1)/2)*cw,-o.d/2+(row+.5)*rh])}
+  return eSet(F.L,Math.min(cw,rh*1.3),A,Math.min(cw,rh*1.3)*9);
+}
+if(U&&U.a&&U.b)field();
 /* ================= putting units down: tap, drag, one inch between units, places in the front rank ================= */
 /* pixels per inch on the screen right now */
 const pxi=()=>{const m=$('#pcam')&&$('#pcam').getScreenCTM();return m?Math.hypot(m.a,m.b)||5.5:5.5};
@@ -10264,6 +10284,7 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+  [191,30,'19:15',[['Eğitim bölümü yenilendi: Combat, Diziliş ve Charge alıştırmaları ile Savaş hesabı birlikleri oyundaki figürlerle çiziyor. Boş açılan Charge sekmesi düzeldi.','The training section has been refreshed: the Combat, Deployment and Charge drills and the melee calculator draw units with the figures of the game. The Charge tab that opened empty is fixed.']]],
   [190,30,'19:06',[['PvP çerçeveleri baştan çizildi.','The PvP frames have been redrawn.'],['Bota karşı da çerçeveler var: başarım sayısıyla açılır, sıralamada ve profilde görünür; ilk üçe taçlı çerçeve.','Frames against the bot too: they open with the number of achievements and show in the ranking and the profile; the top three get crowned frames.']]],
   [189,30,'19:06',[['“Oyunu izle”de bota karşı maçı izleyenler de artık büyü, atış ve yakın dövüş efektlerini sesleriyle görüyor; birlikler yerlerine yürüyor.','In “Watch a game” those who watch a match against the bot now see the spells, shooting and combat with their sounds too, and the units walk.']]],
   [188,30,'18:49',[['Tribünde izleyenler artık büyü, atış ve yakın dövüş efektlerini sesleriyle görüyor; birlikler yeni yerlerine yürüyor.','Spectators in the stand now see the spells, shooting and combat with their sounds, and the units walk to their new places.']]],
@@ -11223,7 +11244,7 @@ ${PSY.ask&&psItem()?psAskH():S&&S.stage!=='end'?`${EN?"<div class=\"card cont\">
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'||mk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'30 December 19:07':'30 Aralık 19:07',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'30 December 19:13':'30 Aralık 19:13',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
