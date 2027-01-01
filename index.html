@@ -416,7 +416,7 @@ body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transpar
 <div id="picker"><select id="psrc" aria-label="Liste"></select><input type="search" id="pq" placeholder="Tüm ırklarda ara: Phalanx, Dragon…" aria-label="Birlik ara"><div id="plist"></div></div>
 <div id="units"></div></dialog>
 <nav><div id="nav"></div></nav>
-<script>const APPV='5a701baf14';
+<script>const APPV='29a86cf1d7';
 /* English or Turkish: chosen with the button in the header, or ?lang=en in a link */
 const EN=(()=>{try{const q=/[?&]lang=(en|tr)\b/.exec(location.search);if(q){localStorage.setItem('t9a-lang',JSON.stringify(q[1]));try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}return JSON.parse(localStorage.getItem('t9a-lang')||'null')==='en'}catch(e){return false}})();
 document.documentElement.lang=EN?'en':'tr';
@@ -1567,6 +1567,249 @@ WDG:[`Warriors of the Dark Gods
 460 - 4 Feldraks, Halberd, Standard Bearer
 460 - 4 Feldraks, Halberd, Standard Bearer`]};
 const exAll=k=>[EXL[k],...(EXT[k]||[])];
+/* one more list for every army: recent lists of high-ranked players on the New Recruit ladder, read on 1 January 2027; no names of players */
+const EXT3={BH:`Beast Herds
+260 - Wildhorn Chieftain, General, Raiding Chariot, Shield, Paired Weapons, Wild Form, Pillager Icon
+340 - Wildhorn Chieftain, Battle Standard Bearer, Raiding Chariot, Paired Weapons (Twin Hungers), Aaghor's Affliction
+285 - Soothsayer, Raiding Chariot, Wizard Adept, Druidism (Entwining Roots, Veil of Mist, Stone Skin)
+385 - Soothsayer, Raiding Chariot, Wizard Adept, Shamanism (Savage Fury, Awaken the Beast, Predator's Instinct), Hand Weapon (Ancestral Carvings), Trickster's Cunning
+160 - 15 Wildhorn Herd, Shield, Standard Bearer
+340 - 3 Raiding Chariots
+340 - 3 Raiding Chariots
+205 - 10 Longhorn Herd, Ambush, Halberd, Standard Bearer (Banner of Courage)
+180 - 10 Longhorn Herd, Ambush, Halberd, Standard Bearer
+227 - 3 Minotaurs, Shield, Totem Bearer (Black Wing Totem), Standard Bearer
+227 - 3 Minotaurs, Shield, Totem Bearer (Black Wing Totem), Standard Bearer
+185 - 5 Centaurs, Light Lance, Standard Bearer
+210 - Razortusk Chariot
+210 - Razortusk Chariot
+210 - Razortusk Chariot
+210 - Razortusk Chariot`,
+DL:`Daemon Legions
+960 - Maw of Akaan, General, Wizard Master, Evocation (Whispers of the Veil, Chorus of the Damned, Touch of the Reaper, Spectral Blades, Soul Blight), Chitinous Scales, Unholy Appetite
+640 - Sentinel of Nukuja, Dark Pulpit, Thaumaturgy (Smite the Unbeliever, Light of Faith, Holy Affliction, Wrath of God, Rain of Fire), Guiding Mirror Scales
+398 - 21 Lemures, Brimstone Secretions, Standard Bearer
+310 - 11 Imps, Sorcerous Antennae, Standard Bearer, Firestarter - Smite the Unbeliever
+292 - 11 Imps, All-Seeing Eye, Standard Bearer, Firestarter - Smite the Unbeliever
+640 - 6 Hoarders, Mirror Scales, Standard Bearer
+259 - 3 Clawed Fiends, Incendiary Ichor, Standard Bearer
+250 - 4 Mageblight Gremlins, Venom Sacs
+250 - 4 Mageblight Gremlins, Venom Sacs`,
+DE:`Dread Elves
+545 - Sanctioned Warlock, General, Light Troops, Wizard Master, Evocation (Whispers of the Veil, Danse Macabre, Touch of the Reaper, Spectral Blades, Soul Blight), Scroll of Power, Talisman of the Void
+275 - Temple Exarch, Battle Standard Bearer, Wizard Apprentice, Alchemy (Living Steel), Ceinran's Scales
+130 - Silent Assassin
+130 - Silent Assassin
+215 - 15 Silexian Spears, Standard Bearer (Aether Icon)
+205 - 15 Silexian Spears, Standard Bearer
+210 - 10 Corsairs, Repeater Handbow
+210 - 10 Corsairs, Repeater Handbow
+160 - 10 Temple Militants, Standard Bearer
+350 - 10 Dread Knights, Standard Bearer
+350 - 10 Dread Knights, Standard Bearer
+350 - 10 Dread Knights, Standard Bearer
+260 - 10 Dancers of Yema
+260 - 10 Dancers of Yema
+175 - 5 Black Cloaks, Repeater Handbow and Poison Attacks
+175 - 5 Black Cloaks, Repeater Handbow and Poison Attacks`,
+DH:`Dwarven Holds
+195 - Engineer, Rune of Denial, Rune of Mining
+100 - Engineer
+175 - Thane, General, Light Troops, 2x Rune of Dragon's Breath, Rune of Kinship, Ancient Grudge
+280 - 10 Clan Marksmen, Shield Wall, Guild-Crafted Handgun, Standard Bearer (Runic Standard of Steadiness)
+260 - 10 Greybeards, Shield Wall, Throwing Weapons, Standard Bearer
+250 - 10 Greybeards, Shield Wall, Vanguard, Standard Bearer
+210 - 10 Greybeards, Great Weapon, Standard Bearer
+320 - 15 Forge Wardens, Standard Bearer
+260 - Grudge Buster
+260 - Grudge Buster
+240 - 10 Miners, Great Weapon, Paired Weapons, Pistol, Standard Bearer
+240 - 10 Miners, Great Weapon, Paired Weapons, Pistol, Standard Bearer
+195 - 10 Seekers, Standard Bearer
+195 - 10 Seekers, Standard Bearer
+125 - Vengeance Seeker
+125 - Vengeance Seeker
+285 - Field Artillery, Organ Gun (Rune Crafted)
+285 - Field Artillery, Organ Gun (Rune Crafted)`,
+EOS:`Empire of Sonnstahl
+300 - Marshal, Battle Standard Bearer and Imperial Authority, Great Griffon, Great Weapon, Repeater Pistol
+315 - Marshal, General, Imperial Authority, and +1 Dis, Great Griffon, Shield, Great Weapon, Repeater Pistol, Great Tactician
+235 - Knight Commander, Horse, Great Weapon, Basalt Infusion, Ullor's Horn, Scroll of Conquest
+495 - Battlefield Wizard, Light Troops, Wizard Master, Pyromancy (Fireball, Flaming Swords, Dragon's Roar, Pyroclastic Flow, Pillars of Fire), Talisman of the Void, Scroll of Power
+90 - Artificer, Light Troops, Repeater Gun
+135 - Inquisitor, Light Troops, Paired Weapons (Death Warrant), Potion of Swiftness, Hidden
+271 - 20 State Marksmen, Handgun, Standard Bearer (Marksman's Pennant)
+249 - 19 State Marksmen, Handgun, Standard Bearer
+502 - 19 Electoral Cavalry, Lance, Shield, Standard Bearer (Stalker's Standard)
+215 - 15 Imperial Guard, Shield, Standard Bearer (Banner of Unity)
+190 - 15 Imperial Detachment, Shield, Standard Bearer
+190 - 15 Imperial Detachment, Shield, Standard Bearer
+100 - 8 Imperial Rangers
+100 - 8 Imperial Rangers
+200 - 6 Reiters, Brace of Pistols and Fire on Impact!
+250 - 8 Reiters, Brace of Pistols and Fire on Impact!
+160 - Blackpowder Artillery, Imperial Volley Gun`,
+HE:`Highborn Elves
+515 - Commander, Battle Standard Bearer, Griffon, Dragonforged Armour, Great Weapon and Elven Finesse, Diadem of Protection
+450 - Commander, Solitary, Griffon, Great Weapon and Elven Finesse, Talisman of Shielding, Dragon's Brew
+340 - Commander, General, Master of Canreig Tower (Living Steel, Fountain of Youth, Whispers of the Veil), Light Troops, Great Weapon and Elven Finesse
+145 - Commander, Captain and Attached, Queen's Companion, Light Troops, Longbow, Spear, Moonlight Arrows
+414 - 12 Highborn Lancers, Standard Bearer (War Banner of Rymâ)
+588 - 27 Sea Guard, Standard Bearer (Navigator's Banner), Musician
+310 - 14 Lion Guard, Standard Bearer
+360 - Initiate of the Fiery Heart, Dragon's Roar, Corruption of Tin
+250 - Sky Sloop
+250 - Sky Sloop
+375 - 15 Queen's Guard, Standard Bearer (Banner of Becalming)`,
+id:`Infernal Dwarves
+715 - Prophet, General, Prophet of Nezibkesh (Infernal Bastion (Flintlock Axe)), Flintlock Axe (Eye of the Bull)), Wizard Adept, Occultism, Curse of Nezibkesh, Ring of Desiccation, Spell Scroll
+300 - Vizier, Battle Standard Bearer, Light Troops, Shield, Blunderbuss, Infernal Weapon (Flame of the East), Ghostly Guard, Dragon's Brew
+510 - 20 Infernal Warriors, Shield, Blunderbuss, Standard Bearer (Banner of the Twice-Branded)
+490 - 19 Citadel Guard, Flintlock Axe, Standard Bearer (Flaming Standard), Musician
+215 - 20 Vassal Levies, Spear and Shield, Standard Bearer
+330 - 3 Taurukh Anointed, Great Weapon, Standard Bearer
+230 - 5 Vassal Cavalry
+245 - Gunnery Team, Titan Mortar
+500 - Kadim Titan, Walking Volcano (Titan Mortar)
+460 - Kadim Titan, Walking Volcano (Naphtha Thrower)`,
+KOE:`Kingdom of Equitaine
+500 - Damsel, General, Light Troops, Wizard Master, Druidism, Breath of the Lady
+295 - Folk Hero, Bannerman, Cleric, Destrier, Shield, Light Lance, Assigned
+300 - Folk Hero, Castellan, Pegasus Charger, Shield (Sigil of Protection), Longbow with Shots 3, Lance (Uther's Mettle), Sainted
+185 - 15 Lowborn Archers, Crossbow, Standard Bearer
+185 - 15 Lowborn Archers, Crossbow, Standard Bearer
+300 - 8 Mounted Serjeants, Light Lance, Standard Bearer
+332 - 9 Hedge Knights, Musician
+640 - 8 Knights of the Quest, Musician, Standard Bearer (Banner of Roland)
+190 - 15 Men-at-Arms, Ordo Wardens, Standard Bearer
+190 - 15 Men-at-Arms, Ordo Wardens, Standard Bearer
+440 - 5 Pegasus Knights, Musician, Standard Bearer
+440 - 5 Pegasus Knights, Musician, Standard Bearer`,
+OK:`Ogre Khans
+285 - Khan, Battle Standard Bearer, Ogre Crossbow (Viper's Curse)
+565 - Shaman, General, Firebrand, Wizard Master, Thaumaturgy, Children of Umi, Scroll of Power
+284 - 6 Tribesmen, Paired Weapons, Standard Bearer, Musician
+299 - 6 Tribesmen, Paired Weapons, Standard Bearer (Skull of Qenghet)
+245 - 4 Bruisers, Standard Bearer, Musician
+180 - 3 Bruisers, Standard Bearer
+486 - 6 Mercenary Veterans, Brace of Ogre Pistols and Lethal Strike, Standard Bearer
+405 - 3 Tusker Cavalry, Paired Weapons, Standard Bearer (Banner of Courage)
+160 - 8 Scrapling Trappers
+530 - 6 Beast Hunters, Ogre Crossbow, Standard Bearer
+280 - Mercenary Giant, Iron Fist, Devastating Charge
+280 - Mercenary Giant, Iron Fist, Devastating Charge`,
+ONG:`Orcs and Goblins
+60 - Gogtuk Initiate, Headhunter
+55 - Gogtuk Initiate, Netter
+60 - Gogtuk Initiate, Headhunter
+60 - Gogtuk Initiate, Headhunter
+595 - Orc Shaman, General, Light Troops, Wizard Master, Shamanism, Skull Fetish, Potion of Power Preservation
+190 - Brood Alpha, Battle Standard Bearer, Light Troops, Monster Munch
+80 - Brood Alpha, Captain and Assigned, Grunter, Shield, Lance
+250 - 25 Feral Orcs, Standard Bearer
+260 - 25 Feral Orcs, Musician, Standard Bearer
+260 - 25 Feral Orcs, Musician, Standard Bearer
+415 - 20 Goblin Reavers, Lance and Shield, Creepy-Crawlies, Musician, Standard Bearer (Distortion Emblem)
+230 - 5 Veteran Orc Marauders, Standard Bearer
+280 - Adopted Giant, Beloved Mascot
+460 - Great Green Idol
+160 - 3 Grotlings
+140 - Grotling Scrap Wagon
+140 - Grotling Scrap Wagon
+302 - 12 Feral Orc Marauders, Headbashers, Standard Bearer`,
+SA:`Saurian Ancients
+680 - Anurarch Archmage, Light Troops and Closely Guarded, Life Finds a Way, Ancient Plaque, Scroll of Power, Forbidden Mastery (The Devouring Dark)
+220 - Caiman Veteran, Tegu Mentor, Imbued Jade
+120 - Skink Veteran, Light Troops, Assigned and Strider, Magnetic Short Bow (Alchemical Arrows), Chameleon and Hard Target
+180 - 12 Skink Hunters, Poisoned Javelin
+331 - 29 Skink Warriors, Spear and Shield, Standard Bearer
+505 - 25 Tegu Warriors, Spear, Wizard Conclave (Awaken the Beast), Standard Bearer
+310 - 3 Caiman Elders, Standard Bearer
+288 - 6 Saurian Swarms
+578 - 24 Tegu Guards, Standard Bearer (Koru Stone)
+218 - 11 Skink Guerrillas, Magnetic Short Bow, Chameleon
+240 - 2 Salamanders
+330 - 2 Stygiosaur Pack, Standard Bearer`,
+SE:`Sylvan Elves
+295 - Forest Prince, Light Troops, Sylvan Bow, Great Weapon and Elven Finesse, Pathfinder
+290 - Chieftain, General, Light Troops, Sylvan Bow, Great Weapon and Elven Finesse, Rod of Battle, Sacred Seeds, Pathfinder
+255 - Chieftain, Battle Standard Bearer, Light Troops, Sylvan Bow (Bough of Wyscan), Great Weapon and Elven Finesse
+500 - Avatar of Nature, Oaken Crown
+250 - Dryad Ancient, Captain and Attached, Wizard Adept, Druidism (Fountain of Youth, Veil of Mist, Stone Skin), Toxic Spores
+285 - 25 Forest Guard, Standard Bearer (Aether Icon)
+175 - 15 Forest Guard, Standard Bearer
+372 - 23 Dryads, Musician, Standard Bearer
+180 - 10 Dryads, Standard Bearer
+220 - 10 Forest Rangers, Standard Bearer (Sheltering Standard)
+220 - 10 Forest Rangers, Standard Bearer (Sheltering Standard)
+185 - 7 Blade Dancers
+185 - 7 Blade Dancers
+275 - 3 Kestrel Knights, Skirmisher, Light Lance and Sylvan Bow, Standard Bearer (Banner of Silent Mist)
+310 - 5 Briar Maidens, Wizard Conclave (Weal and Woe, Swarm of Insects), Standard Bearer`,
+UD:`Undying Dynasties
+200 - Nomarch, Captain and Attached, Tomb Architect, Light Troops, Talisman of the Void
+65 - Nomarch, Captain and Attached, Tomb Harbinger, Light Troops, Great Weapon
+65 - Nomarch, Captain and Attached, Tomb Harbinger, Light Troops, Great Weapon
+540 - Death Cult Hierarch, General, Light Troops, Wizard Master, Divination (Foresight, Immortal's Bane, The Stars Align, Fate's Judgement, Inescapable Doom), Sacred Hourglass, Scroll of Power, Soul Conduit and Hierophant
+195 - 20 Skeleton Archers, Bow, Standard Bearer
+330 - 3 Skeleton Chariots, Lance, Standard Bearer (Banner of the Entombed)
+240 - 3 Skeleton Chariots, Lance, Aspis Arrows and Bow
+240 - 3 Skeleton Chariots, Lance, Aspis Arrows and Bow
+220 - 15 Necropolis Guard, Halberd, Standard Bearer
+220 - 15 Necropolis Guard, Halberd, Standard Bearer
+520 - 8 Shabtis, Halberd, Standard Bearer
+235 - 6 Scarab Swarms
+400 - Dread Sphinx
+400 - Dread Sphinx
+130 - Sand Scorpion`,
+VC:`Vampire Covenant
+785 - Necromancer, General and The Dead Arise, Cadaver Wagon, Wizard Master (Lich), Cosmology (Altered Sight, Weal and Woe, Ice and Fire, Cosmic Scales, Thunder and Lightning), Necromantic Staff
+170 - Banshee
+170 - Banshee
+170 - Banshee
+125 - Barrow King, Battle Standard Bearer, Light Troops, Great Weapon
+90 - Barrow King, Captain, Skeletal Steed, Great Weapon
+90 - Barrow King, Captain, Skeletal Steed, Great Weapon
+360 - 30 Skeletons, Spear and Shield, Standard Bearer (Banner of Eldritch Might), Musician
+310 - 30 Skeletons, Spear and Shield, Standard Bearer, Musician
+310 - 30 Skeletons, Spear and Shield, Standard Bearer, Musician
+160 - 20 Zombies, Standard Bearer
+298 - 9 Barrow Knights, Standard Bearer, Musician
+298 - 9 Barrow Knights, Standard Bearer, Musician
+120 - 4 Great Bats
+270 - 2 Winged Reapers, Paired Weapons
+270 - 2 Winged Reapers, Paired Weapons`,
+vs:`Vermin Swarm
+570 - Ruinous Dictator, General, Wizard Apprentice, Occultism (The Devouring Dark), Halberd, I am the Senate, Fortified by Udius
+135 - House Prefect, Captain and Attached, Fetthis Fleshmaster, Light Troops, Pistol (Rodentium Bullets), Binding Scroll
+125 - House Prefect, Captain and Attached, Stygian Overseer, Light Troops, Pistol (Rodentium Bullets), Potion of Rat Form
+635 - Swarm Priest, Sacred Platform (Whispering Bell), Wizard Master, Thaumaturgy (Light of Faith, Holy Affliction, Wrath of God, Rain of Fire), Rod of Battle, Scroll of Power, Caelysian Pantheon
+210 - 20 Plague Cultists, Bloodpox Blades, Standard Bearer
+210 - 20 Plague Cultists, Bloodpox Blades, Standard Bearer
+264 - 27 Vermin Legionaries, Standard Bearer (Stalker's Standard)
+205 - 25 Vermin Legionaries, Standard Bearer (Bell of the Deep Roads)
+205 - 25 Vermin Legionaries, Standard Bearer (Bell of the Deep Roads)
+240 - 6 Vermin Brutes
+150 - 10 Shadowfur Stalkers, Throwing Weapons
+150 - 10 Shadowfur Stalkers, Throwing Weapons
+215 - Vermin Artillery, Rakachit Mauss Rifle
+215 - Vermin Artillery, Rakachit Mauss Rifle
+310 - 27 Blackfur Veterans, Bloodfur Praetorian, Musician, Standard Bearer
+80 - Dreadmill Chariots
+80 - Dreadmill Chariots`,
+WDG:`Warriors of the Dark Gods
+595 - Chosen Lord, General, Scythed Skywheel, Spiked Shield, Thrice-Forged, Dusk Forged, Hand Weapon (Symbol of Slaughter), Mask of Mindless Violence, Pride, Dark Prelate
+505 - Chosen Lord, Scythed Skywheel, Spiked Shield, Basalt Infusion, Sigil of Protection, Hand Weapon (Shield Breaker), Talisman of Shielding, Pride
+470 - Sorcerer, Battleshrine (Danse Macabre), Wizard Adept, Alchemy (Living Steel, Chalice of Gold, Silver Spike)
+360 - 30 Barbarians, Spear and Shield, Standard Bearer, Musician
+220 - 10 Warriors, Spiked Shield, Standard Bearer
+220 - 10 Warriors, Spiked Shield, Standard Bearer
+410 - 3 Chosen Knights, Sloth, Standard Bearer
+410 - 3 Chosen Knights, Sloth, Standard Bearer
+320 - Battleshrine, Whispers of the Veil, Danse Macabre
+244 - 8 Flayers, Light Lance, Skinning Lash
+244 - 8 Flayers, Light Lance, Skinning Lash`};
+for(const k in EXT3)(EXT[k]=EXT[k]||[]).push(EXT3[k]);
 /* [name, CV, type, range, duration, TR effect] in spell order #1..#6 */
 const PATHS=[
 ['Alchemy','Transmutation',[
@@ -1786,11 +2029,11 @@ const VS_RULES=[
 ITEMS.push(
 ['Secrets of the Doom Blade','Vermin','Weapon',130,'Height 1–3, Hand Weapon. +1 Att, +2 AP, Maniacal Enthusiasm (to-wound), Multiple Wounds (D3).'],
 ['Storm Rockets','Vermin','Weapon',75,'Pistol. 3+, 24″, Str 5, AP 2, Flaming; vurursa D6 hit. Maniacal Enthusiasm (to-hit).'],
-['Rodentium Bullets','Vermin','Weapon',25,(EN?"Pistol. 18″, 3 shots, AP 3, Accurate.":'Pistol. 18″, 3 atış, AP 3, Accurate.')],
+['Rodentium Bullets','Vermin','Weapon',25,(EN?"Rare. Pistol. 18″, 3 shots, AP 3, Accurate.":'Rare. Pistol. 18″, 3 atış, AP 3, Accurate.')],
 ['Swarm Master','Vermin','Weapon',25,(EN?"Height 1. Grind Attack (hits equal to its Proper Ranks, max 10; Str 3, AP 1).":'Height 1. Grind Attack (Proper Rank sayısı kadar hit, en çok 10; Str 3, AP 1).')],
 ['Plague-Hermit’s Blessing','Vermin','Armour',65,(EN?"Without a mount. HP 4, Regeneration (4+), Cult of Errahman; all Armour Saves fail.":'Binek olmadan. HP 4, Regeneration (4+), Cult of Errahman; tüm Armour Save’leri başarısız.')],
 ['Sacred Aquila','Vermin','Banner',60,(EN?"The bearer and Rank-and-File gain Fury; the unit takes a hit for each melee to-hit 1.":'Taşıyan ve Rank-and-File Fury kazanır; melee to-hit 1’lerde birliği hit alır.')],
-['Bell of the Deep Roads','Vermin','Banner',25,(EN?"The unit gains Ambush from terrain with a Tunnel Marker.":'Birlik Tunnel Marker’lı terrain’den Ambush kazanır.')],
+['Bell of the Deep Roads','Vermin','Banner',25,(EN?"Rare. The unit gains Ambush from terrain with a Tunnel Marker.":'Rare. Birlik Tunnel Marker’lı terrain’den Ambush kazanır.')],
 ['Crown of Hubris','Vermin','Artefact',70,(EN?"At the start of the Magic Phase it may make its unit lose 3 HP to gain Channel (2).":'Magic Phase başında birliğine 3 HP kaybettirip Channel (2) alabilir.')],
 ['Sceptre of the Usurper','Vermin','Artefact',30,(EN?"The unit is Fearless; if the General dies the bearer becomes the General.":'Birlik Fearless; General ölürse taşıyan General olur.')],
 ['Darkstone Detonator','Vermin','Artefact',20,(EN?"From turn 2, blows up markers within 24″: an unengaged enemy touching the terrain takes 2D6 hits (Str 4, AP 1).":'2. turdan itibaren 24″ içindeki marker’ları patlatır: terrain’e değen serbest bir düşman 2D6 hit (Str 4, AP 1).')],
@@ -3497,7 +3740,7 @@ function entryOf(k,q){
   for(const t of T){
     const m=/^([^(]+?)\s*(?:\((.*)\))?$/.exec(t)||[0,t,''],a=m[1].trim(),b=(m[2]||'').trim(),A=nk(a),wp=wOf(a);
     if(b.includes(', ')||/^(Runic|Hand Weapon|Armour|Infernal Armour|Heavy Armour|Light Armour|Platemail)/.test(a)&&b){const L=splitL(b);if(L.length&&L.every(q=>itemOf(k,q)||FXN[nk(q)])){L.forEach(q=>item(q));if(wp)w.wo.push(wp);else if(/^Shield/.test(a)&&!w.armFix)w.f.shield=1;else if(a==='Hand Weapon')w.hw=1;continue}}
-    if(mt&&nk(mt.name)===A){if(b)for(const s of splitL(b))if(!/Pestilent Pulpit|Whispering Bell/.test(s)){if(k==='EOS'&&/^Arcane Engine/.test(a)){w.aeb=s}else if(/^Additional Limbs/.test(s))w.limb=1;else if(!upg(w,k,s,mt))w.skip.push(s)}if(/Pestilent Pulpit/.test(b)){w.pulpit=1;rl(w,'Exclusive (Plague Cultists, Vermin Slaves)')}else if(/Whispering Bell/.test(b)){w.mus=1;rl(w,'Exclusive (Blackfur Veterans, Vermin Legionaries)','Whispering Bell')}continue}
+    if(mt&&nk(mt.name)===A){if(b)for(const s of splitL(b))if(!/Pestilent Pulpit|Whispering Bell/.test(s)){if(k==='EOS'&&/^Arcane Engine/.test(a)){w.aeb=s}else if(/^Additional Limbs/.test(s))w.limb=1;else if(mt.name==='Battleshrine'&&SPT[s]){her.push({k:s})}else if(!upg(w,k,s,mt))w.skip.push(s)}if(/Pestilent Pulpit/.test(b)){w.pulpit=1;rl(w,'Exclusive (Plague Cultists, Vermin Slaves)')}else if(/Whispering Bell/.test(b)){w.mus=1;rl(w,'Exclusive (Blackfur Veterans, Vermin Legionaries)','Whispering Bell')}continue}
     if(/^General$/i.test(a)){w.gen=1;continue}if(/^Battle Standard Bearer/i.test(a)||/^BSB$/.test(a)){w.bsb=1;{const r=/^Battle Standard Bearer and (.+)$/.exec(a);if(r)upg(w,k,r[1],u)}if(b&&!item(b))w.skip.push(b);continue}
     if(/^Musician/i.test(a)){w.mus=1;continue}if(/^Standard Bearer|^Banner Bearer/i.test(a)){w.std=1;if(b&&!item(b))w.skip.push(b);continue}
     if(/^Captain and Assigned/i.test(a)){rl(w,'Captain','Assigned');continue}if(/^Captain$/i.test(a)){rl(w,'Captain');continue}
@@ -10518,6 +10761,7 @@ function nrText(T){
 const armyOf_=n=>Object.keys(ARMIES).find(k=>nk(armyNm(k))===nk(n)||nk(ARMIES[k][0])===nk(n))||null;
 /* ================= what each version changed, newest first: [version, day, time, [[Turkish, English]…]]. Every release adds a line on top (rel.sh checks it) ================= */
 const CHGL=[
+[219,32,'05:55',[['Her orduya bir hazır liste daha eklendi: New Recruit sıralamasının üst sıralarındaki oyuncuların yakın tarihli turnuva listeleri. Ordunu seçince Liste 1, 2, 3 arasından seçersin (Ogre Khans’ta 4, Vermin Swarm’da 2).','One more ready list for every army: recent tournament lists of players high on the New Recruit ladder. Pick an army, then List 1, 2 or 3 (4 for Ogre Khans, 2 for Vermin Swarm).'],['Battleshrine’a binen Sorcerer, Battleshrine’dan seçtiği ek büyüyü artık biliyor.','A Sorcerer on a Battleshrine now knows the extra spell chosen there.'],['Liste denetimi: Rodentium Bullets ve Bell of the Deep Roads Rare, 4000 puanda ikişer tane alınabilir.','List check: Rodentium Bullets and Bell of the Deep Roads are Rare, so two of each are allowed at 4000 points.']]],
 [218,32,'05:50',[['Bot oyuncuların maçlarından ordu ordu öğrendi: 60 kadar birliği oyuncuların koyduğu yere yakın diziyor, yani daha önde. Bilmediği birliği türüne göre dizer; yeni listeler de bundan yararlanır.','The bot learned from the players’ matches, army by army: it puts about 60 units down near where the players do, so further forward. A unit it does not know goes down by its kind, so new lists gain from it too.'],['Karakterler başta oyuncuların en çok koyduğu birliğe giriyor (ör. Empire of Sonnstahl Marshal, Local Militia’ya). Senin listende de böyle başlar, istersen değiştirirsin.','Characters start in the unit the players use most (e.g. an Empire of Sonnstahl Marshal in the Local Militia). Your own list starts that way too, and you can still change it.'],['Bot senden artık daha temkinli bir oyun bekliyor; maçlarda oyuncular charge menziline sandığından az giriyordu.','The bot now expects you to play more carefully; in the matches the players walked into charge range less often than it thought.']]],
 [217,32,'01:10',[['Eternal Duellist ve Monster Hunter artık yalnız binicinin ataklarında geçerli, bineğe işlemez.','Eternal Duellist and Monster Hunter now apply to the rider’s attacks only, not the mount’s.'],['Vampiric zarı tutmasa da maç kaydına yazılır. Vampiric (Maximised) artık iki zar atıp iyisini alıyor.','A failed Vampiric roll is now logged too. Vampiric (Maximised) now rolls two dice and keeps the better.'],['Potion of Power Preservation: tutmayan casting ya da dispel zarında artık soruyor.','Potion of Power Preservation: the game now asks after a failed casting or dispelling roll.']]],
   [216,32,'00:41',[['The Dead Arise ile çağrılan birliğin ve Ambush’tan çıkan birliğin genişliğini (files) artık sen seçiyorsun.','You now choose the width (files) of a unit summoned with The Dead Arise and of a unit coming out of Ambush.'],['Çağrılan birliği koyduktan sonra “Yerini değiştir” ile geri alabilirsin. Vazgeçince birlik artık rastgele bir yere konmuyor.','After putting a summoned unit down you can take it back with “Change its place”. Backing out no longer drops the unit at a random place.'],['Çağrılan birliğin bütün modelleri 12″ içinde olmalı, kitaptaki gibi.','All models of a summoned unit have to be within 12″, as the book says.'],['Aynı büyü bir fazda ikinci kez atılınca bu artık yazıyor (iki Caster aynı büyüyü biliyorsa).','When the same spell is cast a second time in a phase, it now says so (when two Casters know the same spell).']]],
@@ -11506,7 +11750,7 @@ ${PSY.ask&&psItem()?psAskH():S&&S.stage!=='end'?`${EN?"<div class=\"card cont\">
 <div class="card"><details${PU.hs?' open':''}${EN?" data-k=\"hs\" class=\"hsd\"><summary><b>Table and mission</b><small>":" data-k=\"hs\" class=\"hsd\"><summary><b>Masa ve görev</b><small>"}${[PU.home.m<0&&PU.home.t<0&&PU.home.p<0?(EN?"All by dice":'Hepsi zarla'):'',PU.home.m>=0?MAPS[PU.home.m].n:'',PU.home.t>=0?DZ[PU.home.t]:'',PU.home.p>=0?PRIM[PU.home.p].n:''].filter(Boolean).join(' · ')}${EN?"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Map<select data-ph=\"m\">":"</small></summary><div class=\"grid g2\" style=\"margin-top:4px\"><label class=\"f\">Harita<select data-ph=\"m\">"}${opt_(MAPS.map(m=>m.n),PU.home.m)}</select></label><label class="f">Deployment<select data-ph="t">${opt_(DZ,PU.home.t)}</select></label><label class="f">Primary<select data-ph="p">${opt_(PRIM.map(p=>p.n),PU.home.p)}</select></label>${fk==='vs'||mk==='vs'?`${EN?"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Off</option><option value=\"1\"":"<label class=\"f\">Tunnel Marker<select data-ph=\"tun\"><option value=\"0\">Kapalı</option><option value=\"1\""}${TUN()?' selected':''}${EN?">On (as in the book)</option></select></label>":">Açık (kitaptaki gibi)</option></select></label>"}`:''}${EN?"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Training</small><b>Calculators and practice</b><p>Questions on combat, missions, deployment, magic and charges; a probability calculator; all armies and rules.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>How to play</h3></summary><ol class=\"how\"><li><b>Setup:</b> dice decide the side, map and missions. Then you choose between full deploy and taking turns. Drag your units from the list to the blue zone, or select one and tap its place. Units stay at least 1″ apart.</li><li><b>Characters:</b> drag a character along the “Front rank” strip that appears when you select its unit. You can change it while deploying, moving and after combat; it only fights the enemy it touches.</li><li><b>The six phases of a turn:</b> Charge, Movement, Magic, Shooting, Rally, Melee. The top shows where you are, the bottom what to do.</li><li><b>Tap:</b> tap your own unit to select it; tap an enemy to see what you can do to it.</li><li><b>Move:</b> drag a unit in the Movement Phase. Auto picks the cheapest manoeuvre; you can choose Reform, Advance or March yourself. The drawn path with its wheels is the real one.</li><li><b>Play or Training mode:</b> in Training mode you see chances, win rates, threats and tips; in Play mode you do not. The Training button on the match screen switches it.</li><li><b>Dice:</b> every attack shows first the hit, then the wound, then the save dice. Tap the card to go to the next roll.</li><li><b>Saving:</b> you do not have to do anything. Every finished or unfinished match is under Matches; you can continue an unfinished one there.</li><li><b>Elo:</b> every match you finish in Play mode changes your Elo; the table is under Ranking.</li><li><b>On a computer:</b> the wheel zooms, dragging with the right button moves the table, pointing at a unit shows its details. Enter goes to the next step. Press ? in a match for all shortcuts.</li><li><b>Winning:</b> after 6 turns the points you killed, the primary (±3) and the secondary (±1) become a score out of 20.</li></ol></details></div></div>":"</div></details></div>\n<div id=\"hrec\"></div>\n<button type=\"button\" class=\"tcard\" data-mode=\"l\"><small>Eğitim</small><b>Hesap ve antrenman</b><p>Combat, görev, diziliş, büyü ve charge soruları; olasılık hesaplayıcı; bütün ordular ve kurallar.</p></button>\n<details class=\"card\" data-k=\"how\"><summary><h3>Nasıl oynanır?</h3></summary><ol class=\"how\"><li><b>Kurulum:</b> zarla taraf, harita ve görevler belli olur. Sonra full deploy mu, sırayla mı dizileceğinizi seçersin. Birliklerini listeden mavi bölgeye sürükle ya da seçip yerine dokun. Birlikler arasında en az 1″ kalır.</li><li><b>Karakterler:</b> birliği seçince çıkan “Ön sıra” çubuğunda karakteri sürükleyip yerini değiştir. Dizilişte, hareket ederken ve combat’tan sonra değiştirebilirsin; yalnız değdiği düşmanla dövüşür.</li><li><b>Turun altı fazı:</b> Charge, Movement, Magic, Shooting, Rally, Melee. Üstte hangisinde olduğun, altta ne yapacağın yazar.</li><li><b>Dokun:</b> kendi birliğine dokun, seçilsin; düşmana dokun, ona ne yapabildiğin çıksın.</li><li><b>Yürüt:</b> Movement’ta birliği sürükle. Oto en ucuz manevrayı seçer; Reform, Advance ya da March’ı kendin de seçebilirsin. Çizilen yol, wheel’leriyle gerçek yoldur.</li><li><b>Oyun ya da Eğitim modu:</b> Eğitim modunda tutma ve kazanma yüzdeleri, tehditler ve ipuçları görünür; Oyun modunda görünmez. Maç ekranındaki Eğitim düğmesi değiştirir.</li><li><b>Zarlar:</b> her saldırıda önce hit, sonra wound, sonra save zarları gelir. Karta dokunursan sıradaki zara geçer.</li><li><b>Kayıt:</b> bir şey yapman gerekmez. Biten ve yarım kalan her maç Maçlar’da durur; yarım maça oradan devam edersin.</li><li><b>Elo:</b> Oyun modunda bitirdiğin her maç Elo’nu değiştirir; tablo Sıralama’da.</li><li><b>Bilgisayarda:</b> tekerlek yakınlaştırır, sağ tuşla sürüklemek masayı kaydırır, birliğin üstüne gelince bilgisi çıkar. Enter sıradaki adıma geçer. Bütün kısayollar için maçta ? tuşu.</li><li><b>Kazanmak:</b> 6 tur sonunda öldürdüğün puan, ana görev (±3) ve ikincil görev (±1) 20 üzerinden skora çevrilir.</li></ol></details></div></div>"}${verT()}`;
 }
 /* ---------- the phone version keeps itself up to date ---------- */
-const APPD=EN?'1 January 05:50':'1 Ocak 05:50',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
+const APPD=EN?'1 January 05:56':'1 Ocak 05:56',isPwa=()=>'serviceWorker'in navigator&&!window.claude&&/^http/.test(location.protocol),verT=()=>`<div class="ver"><button type="button" class="lnk" data-chg="1">${EN?'Version':(EN?"Version":'Sürüm')} ${CHV}: ${APPD}</button>${isPwa()?B('upd',(EN?"Update":'Güncelle')):''}</div>`;
 /* on the home page a new version opens by itself, anywhere else it waits for a tap */
 const updHome=()=>cur.tab==='game'&&cur.game==='play'&&(PU.hm||!P||!P.U),updBar=()=>{if($('#updb'))return;const n=document.createElement('div');n.id='updb';n.setAttribute('role','status');n.innerHTML=(EN?"<span>A new version is ready</span><button type=\"button\">Reload</button><button type=\"button\" aria-label=\"Close\">✕</button>":'<span>Yeni sürüm hazır</span><button type="button">Yenile</button><button type="button" aria-label="Kapat">✕</button>');n.children[1].onclick=()=>location.reload();n.children[2].onclick=()=>n.remove();document.body.appendChild(n)};
 let UPR=0,UPT=Date.now();const updIn=()=>{UPR=1;if(updHome())location.reload();else updBar()};
